@@ -2138,6 +2138,9 @@ const I18N = {
 
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
+    // A buffet staff phone (opened with ?staff=CODE): only the staff app, never the admin program or its sync
+    const staffCode = cgStaffCode();
+    if (staffCode) { cgStaffAppStart(staffCode); return; }
     initApp();
 });
 
@@ -2196,6 +2199,7 @@ function persistState() {
 
     // Push changes to cloud if connected
     syncToCloud();
+    staffPublishSoon(); // what the buffet staff phones see (their floor's issues, item list)
 }
 
 // --- CYCLE LOGIC ---
@@ -7081,6 +7085,7 @@ const TAB_RENDERERS = {
     history: () => renderHistoryTable(),
     po: () => renderPurchaseOrder(),
     compare: () => renderCompareView(),
+    staff: () => renderStaffView(),
     furniture: () => renderFurnitureView(),
     'furniture-matrix': () => renderFurnitureMatrix(),
     'furniture-depts': () => renderDeptsView(),
@@ -7455,6 +7460,7 @@ function connectToFirebase(config, wsId) {
 
         cloudDb = firebase.firestore();
         cgInvoicesStartCloud(); // invoice photos shared between devices
+        staffStartRequests();   // buffet staff requests from their phones (rings when a new one arrives)
         updateCloudStatusBadge('syncing', 'Online...');
 
         // Real-time listener on the workspace document
@@ -7517,6 +7523,11 @@ function connectToFirebase(config, wsId) {
                     cycleStartDay = Number(cloudData.cycleStartDay);
                 }
                 if (Array.isArray(cloudData.cycleRanges)) cycleRanges = cloudData.cycleRanges;
+                if (Array.isArray(cloudData.buffetStaff)) {
+                    buffetStaff = cloudData.buffetStaff;
+                    localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff));
+                }
+                staffPublishSoon();
                 if (cloudData.compareSettings && typeof cloudData.compareSettings === 'object') {
                     compareSettings = cloudData.compareSettings;
                     localStorage.setItem('buffet_v9_compare', JSON.stringify(compareSettings));
@@ -7922,6 +7933,7 @@ function syncToCloud(isInitial = false) {
             cycleStartDay,
             cycleRanges,
             compareSettings: compareSettings || {},
+            buffetStaff,
             lastUpdated: new Date().toISOString()
         };
         tx.set(ref, payload, { merge: true });
@@ -12742,7 +12754,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-29 · 1';
+const APP_BUILD = '2026-11-29 · 2';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -12774,6 +12786,7 @@ function cgIsShown(el) {
     return !!el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
 }
 function cgAtHomeOrLock() {
+    if (document.body.classList.contains('staff-mode')) return typeof SA === 'undefined' || SA.tab === 'new';
     return cgIsShown(document.getElementById('app-home-portal')) || cgIsShown(document.getElementById('app-lock-overlay'));
 }
 
@@ -12802,6 +12815,10 @@ function cgCloseTopLayer() {
 
 // One step back. Returns false when on the home/lock screen (the caller then arms the exit).
 function cgBackStep() {
+    if (document.body.classList.contains('staff-mode')) { // staff phone app: back goes to «طلب جديد», then exits
+        if (SA.tab === 'new') return false;
+        SA.tab = 'new'; saRender(); return true;
+    }
     const locked = cgIsShown(document.getElementById('app-lock-overlay'));
     if (locked) return false;
     if (cgCloseTopLayer()) return true;
@@ -12866,3 +12883,485 @@ window.addEventListener('popstate', () => {
 });
 ['click', 'touchend', 'pointerup', 'keydown'].forEach(ev => window.addEventListener(ev, cgTopUpBackGuards, true));
 if (CG_USE_CLOSEWATCHER) cgOpenWatcher();
+
+// ==========================================================================
+// BUFFET STAFF (office boys) — requests from their phones, approved by the facilities manager
+// - Who works where: buffetStaff [{id, name, floor, code, leave, sub (staff id), until}], synced in the workspace doc.
+//   Up to 2 per floor; one on leave can have a substitute from another floor, who then serves both floors.
+// - Each person opens the site with ?staff=CODE (or types the code on the lock screen). That device then shows
+//   only the staff app (no lock screen, no admin data, never writes the workspace document).
+// - What a person's phone reads: buffet_workspaces/{ws}/staff_view/{CODE} — item names/units and the issues of
+//   their floor(s) (dates, names, quantities; no prices). Written by the manager's devices when something changes.
+// - Requests: buffet_workspaces/{ws}/staff_requests/{id}, status pending → approved / rejected.
+//   Made on the phone even without internet (kept in localStorage `buffet_v9_staff_outbox`, sent when it is back).
+//   On the manager's open program a pending request rings and shows in «المستخدمين»; «موافق» adds the issue
+//   transactions (floor + person + date), which also takes them out of stock like a normal issue.
+// ==========================================================================
+let buffetStaff = (() => { try { const v = JSON.parse(localStorage.getItem('buffet_v9_staff') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+let staffPending = [];          // pending requests (manager side)
+let staffSeenReq = null;        // ids already announced (null = first load)
+let staffReqUnsub = null;
+let staffEditingReq = null;     // request id being edited
+let staffAddingFloor = null;    // floor with the "add person" field open
+const STAFF_FLOORS = ['الدور الرابع', 'الدور الخامس', 'الدور السادس', 'الدور السابع', 'الدور الثامن', 'الدور التاسع'];
+const staffEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const staffById = id => buffetStaff.find(s => s.id === id);
+function staffFloorsOf(s) {
+    if (!s) return [];
+    const out = s.leave ? [] : [s.floor];
+    buffetStaff.forEach(x => { if (x.leave && x.sub === s.id && x.floor && !out.includes(x.floor)) out.push(x.floor); });
+    return out;
+}
+function staffNewCode() {
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let c;
+    do { c = ''; const r = new Uint32Array(6); crypto.getRandomValues(r); r.forEach(n => c += abc[n % abc.length]); }
+    while (buffetStaff.some(s => s.code === c));
+    return c;
+}
+function staffRef(sub) {
+    return (cloudDb && cloudWorkspaceId) ? cloudDb.collection('buffet_workspaces').doc(cloudWorkspaceId).collection(sub) : null;
+}
+function staffLink(s) { return `${PUBLIC_WEB_URL}?staff=${encodeURIComponent(s.code)}`; }
+function staffSave() {
+    try { localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff)); } catch (e) {}
+    syncToCloud();
+    staffPublishSoon();
+    renderStaffView();
+}
+function staffPlayChime() {
+    try {
+        const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+        const ctx = staffPlayChime.ctx || (staffPlayChime.ctx = new A());
+        if (ctx.state === 'suspended') ctx.resume();
+        [0, 0.2, 0.55, 0.75].forEach((t, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine'; o.frequency.value = i % 2 ? 1175 : 880;
+            const at = ctx.currentTime + t;
+            g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.3, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.32);
+            o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + 0.34);
+        });
+    } catch (e) {}
+}
+
+// ---------- manager side: publish what each phone may see ----------
+let staffPublishTimer = null;
+function staffPublishSoon() {
+    clearTimeout(staffPublishTimer);
+    staffPublishTimer = setTimeout(staffPublishViews, 1500);
+}
+function staffViewFor(s) {
+    const floors = staffFloorsOf(s);
+    const year = localTodayStr().slice(0, 4);
+    const logs = {};
+    floors.forEach(f => logs[f] = []);
+    transactions.forEach(t => {
+        if (!t || !logs[t.floor] || !t.date || String(t.date) < `${year}-01-01`) return;
+        logs[t.floor].push([String(t.date), t.recipient || '', t.itemId, Number(t.qty) || 0]);
+    });
+    Object.values(logs).forEach(a => a.sort((x, y) => (x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0)));
+    return {
+        staffId: s.id, name: s.name, ownFloor: s.floor, onLeave: !!s.leave, until: s.until || '', floors,
+        items: inventory.map(i => ({ id: i.id, name: i.name, unit: i.unit || '' })),
+        logs
+    };
+}
+function staffPublishViews() {
+    const ref = staffRef('staff_view');
+    if (!ref || currentUserRole !== 'admin') return;
+    let pub = {};
+    try { pub = JSON.parse(localStorage.getItem('buffet_v9_staff_pub') || '{}') || {}; } catch (e) {}
+    const live = new Set();
+    buffetStaff.forEach(s => {
+        if (!s.code) return;
+        live.add(s.code);
+        const view = staffViewFor(s);
+        const sig = JSON.stringify(view);
+        let h = 0; for (let i = 0; i < sig.length; i++) h = (h * 31 + sig.charCodeAt(i)) | 0;
+        if (pub[s.code] === h) return;
+        ref.doc(s.code).set(Object.assign({ authKey: EXPECTED_PASSWORD_HASH, updated: new Date().toISOString() }, view))
+            .then(() => { pub[s.code] = h; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
+            .catch(err => console.warn('staff view publish:', err));
+    });
+    Object.keys(pub).forEach(code => {
+        if (live.has(code)) return;
+        ref.doc(code).delete().then(() => { delete pub[code]; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} }).catch(() => {});
+    });
+}
+
+// ---------- manager side: requests ----------
+function staffStartRequests() {
+    const ref = staffRef('staff_requests');
+    if (!ref) return;
+    if (staffReqUnsub) staffReqUnsub();
+    staffReqUnsub = ref.where('status', '==', 'pending').onSnapshot(snap => {
+        staffPending = snap.docs.map(d => Object.assign({ id: d.id }, d.data()))
+            .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+        const ids = new Set(staffPending.map(r => r.id));
+        if (staffSeenReq === null) {
+            if (staffPending.length) showToast(`فيه ${staffPending.length} طلب صرف من الموبايل مستني موافقتك`, 'info');
+        } else {
+            const fresh = staffPending.filter(r => !staffSeenReq.has(r.id));
+            if (fresh.length) {
+                staffPlayChime();
+                fresh.forEach(r => showToast(`طلب صرف جديد: ${staffEsc(r.staffName)} (${staffEsc(r.floor)}) ضاف ${(r.items || []).length} صنف`, 'warning'));
+            }
+        }
+        staffSeenReq = ids;
+        staffUpdateBadges();
+        if (activeTab === 'staff' && staffEditingReq === null) renderStaffRequests();
+    }, err => console.warn('staff requests listener:', err));
+}
+function staffUpdateBadges() {
+    const n = staffPending.length;
+    const bell = document.getElementById('staff-req-bell');
+    const bc = document.getElementById('staff-req-bell-count');
+    const nav = document.getElementById('staff-nav-count');
+    if (bell) bell.hidden = !n;
+    if (bc) bc.textContent = n;
+    if (nav) { nav.hidden = !n; nav.textContent = n; }
+}
+function staffReqTime(r) {
+    const d = r.createdAt ? new Date(r.createdAt) : null;
+    if (!d || isNaN(d)) return '';
+    return d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+}
+function renderStaffRequests() {
+    const box = document.getElementById('staff-req-list');
+    if (!box) return;
+    if (!cloudDb) { box.innerHTML = `<div class="staff-empty">الطلبات بتظهر هنا لما البرنامج يكون متصل بالنت.</div>`; return; }
+    if (!staffPending.length) { box.innerHTML = `<div class="staff-empty">مفيش طلبات مستنية موافقتك.</div>`; return; }
+    const stock = getStockBalances('CURRENT');
+    box.innerHTML = staffPending.map(r => {
+        const editing = staffEditingReq === r.id;
+        const rows = (r.items || []).map((it, i) => {
+            const inv = inventory.find(x => x.id === it.itemId);
+            const avail = inv ? stockOf(stock, inv).available : 0;
+            const over = Number(it.qty) > avail;
+            return `<tr><td>${staffEsc(inv ? inv.name : it.name)}</td>
+                <td style="text-align:center;">${editing ? `<input type="number" min="0" class="form-control staff-qty-in" data-i="${i}" value="${Number(it.qty) || 0}">` : `<b>${Number(it.qty) || 0}</b>`} <small>${staffEsc(inv ? inv.unit : it.unit)}</small></td>
+                <td style="text-align:center;" class="${over ? 'staff-over' : ''}">${avail}${over ? ' · مش كفاية' : ''}</td></tr>`;
+        }).join('');
+        return `<div class="staff-req" data-req="${staffEsc(r.id)}">
+            <div class="staff-req-h"><div><b>${staffEsc(r.floor)} · ${staffEsc(r.staffName)}</b><span>يرغب في تسجيل مصروفات بوفيه</span></div><time>${staffReqTime(r)}</time></div>
+            <div class="table-responsive"><table class="data-table"><thead><tr><th>الصنف</th><th style="text-align:center;">العدد</th><th style="text-align:center;">الرصيد في المخزن</th></tr></thead><tbody>${rows}</tbody></table></div>
+            <div class="staff-req-acts admin-only">${editing
+                ? `<button type="button" class="btn btn-primary" onclick="staffDecide('${staffEsc(r.id)}', true)">حفظ وموافقة</button><button type="button" class="btn btn-secondary" onclick="staffEditingReq=null; renderStaffRequests();">إلغاء التعديل</button><span class="staff-hint">عدد صفر = الصنف يتشال من الطلب.</span>`
+                : `<button type="button" class="btn staff-ok" onclick="staffDecide('${staffEsc(r.id)}', true)">موافق</button><button type="button" class="btn btn-secondary" onclick="staffEditingReq='${staffEsc(r.id)}'; renderStaffRequests();">تعديل</button><button type="button" class="btn staff-no" onclick="staffDecide('${staffEsc(r.id)}', false)">رفض</button>`}</div>
+        </div>`;
+    }).join('');
+}
+function staffDecide(id, approve) {
+    if (currentUserRole !== 'admin') { showToast('الموافقة من وضع المسؤول بس', 'warning'); return; }
+    const r = staffPending.find(x => x.id === id);
+    const ref = staffRef('staff_requests');
+    if (!r || !ref) return;
+    let items = (r.items || []).map(it => Object.assign({}, it));
+    const edited = staffEditingReq === id;
+    if (edited) {
+        document.querySelectorAll(`.staff-req[data-req="${CSS.escape(id)}"] .staff-qty-in`).forEach(inp => {
+            items[Number(inp.dataset.i)].qty = Math.max(0, Math.floor(Number(inp.value) || 0));
+        });
+        items = items.filter(it => it.qty > 0);
+        if (!items.length) { showToast('كل الأعداد صفر. لو مش عايز الطلب اضغط «رفض».', 'warning'); return; }
+    }
+    if (approve) {
+        const stock = getStockBalances('CURRENT');
+        const short = items.filter(it => { const inv = inventory.find(x => x.id === it.itemId); return !inv || it.qty > stockOf(stock, inv).available; });
+        if (short.length) { showToast('فيه أصناف أكتر من الرصيد اللي في المخزن. اضغط «تعديل» وقلّل العدد.', 'danger'); return; }
+    }
+    const docRef = ref.doc(id);
+    cloudDb.runTransaction(tx => tx.get(docRef).then(snap => {
+        if (!snap.exists || (snap.data() || {}).status !== 'pending') throw new Error('already-decided');
+        tx.update(docRef, approve
+            ? { status: 'approved', approvedItems: items, edited, decidedAt: new Date().toISOString() }
+            : { status: 'rejected', decidedAt: new Date().toISOString() });
+    })).then(() => {
+        staffEditingReq = null;
+        if (approve) {
+            const date = r.date || localTodayStr();
+            const now = Date.now();
+            items.forEach((it, i) => transactions.unshift({ id: now + i, itemId: it.itemId, qty: it.qty, floor: r.floor, date, recipient: r.staffName, notes: edited ? 'طلب من الموبايل (اتعدّل)' : 'طلب من الموبايل' }));
+            if (r.staffName && !recipientsList.includes(r.staffName)) recipientsList.push(r.staffName);
+            persistState();
+            showToast(`اتسجّل على ${r.floor} واتخصم من المخزن`, 'success');
+        } else {
+            showToast('الطلب اترفض', 'info');
+        }
+        staffPending = staffPending.filter(x => x.id !== id);
+        staffUpdateBadges();
+        renderStaffRequests();
+    }).catch(err => {
+        if (err && err.message === 'already-decided') showToast('الطلب ده اتعمله موافقة أو رفض من جهاز تاني', 'info');
+        else showToast('مااتحفظش، اتأكد إن النت شغال وجرّب تاني', 'danger');
+    });
+}
+
+// ---------- manager side: who works where ----------
+function renderStaffView() {
+    renderStaffRequests();
+    const box = document.getElementById('staff-floors');
+    if (!box) return;
+    const floorOpts = f => STAFF_FLOORS.map(x => `<option${x === f ? ' selected' : ''}>${x}</option>`).join('');
+    box.innerHTML = STAFF_FLOORS.map(f => {
+        const ppl = buffetStaff.filter(s => s.floor === f);
+        const rows = ppl.map(p => {
+            const covering = buffetStaff.filter(x => x.leave && x.sub === p.id).map(x => x.floor);
+            let st = `<small>الكود: <b class="staff-code">${staffEsc(p.code)}</b></small>`;
+            if (p.leave) st = `<small class="staff-lv">إجازة${p.until ? ' لحد ' + staffEsc(p.until) : ''}</small>`;
+            else if (covering.length) st += `<small class="staff-cv">بيغطّي ${covering.join(' و')} كمان</small>`;
+            const sub = p.leave ? `<div class="staff-subrow admin-only">
+                    <label>مكانه:</label>
+                    <select class="form-control" onchange="staffSet('${p.id}','sub',this.value)"><option value="">مفيش بديل</option>${buffetStaff.filter(x => x.id !== p.id && !x.leave).map(x => `<option value="${x.id}"${x.id === p.sub ? ' selected' : ''}>${staffEsc(x.name)} (${x.floor.replace('الدور ', '')})</option>`).join('')}</select>
+                    <label>لحد:</label><input type="date" class="form-control" value="${staffEsc(p.until || '')}" onchange="staffSet('${p.id}','until',this.value)">
+                </div>` : '';
+            return `<div class="staff-emp${p.leave ? ' on-leave' : ''}">
+                <div class="staff-nm">${staffEsc(p.name)}${st}</div>
+                <div class="staff-ctl admin-only">
+                    <select class="form-control" onchange="staffSet('${p.id}','floor',this.value)" aria-label="دور ${staffEsc(p.name)}">${floorOpts(f)}</select>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="staffToggleLeave('${p.id}')">${p.leave ? 'رجع' : 'إجازة'}</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="staffShareLink('${p.id}')" title="ابعتله رابط التطبيق">رابط</button>
+                    <button type="button" class="btn btn-secondary btn-sm staff-del" onclick="staffDelete('${p.id}')" title="حذف">×</button>
+                </div>${sub}</div>`;
+        }).join('');
+        const subs = ppl.filter(p => p.leave && p.sub && staffById(p.sub)).map(p => {
+            const x = staffById(p.sub);
+            return `<div class="staff-emp staff-tmp"><div class="staff-nm">${staffEsc(x.name)}<small>بديل مؤقت عن ${staffEsc(p.name)} · من ${staffEsc(x.floor)}</small></div><span class="staff-pill">بديل</span></div>`;
+        }).join('');
+        const slot = ppl.length < 2 ? (staffAddingFloor === f
+            ? `<div class="staff-emp staff-add admin-only"><input type="text" id="staff-new-name" class="form-control" placeholder="اسم الموظف" onkeydown="if(event.key==='Enter')staffAdd()"><div class="staff-ctl"><button type="button" class="btn btn-primary btn-sm" onclick="staffAdd()">إضافة</button><button type="button" class="btn btn-secondary btn-sm" onclick="staffAddingFloor=null; renderStaffView();">إلغاء</button></div></div>`
+            : `<div class="staff-emp staff-none"><span>لا يوجد ${ppl.length ? 'موظف تاني' : 'موظفين'}</span><button type="button" class="btn btn-secondary btn-sm admin-only" onclick="staffAddingFloor='${f}'; renderStaffView(); const i=document.getElementById('staff-new-name'); if(i) i.focus();">+ إضافة موظف</button></div>`) : '';
+        const n = ppl.length;
+        return `<div class="staff-floor"><h3>${f}<small>${n === 1 ? 'موظف واحد' : n + ' موظف'}${subs ? ' + بديل' : ''}</small></h3>${rows}${subs}${slot}${n > 2 ? '<span class="staff-warn">فيه أكتر من 2. انقل حد لدور تاني أو احذفه.</span>' : ''}</div>`;
+    }).join('');
+}
+function staffAdd() {
+    const inp = document.getElementById('staff-new-name');
+    const name = inp ? inp.value.trim() : '';
+    if (!name) { if (inp) inp.focus(); return; }
+    if (buffetStaff.some(s => s.name === name)) { showToast('الاسم ده موجود قبل كده', 'warning'); return; }
+    buffetStaff.push({ id: 's' + Date.now().toString(36), name, floor: staffAddingFloor, code: staffNewCode(), leave: false, sub: '', until: '' });
+    staffAddingFloor = null;
+    staffSave();
+}
+function staffSet(id, field, val) {
+    const s = staffById(id); if (!s) return;
+    s[field] = val;
+    staffSave();
+}
+function staffToggleLeave(id) {
+    const s = staffById(id); if (!s) return;
+    s.leave = !s.leave;
+    if (!s.leave) { s.sub = ''; s.until = ''; }
+    buffetStaff.forEach(x => { if (x.sub === s.id) x.sub = ''; }); // someone on leave can't cover others
+    staffSave();
+}
+function staffDelete(id) {
+    const s = staffById(id); if (!s) return;
+    if (!staffConfirm(`حذف ${s.name}؟ الرابط بتاعه هيبطّل يشتغل.`)) return;
+    buffetStaff = buffetStaff.filter(x => x.id !== id);
+    buffetStaff.forEach(x => { if (x.sub === id) x.sub = ''; });
+    staffSave();
+}
+function staffConfirm(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
+function staffShareLink(id) {
+    const s = staffById(id); if (!s) return;
+    const text = `أهلاً ${s.name}، ده رابط تطبيق صرف البوفيه. افتحه من الموبايل واختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»:\n${staffLink(s)}\nالكود بتاعك لو اتطلب: ${s.code}`;
+    try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    showToast('اتنسخ الرابط، واتفتح الواتساب علشان تبعته', 'success');
+}
+
+// ---------- staff phone app ----------
+const STAFF_CODE_KEY = 'buffet_v9_staff_code';
+function cgStaffCode() {
+    try {
+        const q = new URLSearchParams(location.search).get('staff');
+        if (q === 'off') { localStorage.removeItem(STAFF_CODE_KEY); return ''; }
+        if (q) { localStorage.setItem(STAFF_CODE_KEY, q.trim().toUpperCase()); return q.trim().toUpperCase(); }
+        return localStorage.getItem(STAFF_CODE_KEY) || '';
+    } catch (e) { return ''; }
+}
+function cgStaffEnterCode() {
+    const inp = document.getElementById('lock-staff-code');
+    const code = inp ? inp.value.trim().toUpperCase() : '';
+    if (code.length < 4) { if (inp) inp.focus(); return; }
+    try { localStorage.setItem(STAFF_CODE_KEY, code); } catch (e) {}
+    location.reload();
+}
+const SA = { code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
+function saOutbox() { try { return JSON.parse(localStorage.getItem('buffet_v9_staff_outbox') || '[]') || []; } catch (e) { return []; } }
+function saSetOutbox(a) { try { localStorage.setItem('buffet_v9_staff_outbox', JSON.stringify(a)); } catch (e) {} }
+function cgStaffAppStart(code) {
+    SA.code = code;
+    document.body.classList.add('staff-mode');
+    try { SA.view = JSON.parse(localStorage.getItem('buffet_v9_staff_view') || 'null'); } catch (e) {}
+    const root = document.createElement('div');
+    root.id = 'staff-app';
+    root.setAttribute('dir', 'rtl');
+    document.body.appendChild(root);
+    saRender();
+    try {
+        if (!window.firebase) throw new Error('no firebase');
+        if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
+        cloudDb = firebase.firestore();
+        cloudWorkspaceId = SECURE_WORKSPACE_ID;
+        staffRef('staff_view').doc(code).onSnapshot(doc => {
+            if (doc.exists) {
+                SA.view = doc.data(); SA.viewMissing = false;
+                try { localStorage.setItem('buffet_v9_staff_view', JSON.stringify(SA.view)); } catch (e) {}
+            } else if (!doc.metadata.fromCache) { SA.viewMissing = true; }
+            saRender(true);
+        }, err => console.warn('staff view:', err));
+        staffRef('staff_requests').where('code', '==', code).onSnapshot(snap => {
+            SA.mine = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+            const box = saOutbox(); const sent = new Set(SA.mine.map(r => r.id));
+            if (box.some(r => sent.has(r.id))) saSetOutbox(box.filter(r => !sent.has(r.id)));
+            saRender(true);
+        }, err => console.warn('staff requests:', err));
+    } catch (e) { console.warn('staff app cloud:', e); }
+    window.addEventListener('online', () => { saRender(true); saFlush(); });
+    window.addEventListener('offline', () => saRender(true));
+    setInterval(saFlush, 30000);
+    saFlush();
+}
+let saFlushing = false;
+function saFlush() {
+    if (saFlushing || !cloudDb) return;
+    const box = saOutbox();
+    if (!box.length) return;
+    saFlushing = true;
+    const ref = staffRef('staff_requests');
+    Promise.all(box.map(r => {
+        const d = ref.doc(r.id);
+        return cloudDb.runTransaction(tx => tx.get(d).then(snap => { if (!snap.exists) tx.set(d, r); }))
+            .then(() => r.id).catch(() => null);
+    })).then(ids => {
+        const done = new Set(ids.filter(Boolean));
+        if (done.size) {
+            saSetOutbox(saOutbox().filter(r => !done.has(r.id)));
+            if (SA.msg && SA.msg.kind === 'queued') SA.msg = { kind: 'wait', text: 'اتبعت. مستني موافقة مدير المرافق.' };
+        }
+    }).finally(() => { saFlushing = false; saRender(true); });
+}
+function saItems() { return (SA.view && Array.isArray(SA.view.items)) ? SA.view.items : []; }
+function saFloors() { return (SA.view && Array.isArray(SA.view.floors)) ? SA.view.floors : []; }
+function saCurFloor() { const fs = saFloors(); return fs.includes(SA.floor) ? SA.floor : (fs[0] || ''); }
+function saSend() {
+    const v = SA.view; if (!v) return;
+    const floor = saCurFloor();
+    if (!floor) return;
+    const items = saItems().filter(i => SA.qty[i.id] > 0).map(i => ({ itemId: i.id, name: i.name, unit: i.unit, qty: SA.qty[i.id] }));
+    if (!items.length) return;
+    const r = {
+        id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        code: SA.code, staffId: v.staffId, staffName: v.name, floor, items,
+        date: localTodayStr(), createdAt: new Date().toISOString(), status: 'pending', authKey: EXPECTED_PASSWORD_HASH
+    };
+    saSetOutbox(saOutbox().concat([r]));
+    SA.qty = {};
+    SA.msg = navigator.onLine ? { kind: 'wait', text: 'بيتبعت لمدير المرافق…' } : { kind: 'queued', text: 'اتحفظ على الموبايل. هيتبعت لمدير المرافق لوحده أول ما النت يرجع.' };
+    if (navigator.onLine) setTimeout(() => { if (saOutbox().some(x => x.id === r.id)) { SA.msg = { kind: 'queued', text: 'اتحفظ على الموبايل. هيتبعت لوحده أول ما النت يشتغل كويس.' }; saRender(true); } }, 10000);
+    saRender();
+    saFlush();
+}
+function saStep(id, d) {
+    SA.qty[id] = Math.max(0, (SA.qty[id] || 0) + d);
+    if (!SA.qty[id]) delete SA.qty[id];
+    saUpdateRow(id);
+}
+function saSetQty(id, val) {
+    const n = Math.max(0, Math.floor(Number(val) || 0));
+    if (n) SA.qty[id] = n; else delete SA.qty[id];
+    saUpdateRow(id);
+}
+// update one row + the counter and the send button, without redrawing the list (keeps its scroll place)
+function saUpdateRow(id) {
+    const row = document.getElementById('sa-pk-' + id);
+    const n = SA.qty[id] || 0;
+    if (row) {
+        row.classList.toggle('has', n > 0);
+        const inp = row.querySelector('input');
+        if (inp && document.activeElement !== inp) inp.value = n || '';
+    }
+    const picked = saItems().filter(i => SA.qty[i.id] > 0).length;
+    const pc = document.getElementById('sa-picked'); if (pc) pc.textContent = picked ? 'مختار ' + picked + ' صنف' : '';
+    const send = document.querySelector('#staff-app .sa-send'); if (send) send.disabled = !picked;
+    if (SA.msg && picked) { SA.msg = null; const t = document.querySelector('#staff-app .sa-toast'); if (t) t.remove(); }
+}
+function saFmtDay(d) { return new Date(d + 'T12:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function saList(items) {
+    return `<div class="sa-list">${items.map(([n, q, u]) => `<div class="sa-li"><span>${staffEsc(n)}</span><span class="sa-q">${q} <small>${staffEsc(u)}</small></span></div>`).join('')}</div>`;
+}
+function saRender(keepFocus) {
+    const root = document.getElementById('staff-app');
+    if (!root) return;
+    // don't redraw under the person's fingers while they type a number
+    const ae = document.activeElement;
+    if (keepFocus && ae && root.contains(ae) && ae.tagName === 'INPUT') { saRender.pending = true; return; }
+    const v = SA.view;
+    const online = navigator.onLine;
+    const head = `<header class="sa-bar"><div><b>${staffEsc(v ? v.name : 'تطبيق البوفيه')}</b><small>${v ? staffEsc(saFloors().join(' + ') || v.ownFloor) : ''}</small></div>
+        <span class="sa-net ${online ? 'on' : 'off'}">● ${online ? 'متصل' : 'مفيش نت'}</span></header>`;
+    if (!v) {
+        root.innerHTML = head + `<main class="sa-body"><div class="sa-empty">${SA.viewMissing ? 'الكود ده مش متسجّل. كلّم مدير المرافق يبعتلك الرابط تاني.' : (online ? 'بيحمّل…' : 'محتاج نت أول مرة بس علشان التطبيق يحمّل الأصناف.')}</div>
+            <button type="button" class="sa-link" onclick="saLogout()">خروج</button></main>`;
+        return;
+    }
+    const tabs = `<nav class="sa-tabs">${[['new', 'طلب جديد'], ['hist', 'اللي اتصرف'], ['mine', 'طلباتي']].map(([k, t]) => `<button type="button" class="${SA.tab === k ? 'on' : ''}" onclick="SA.tab='${k}'; saRender();">${t}</button>`).join('')}</nav>`;
+    let body = '';
+    const fs = saFloors(), cf = saCurFloor();
+    const floorPick = fs.length > 1 ? `<label class="sa-lbl" for="sa-floor">${SA.tab === 'new' ? 'الصرف لأي دور؟' : 'الدور'}</label><select id="sa-floor" onchange="SA.floor=this.value; saRender();">${fs.map(f => `<option value="${staffEsc(f)}"${f === cf ? ' selected' : ''}>${staffEsc(f)}${f === v.ownFloor ? ' (دورك)' : ' (بديل مؤقت)'}</option>`).join('')}</select>` : '';
+    if (SA.tab === 'new') {
+        if (!fs.length) {
+            body = `<div class="sa-empty">${v.onLeave ? 'إنت في إجازة دلوقتي' + (v.until ? ' لحد ' + staffEsc(v.until) : '') + '.' : 'مش متحدد لك دور. كلّم مدير المرافق.'}</div>`;
+        } else {
+            const q = SA.q.trim();
+            const items = saItems().filter(i => !q || String(i.name).includes(q));
+            const picked = saItems().filter(i => SA.qty[i.id] > 0).length;
+            const m = SA.msg ? `<div class="sa-toast ${SA.msg.kind}">${SA.msg.text}</div>` : '';
+            body = `${floorPick}
+                <input type="search" id="sa-q" placeholder="ابحث عن صنف…" value="${staffEsc(SA.q)}" oninput="SA.q=this.value; saRenderPicker();" onblur="if(saRender.pending){saRender.pending=false; setTimeout(()=>saRender(true),0);}">
+                <div class="sa-cnt"><span>${saItems().length} صنف</span><span id="sa-picked">${picked ? 'مختار ' + picked + ' صنف' : ''}</span></div>
+                <div class="sa-picker" id="sa-picker">${saPickerHtml(items)}</div>
+                ${m}
+                <button type="button" class="sa-send" onclick="saSend()"${picked ? '' : ' disabled'}>${online ? 'إرسال للمراجعة' : 'حفظ، وهيتبعت لما النت يرجع'}</button>`;
+        }
+    } else if (SA.tab === 'hist') {
+        const logs = ((v.logs || {})[cf]) || [];
+        const month = localTodayStr().slice(0, 7);
+        const rows = logs.filter(l => SA.range === 'all' || String(l[0]).startsWith(month));
+        const nameOf = id => { const it = saItems().find(i => i.id === id); return it ? [it.name, it.unit] : ['صنف', '']; };
+        const groups = []; const gi = {};
+        rows.forEach(([d, by, id, q]) => { const k = d + '|' + by; if (!gi[k]) { gi[k] = { d, by, items: {} }; groups.push(gi[k]); } gi[k].items[id] = (gi[k].items[id] || 0) + q; });
+        const tot = {}; rows.forEach(([, , id, q]) => tot[id] = (tot[id] || 0) + q);
+        const toList = o => Object.keys(o).map(id => { const [n, u] = nameOf(isNaN(id) ? id : Number(id)); return [n, o[id], u]; });
+        body = `${floorPick}<div class="sa-seg"><button type="button" class="${SA.range === 'month' ? 'on' : ''}" onclick="SA.range='month'; saRender();">الشهر ده</button><button type="button" class="${SA.range === 'all' ? 'on' : ''}" onclick="SA.range='all'; saRender();">من أول السنة</button></div>
+            <div class="sa-sum"><div><small>مرات الصرف</small><b>${groups.length}</b></div><div><small>عدد الأصناف</small><b>${Object.keys(tot).length}</b></div></div>
+            ${rows.length ? `<div class="sa-day">الإجمالي ${SA.range === 'all' ? 'من أول السنة' : 'الشهر ده'} · ${staffEsc(cf)}</div>${saList(toList(tot))}` + groups.map(g => `<div class="sa-day">${saFmtDay(g.d)} · ${staffEsc(g.by)}</div>${saList(toList(g.items))}`).join('') : '<div class="sa-empty">مفيش صرف على الدور في الفترة دي.</div>'}`;
+    } else {
+        const pend = saOutbox().map(r => Object.assign({ _queued: true }, r));
+        const all = pend.concat(SA.mine.filter(r => !pend.some(p => p.id === r.id)))
+            .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 30);
+        const pill = r => r._queued ? '<span class="sa-pill wait">مستني النت</span>' : r.status === 'approved' ? `<span class="sa-pill ok">${r.edited ? 'اتعدّل واتسجّل' : 'اتسجّل'}</span>` : r.status === 'rejected' ? '<span class="sa-pill no">مرفوض</span>' : '<span class="sa-pill wait">في المراجعة</span>';
+        body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
+            : '<div class="sa-empty">لسه مابعتّش طلبات.</div>';
+    }
+    root.innerHTML = head + tabs + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج من التطبيق</button></main>`;
+}
+function saPickerHtml(items) {
+    return items.map(i => { const n = SA.qty[i.id] || 0;
+        return `<div class="sa-pk${n ? ' has' : ''}" id="sa-pk-${staffEsc(i.id)}"><span class="sa-nm">${staffEsc(i.name)} <small>${staffEsc(i.unit)}</small></span>
+            <span class="sa-step"><button type="button" onclick="saStep(${JSON.stringify(i.id)},-1)" aria-label="قلّل">−</button><input type="number" inputmode="numeric" min="0" value="${n || ''}" placeholder="0" onchange="saSetQty(${JSON.stringify(i.id)}, this.value)" onblur="if(saRender.pending){saRender.pending=false; setTimeout(()=>saRender(true),0);}" aria-label="عدد ${staffEsc(i.name)}"><button type="button" onclick="saStep(${JSON.stringify(i.id)},1)" aria-label="زوّد">+</button></span></div>`;
+    }).join('') || '<div class="sa-empty">مفيش صنف بالاسم ده</div>';
+}
+function saRenderPicker() {
+    const box = document.getElementById('sa-picker'); if (!box) return;
+    const q = SA.q.trim();
+    box.innerHTML = saPickerHtml(saItems().filter(i => !q || String(i.name).includes(q)));
+}
+function saLogout() {
+    if (saOutbox().length && !staffConfirm('فيه طلب لسه مااتبعتش. لو خرجت مش هيتبعت. تخرج؟')) return;
+    try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.removeItem('buffet_v9_staff_view'); localStorage.removeItem('buffet_v9_staff_outbox'); } catch (e) {}
+    location.href = location.pathname;
+}
