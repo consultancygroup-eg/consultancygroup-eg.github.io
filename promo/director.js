@@ -157,6 +157,12 @@ function ring(T, specs, dur = 1.6, w = 'desk') {
     el.animate([{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none', offset: .18 }, { opacity: 1, offset: .82 }, { opacity: 0 }], { delay: t * 1000, duration: dur * 1000, fill: 'forwards' });
   });
 }
+function goHome(T, card) {
+  at(T, () => { const c = doc('desk').getElementById('toast-container'); if (c) c.innerHTML = ''; });
+  cursorTo(T, '.portal-return-btn', .55, true);
+  ring(T + .75, '.portal-option-card|' + card, 1.5);
+  cursorTo(T + 1.3, '.portal-option-card|' + card, .6, true);
+}
 const nav = (T, tab, dur = .6) => cursorTo(T, `[onclick="switchTab('${tab}')"]`, dur, true);
 const appScrollTop = (w, T) => at(T, () => { const d = doc(w); d.scrollingElement.scrollTop = 0; d.querySelectorAll('.main-content,.content-area,main').forEach(m => m.scrollTop = 0); });
 
@@ -184,25 +190,22 @@ const ACT = {
   home3(T) { ring(T + .1, '.portal-option-card|مقر الإدارة العليا', 1.9); },
   home4(T) { ring(T + .1, '.portal-option-card|العهدة', 1.9); cursorTo(T + 1.2, '.portal-option-card|مصروفات البوفيه', .9); },
   // buffet
-  b_dash(T) { cursorTo(T, '.portal-option-card|مصروفات البوفيه', .25, true); camOn(T + 1.3, '#pane-dash .kpi-grid', 1, 1.5); },
-  b_inv(T) { camTo(T, null, .6); nav(T + .2, 'inventory'); camOn(T + 1.3, '#pane-inventory .table-responsive', 1, 1.45, 10); },
+  b_dash(T) { cursorTo(T, '.portal-option-card|مصروفات البوفيه', .25, true); },
+  b_inv(T) { camTo(T, null, .6); nav(T + .2, 'inventory'); },
   b_issue(T) {
     camTo(T, null, .6); nav(T + .2, 'terminal');
-    camOn(T + 1.1, ['#pane-terminal .floor-select-card[data-floor="الدور الرابع"]', '#pane-terminal .floor-select-card[data-floor="الدور التاسع"]', '#issue-recipient'], .9, 1.6, 30);
     cursorTo(T + 1.6, '#pane-terminal .floor-select-card[data-floor="الدور السادس"]', .6, true);
     cursorTo(T + 2.4, '#issue-recipient', .5, true);
     typeIn('desk', T + 3.0, '#issue-recipient', 'احمد ابراهيم', 26);
-    camOn(T + 3.6, ['.terminal-qty-field[data-item-id="1"]', '#terminal-items-body tr:nth-child(4)'], .9, 1.5, 120);
     cursorTo(T + 3.9, '.terminal-qty-field[data-item-id="1"]', .45, true); typeIn('desk', T + 4.4, '.terminal-qty-field[data-item-id="1"]', '12', 10);
     cursorTo(T + 4.7, '.terminal-qty-field[data-item-id="3"]', .35, true); typeIn('desk', T + 5.1, '.terminal-qty-field[data-item-id="3"]', '6', 10);
     cursorTo(T + 5.3, '.terminal-qty-field[data-item-id="4"]', .35, true); typeIn('desk', T + 5.7, '.terminal-qty-field[data-item-id="4"]', '2', 10);
-    camTo(T + 5.9, null, .7);
     cursorTo(T + 6.0, 'button[onclick="submitSmartIssue(false)"]', .6, true);
   },
-  b_hist(T) { nav(T + .1, 'history'); camOn(T + 1.1, ['#pane-history .category-filter-bar', '#pane-history tbody tr:nth-child(5)'], 1, 1.5, 20); },
-  b_floors(T) { camTo(T, null, .6); nav(T + .1, 'floors'); cursorTo(T + .9, 'button[onclick="toggleFloorsCompare()"]', .6, true); camOn(T + 1.8, '#floors-compare-card', 1, 1.4, 20); },
-  b_cmp(T) { camTo(T, null, .6); nav(T + .1, 'compare'); camOn(T + 1.2, ['#cmp-summary'], 1, 1.6, 30); scrollTo('desk', T + 2.3, '#cmp-table-body', .8, 160); camTo(T + 2.3, null, .8); },
-  b_po(T) { scrollTo('desk', T, 0, .4); nav(T + .1, 'po'); camOn(T + 1.1, '#pane-po .table-responsive', 1, 1.4, 10); },
+  b_hist(T) { nav(T + .1, 'history'); },
+  b_floors(T) { camTo(T, null, .6); nav(T + .1, 'floors'); cursorTo(T + .9, 'button[onclick="toggleFloorsCompare()"]', .6, true); },
+  b_cmp(T) { camTo(T, null, .6); nav(T + .1, 'compare'); scrollTo('desk', T + 2.3, '#cmp-table-body', .8, 160); camTo(T + 2.3, null, .8); },
+  b_po(T) { scrollTo('desk', T, 0, .4); nav(T + .1, 'po'); },
   // staff requests (desktop + staff phone)
   s_dist(T) { layout(T - .1, 'splitA'); camTo(T, null, .6); nav(T + .2, 'staff', .6); camOn(T + 1.1, '#staff-floors', 1, 1.4, 20); },
   s_login(T) {
@@ -222,20 +225,20 @@ const ACT = {
     camOn(T + .5, '#staff-req-card', .9, 1.5, 20); cursorTo(T + 1.6, '#staff-req-list .staff-ok', .8, true); camTo(T + 3.3, null, .8); },
   s_hist(T) { at(T + .1, () => scrollPhoneTop('pA')); tap('pA', T + .4, '.sa-tabs button|اللي اتصرف'); },
   // assets
-  a_floor(T) { layout(T - .2, 'full'); camTo(T, null, .5); cursorTo(T + .1, '.portal-return-btn', .5, true); cursorTo(T + .9, '.portal-option-card|جرد أصول الشركة', .5, true);
-    cursorTo(T + 1.9, '[onclick="selectFurnitureFloor(\'الدور السادس\')"]', .6, true); camOn(T + 2.6, '#pane-furniture .kpi-grid', .9, 1.4, 20); },
-  a_cat(T) { camTo(T, null, .5); scrollTo('desk', T + .2, '#pane-furniture .category-filter-bar', .8, 90); cursorTo(T + 1.0, '#pane-furniture .category-filter-bar button|الكراسي', .6, true); camOn(T + 1.8, ['#pane-furniture .category-filter-bar', '#pane-furniture tbody tr:nth-child(6)'], .9, 1.35, 10); },
-  a_matrix(T) { camTo(T, null, .5); scrollTo('desk', T, 0, .4); nav(T + .2, 'furniture-matrix'); camOn(T + 1.3, '#pane-furniture-matrix .table-responsive', 1, 1.35, 10); },
-  a_depts(T) { camTo(T, null, .5); nav(T + .2, 'furniture-depts'); camOn(T + 1.2, ['#depts-summary', '#depts-buy'], 1, 1.5, 20); },
+  a_floor(T) { layout(T - .2, 'full'); camTo(T, null, .5); goHome(T + .2, 'جرد أصول الشركة');
+    cursorTo(T + 2.7, '[onclick="selectFurnitureFloor(\'الدور السادس\')"]', .6, true); },
+  a_cat(T) { camTo(T, null, .5); scrollTo('desk', T + .2, '#pane-furniture .category-filter-bar', .8, 90); cursorTo(T + 1.0, '#pane-furniture .category-filter-bar button|الكراسي', .6, true); },
+  a_matrix(T) { camTo(T, null, .5); scrollTo('desk', T, 0, .4); nav(T + .2, 'furniture-matrix'); },
+  a_depts(T) { camTo(T, null, .5); nav(T + .2, 'furniture-depts'); },
   // hq
-  h_all(T) { camTo(T, null, .5); cursorTo(T + .1, '.portal-return-btn', .5, true); cursorTo(T + .9, '.portal-option-card|مقر الإدارة العليا', .5, true); camOn(T + 2.0, '#pane-hq .kpi-grid', .9, 1.5, 20); },
-  h_cat(T) { camOn(T + .2, ['#pane-hq tbody tr:nth-child(1)', '#pane-hq tbody tr:nth-child(7)'], 1, 1.45, 10); },
-  h_rep(T) { camTo(T, null, .5); ring(T + .6, ['[onclick="printHqReport()"]', '[onclick="exportHqToCSV()"]'], 1.8); camOn(T + .6, '#pane-hq .card-header', .9, 1.8, 30); },
+  h_all(T) { scrollTo('desk', T, 0, .3); goHome(T + .2, 'مقر الإدارة العليا'); },
+  h_cat(T) { },
+  h_rep(T) { camTo(T, null, .5); ring(T + .6, ['[onclick="printHqReport()"]', '[onclick="exportHqToCSV()"]'], 1.8); },
   // custody
-  c_ledger(T) { camTo(T, null, .5); cursorTo(T + .1, '.portal-return-btn', .5, true); cursorTo(T + .9, '.portal-option-card|العهدة', .5, true); camOn(T + 2.0, '#pane-custody .kpi-grid', .9, 1.5, 20); },
-  c_po(T) { camTo(T, null, .5); cursorTo(T + .3, '[onclick="switchCustodySubtab(\'suppliers\')"]', .6, true); camOn(T + 1.4, '#pane-custody .table-responsive|', .9, 1.3, 10); },
+  c_ledger(T) { scrollTo('desk', T, 0, .3); goHome(T + .2, 'العهدة'); },
+  c_po(T) { camTo(T, null, .5); cursorTo(T + .3, '[onclick="switchCustodySubtab(\'suppliers\')"]', .6, true); },
   c_core(T) { camTo(T, null, .5); cursorTo(T + .3, '[onclick="switchCustodySubtab(\'monthly\')"]', .6, true); },
-  c_elec(T) { nav(T + .1, 'elec'); camOn(T + 1.2, ['#elec-tbody'], .9, 1.35, 60); },
+  c_elec(T) { nav(T + .1, 'elec'); },
   c_preq(T) { camTo(T, null, .5); nav(T + .1, 'preq'); },
   // live sync: manager phone + desktop
   y_phone(T) {
