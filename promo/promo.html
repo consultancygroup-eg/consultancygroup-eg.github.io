@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إدارة المرافق — فيديو تعريفي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=block" rel="stylesheet">
+<script src="../assets/lucide.js"></script>
+<style>
+:root{
+  --gold:#d9aa28; --gold2:#c99a1f; --cream:#fef2ce; --text:#f4efe3; --muted:#a8a396;
+  --rail:#1f1d19; --ink:#14130f; --card:#25221c; --card2:#2d2a22; --line:rgba(217,170,40,.28);
+  --ok:#3fae6c; --bad:#d9534a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ink)}
+body{font-family:'Tajawal',sans-serif;color:var(--text);position:relative;
+  background:radial-gradient(ellipse at 50% 0%, #2a261e 0%, #17150f 60%, #100f0b 100%)}
+.emblem-bg{position:absolute;width:1300px;height:1300px;left:-380px;top:-110px;opacity:.06;
+  animation:spin 90s linear 0s both}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(120deg)}}
+.progress{position:absolute;bottom:0;right:0;height:6px;background:var(--gold);width:100%;transform-origin:right;
+  animation:prog var(--total) linear 0s both}
+@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.corner-logo{position:absolute;top:44px;left:60px;height:58px;opacity:.9}
+
+.scene{position:absolute;inset:0;opacity:0;animation:scene var(--d) linear var(--s) both}
+@keyframes scene{0%{opacity:0}5%{opacity:1}95%{opacity:1}100%{opacity:0}}
+.scene.first{animation-name:scene1}
+@keyframes scene1{0%{opacity:1}94%{opacity:1}100%{opacity:0}}
+
+.a{animation:var(--an,fadeUp) var(--du,.9s) cubic-bezier(.2,.7,.2,1) calc(var(--s) + var(--t,0s)) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideR{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes zoomIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:scale(1)}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lineIn{from{width:0}to{width:var(--w,220px)}}
+
+/* ---------- section layout ---------- */
+.sec{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:70px;padding:150px 110px 110px;align-items:center}
+.head .num{display:inline-flex;align-items:center;gap:12px;font-size:26px;font-weight:800;color:var(--gold);letter-spacing:1px}
+.head .num b{display:inline-block;height:3px;background:var(--gold);width:var(--w,90px)}
+.head .ico{width:104px;height:104px;border-radius:28px;background:var(--gold);color:#1b1a17;display:grid;place-items:center;margin:26px 0 22px;box-shadow:0 18px 50px rgba(217,170,40,.25)}
+.head .ico svg{width:56px;height:56px;stroke-width:1.8}
+.head h2{font-size:76px;font-weight:900;line-height:1.1}
+.head .tag{display:inline-block;margin-top:16px;font-size:26px;font-weight:700;color:var(--gold);background:rgba(217,170,40,.12);border:1px solid var(--line);padding:8px 22px;border-radius:999px}
+ul.feat{list-style:none;margin-top:38px;display:flex;flex-direction:column;gap:18px}
+ul.feat li{display:flex;align-items:center;gap:18px;font-size:33px;font-weight:700;line-height:1.3}
+ul.feat li .ck{flex:0 0 46px;height:46px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold)}
+ul.feat li .ck svg{width:26px;height:26px;stroke-width:3}
+
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:30px;padding:38px;box-shadow:0 40px 90px rgba(0,0,0,.45)}
+.panel h4{font-size:28px;font-weight:800;color:var(--cream);display:flex;align-items:center;gap:12px}
+.panel h4 svg{width:30px;height:30px;color:var(--gold)}
+.muted{color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:700;padding:10px 18px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.chip svg{width:22px;height:22px;color:var(--gold)}
+.chip.gold{background:var(--gold);color:#1b1a17;border-color:var(--gold)}
+.chip.gold svg{color:#1b1a17}
+
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:26px;height:330px;margin-top:30px;padding:0 10px;border-bottom:2px solid rgba(255,255,255,.12)}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--gold),#8a6a12);transform-origin:bottom;
+  animation:growY 1.1s cubic-bezier(.2,.7,.2,1) calc(var(--s) + var(--t)) both}
+.bar-l{display:flex;gap:26px;padding:12px 10px 0}
+.bar-l span{flex:1;text-align:center;font-size:22px;font-weight:700;color:var(--muted)}
+
+/* phone */
+.phone{width:380px;height:760px;border-radius:56px;background:#0b0a08;border:3px solid #3a362c;padding:16px;box-shadow:0 40px 90px rgba(0,0,0,.55);position:relative}
+.phone .scr{width:100%;height:100%;border-radius:42px;background:#fbf8f1;color:#252525;overflow:hidden;position:relative}
+.phone .notch{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:110px;height:28px;background:#0b0a08;border-radius:20px;z-index:3}
+.p-top{background:#1f1d19;color:#f4efe3;padding:70px 24px 20px;font-size:22px;font-weight:800}
+.p-top small{display:block;font-size:16px;color:var(--gold);font-weight:700;margin-top:4px}
+.p-row{display:flex;justify-content:space-between;align-items:center;margin:12px 18px;padding:14px 18px;background:#fff;border:1px solid #e8e0cb;border-radius:16px;font-size:21px;font-weight:700}
+.p-row .q{min-width:52px;text-align:center;background:#fef2ce;color:#94700f;border-radius:10px;padding:4px 10px;font-weight:900}
+.p-btn{margin:18px;padding:16px;border-radius:16px;background:#d9aa28;color:#1b1a17;text-align:center;font-size:22px;font-weight:900}
+
+/* desk window */
+.win{background:#fbf8f1;color:#252525;border-radius:22px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.5);border:1px solid #3a362c}
+.win .bar-t{background:#1f1d19;color:#f4efe3;padding:14px 22px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.win .bar-t i{width:12px;height:12px;border-radius:50%;background:#55524b;display:inline-block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 26px;border-radius:12px;font-size:22px;font-weight:900}
+
+/* tiles */
+.tiles{display:grid;gap:22px}
+.tile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;font-size:25px;font-weight:800}
+.tile .ti{width:72px;height:72px;border-radius:20px;background:rgba(217,170,40,.14);color:var(--gold);display:grid;place-items:center}
+.tile .ti svg{width:38px;height:38px}
+
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.title-xl{font-size:110px;font-weight:900;line-height:1.1}
+.sub{font-size:38px;font-weight:500;color:var(--muted);margin-top:18px}
+.pill{display:inline-block;font-size:34px;font-weight:800;color:#1b1a17;background:var(--gold);padding:12px 40px;border-radius:999px}
+.gline{height:4px;background:var(--gold);border-radius:4px;margin:34px auto 0}
+
+/* portal cards */
+.pcards{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:60px;width:1640px}
+.pcard{background:linear-gradient(180deg,#2a261e,#201d17);border:1px solid var(--line);border-radius:28px;padding:40px 26px;text-align:center}
+.pcard .ti{width:96px;height:96px;margin:0 auto 22px;border-radius:26px;background:var(--gold);color:#1b1a17;display:grid;place-items:center}
+.pcard .ti svg{width:52px;height:52px}
+.pcard h3{font-size:36px;font-weight:900}
+.pcard p{font-size:21px;color:var(--gold);margin-top:12px;font-weight:700}
+
+/* sync */
+.pulse{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--gold);box-shadow:0 0 30px 10px rgba(217,170,40,.55);opacity:0}
+@keyframes flyL{0%{opacity:0;left:var(--x1)}10%{opacity:1}90%{opacity:1}100%{opacity:0;left:var(--x2)}}
+.flash{animation:flash 1.4s ease calc(var(--s) + var(--t)) both}
+@keyframes flash{0%{background:#fbf8f1;opacity:0;transform:translateY(-14px)}30%{background:#fff3c9;opacity:1;transform:none}100%{background:#fff;opacity:1}}
+
+.steps{display:flex;flex-direction:column;gap:26px}
+.step{display:flex;gap:24px;align-items:flex-start}
+.step .n{flex:0 0 64px;height:64px;border-radius:50%;background:var(--gold);color:#1b1a17;font-size:32px;font-weight:900;display:grid;place-items:center}
+.step h5{font-size:34px;font-weight:900}
+.step p{font-size:25px;color:var(--muted);margin-top:6px;font-weight:500;line-height:1.45}
+.step p b{color:var(--cream);font-weight:800}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.os div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 18px;font-size:22px;line-height:1.5;color:var(--text)}
+.os div strong{color:var(--gold);display:block;font-size:22px}
+</style>
+</head>
+<body>
+<img class="emblem-bg" src="emblem.png">
+<img class="corner-logo" id="cornerLogo" src="logo_light_hd.png">
+
+<!-- 1 · INTRO -->
+<div class="scene first" style="--s:0s;--d:6s">
+  <div class="center">
+    <img class="a" src="logo_light_hd.png" style="--an:zoomIn;--du:1.4s;--t:.1s;height:180px">
+    <div class="gline a" style="--an:lineIn;--w:420px;--t:1s;--du:1s"></div>
+    <div class="title-xl a" style="--t:1.5s;margin-top:44px">منظومة إدارة المرافق</div>
+    <div class="sub a" style="--t:2.2s">تطبيق واحد يجمع البوفيه، والأصول، ومقر الإدارة العليا، والعهدة</div>
+  </div>
+</div>
+
+<!-- 2 · HOME -->
+<div class="scene" style="--s:6s;--d:7s">
+  <div class="center">
+    <div class="pill a" style="--an:pop;--t:.2s">الشاشة الرئيسية</div>
+    <div class="title-xl a" style="--t:.5s;font-size:84px;margin-top:28px">أربع أقسام… في مكان واحد</div>
+    <div class="pcards">
+      <div class="pcard a" style="--t:1.2s"><div class="ti"><i data-lucide="coffee"></i></div><h3>مصروفات البوفيه</h3><p>مخزن وصرف يومي</p></div>
+      <div class="pcard a" style="--t:1.5s"><div class="ti"><i data-lucide="armchair"></i></div><h3>جرد أصول الشركة</h3><p>الأدوار من 4 لـ 9</p></div>
+      <div class="pcard a" style="--t:1.8s"><div class="ti"><i data-lucide="landmark"></i></div><h3>مقر الإدارة العليا</h3><p>تجهيزات خاصة</p></div>
+      <div class="pcard a" style="--t:2.1s"><div class="ti"><i data-lucide="wallet"></i></div><h3>العهدة</h3><p>فواتير وتحويلات موردين</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- 3 · BUFFET -->
+<div class="scene" style="--s:13s;--d:11s">
+  <div class="sec">
+    <div class="head">
+      <div class="num a" style="--an:slideL;--t:.1s"><span dir="ltr">01 / 04</span> <b></b></div>
+      <div class="ico a" style="--an:pop;--t:.3s"><i data-lucide="coffee"></i></div>
+      <h2 class="a" style="--t:.5s">مصروفات البوفيه</h2>
+      <span class="tag a" style="--t:.7s">حركة تشغيلية شبه يومية • مخزن وصرف</span>
+      <ul class="feat">
+        <li class="a" style="--an:slideL;--t:1.4s"><span class="ck"><i data-lucide="check"></i></span>مخزن وأرصدة لحظية لكل الأصناف</li>
+        <li class="a" style="--an:slideL;--t:2.2s"><span class="ck"><i data-lucide="check"></i></span>تسجيل صرف سريع لكل دور من 4 لـ 9</li>
+        <li class="a" style="--an:slideL;--t:3.0s"><span class="ck"><i data-lucide="check"></i></span>تحليل الطوابق ومقارنة الشهور</li>
+        <li class="a" style="--an:slideL;--t:3.8s"><span class="ck"><i data-lucide="check"></i></span>كل شهر دورة مستقلة، والمتبقي بس بيترحّل</li>
+        <li class="a" style="--an:slideL;--t:4.6s"><span class="ck"><i data-lucide="check"></i></span>أمر شراء للمورد، ومقارنة المتعاقد عليه بالاحتياج</li>
+      </ul>
+    </div>
+    <div class="panel a" style="--an:slideR;--t:.8s;--du:1.1s">
+      <h4><i data-lucide="bar-chart-3"></i>تحليل استهلاك الطوابق</h4>
+      <div class="bars">
+        <div class="bar"><i style="height:62%;--t:1.6s"></i></div>
+        <div class="bar"><i style="height:84%;--t:1.75s"></i></div>
+        <div class="bar"><i style="height:48%;--t:1.9s"></i></div>
+        <div class="bar"><i style="height:92%;--t:2.05s"></i></div>
+        <div class="bar"><i style="height:70%;--t:2.2s"></i></div>
+        <div class="bar"><i style="height:56%;--t:2.35s"></i></div>
+      </div>
+      <div class="bar-l"><span>الدور 4</span><span>الدور 5</span><span>الدور 6</span><span>الدور 7</span><span>الدور 8</span><span>الدور 9</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:34px">
+        <span class="chip a" style="--an:pop;--t:3.2s"><i data-lucide="package"></i>المخزن والأرصدة</span>
+        <span class="chip a" style="--an:pop;--t:3.45s"><i data-lucide="history"></i>سجل الحركات والتدقيق</span>
+        <span class="chip a" style="--an:pop;--t:3.7s"><i data-lucide="shopping-cart"></i>أمر شراء</span>
+        <span class="chip gold a" style="--an:pop;--t:3.95s"><i data-lucide="file-text"></i>PDF</span>
+        <span class="chip gold a" style="--an:pop;--t:4.2s"><i data-lucide="sheet"></i>Excel</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 · BUFFET STAFF -->
+<div class="scene" style="--s:24s;--d:9s">
+  <div class="sec" style="grid-template-columns:1.05fr .95fr">
+    <div class="head">
+      <div class="num a" style="--an:slideL;--t:.1s">مصروفات البوفيه <b></b></div>
+      <h2 class="a" style="--t:.3s;margin-top:22px;font-size:68px">طلبات الصرف من موبايل الموظفين</h2>
+      <ul class="feat">
+        <li class="a" style="--an:slideL;--t:1.0s"><span class="ck"><i data-lucide="check"></i></span>رابط واحد لكل موظفين البوفيه</li>
+        <li class="a" style="--an:slideL;--t:1.7s"><span class="ck"><i data-lucide="check"></i></span>كل موظف يدخل باسمه وبالباسورد بتاعه</li>
+        <li class="a" style="--an:slideL;--t:2.4s"><span class="ck"><i data-lucide="check"></i></span>الطلب يوصل للمدير بصوت وجرس</li>
+        <li class="a" style="--an:slideL;--t:3.1s"><span class="ck"><i data-lucide="check"></i></span>موافقة واحدة: الصرف يتسجّل على الدور ويتخصم من المخزن</li>
+        <li class="a" style="--an:slideL;--t:3.8s"><span class="ck"><i data-lucide="check"></i></span>الموظف يشوف صرف دوره بس، من غير أسعار</li>
+      </ul>
+    </div>
+    <div style="position:relative;height:780px">
+      <div class="phone a" style="--an:slideR;--t:.5s;position:absolute;right:0;top:0">
+        <div class="notch"></div>
+        <div class="scr">
+          <div class="p-top">طلب صرف جديد<small>موظف البوفيه • الدور السادس</small></div>
+          <div class="p-row a" style="--t:1.3s"><span>شاي</span><span class="q">2</span></div>
+          <div class="p-row a" style="--t:1.5s"><span>قهوة</span><span class="q">1</span></div>
+          <div class="p-row a" style="--t:1.7s"><span>سكر</span><span class="q">3</span></div>
+          <div class="p-row a" style="--t:1.9s"><span>مياه</span><span class="q">12</span></div>
+          <div class="p-btn a" style="--an:pop;--t:2.3s">إرسال للمراجعة ←</div>
+        </div>
+      </div>
+      <div class="win a" style="--an:pop;--t:3.4s;position:absolute;left:-30px;bottom:40px;width:520px">
+        <div class="bar-t"><i data-lucide="bell-ring" style="width:24px;height:24px;color:#d9aa28"></i>طلب صرف جديد — الدور السادس</div>
+        <div style="padding:22px 24px;font-size:22px;font-weight:700;color:#55524b">4 أصناف • في انتظار قرارك</div>
+        <div style="display:flex;gap:12px;padding:0 24px 24px">
+          <span class="btn" style="background:#d9aa28;color:#1b1a17">موافق</span>
+          <span class="btn" style="background:#f1ebdb;color:#252525">تعديل</span>
+          <span class="btn" style="background:#f1ebdb;color:#252525">رفض</span>
+        </div>
+      </div>
+      <div class="chip a" style="--an:pop;--t:5s;position:absolute;left:0;bottom:-30px;background:#1f3a2a;border-color:#3fae6c;color:#c9f0d6"><i data-lucide="check-circle-2" style="color:#3fae6c"></i>اتسجّل على الدور واتخصم من المخزن</div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 · ASSETS -->
+<div class="scene" style="--s:33s;--d:9s">
+  <div class="sec">
+    <div class="head">
+      <div class="num a" style="--an:slideL;--t:.1s"><span dir="ltr">02 / 04</span> <b></b></div>
+      <div class="ico a" style="--an:pop;--t:.3s"><i data-lucide="armchair"></i></div>
+      <h2 class="a" style="--t:.5s">جرد أصول الشركة</h2>
+      <span class="tag a" style="--t:.7s">أصول ثابتة بالطوابق • من الدور الرابع للتاسع</span>
+      <ul class="feat">
+        <li class="a" style="--an:slideL;--t:1.4s"><span class="ck"><i data-lucide="check"></i></span>جرد كل الأصول دور بدور</li>
+        <li class="a" style="--an:slideL;--t:2.1s"><span class="ck"><i data-lucide="check"></i></span>تصنيفات واضحة: مكاتب، كراسي، تكييفات، شاشات…</li>
+        <li class="a" style="--an:slideL;--t:2.8s"><span class="ck"><i data-lucide="check"></i></span>تحليل الطوابق للأصول وبالأقسام</li>
+        <li class="a" style="--an:slideL;--t:3.5s"><span class="ck"><i data-lucide="check"></i></span>المتفق عليه مقابل الموجود والناقص</li>
+        <li class="a" style="--an:slideL;--t:4.2s"><span class="ck"><i data-lucide="check"></i></span>تقارير PDF و Excel بشعار الشركة</li>
+      </ul>
+    </div>
+    <div class="panel a" style="--an:slideR;--t:.8s;--du:1.1s">
+      <h4><i data-lucide="building-2"></i>اختر الطابق</h4>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:22px">
+        <div class="chip gold a" style="--an:pop;--t:1.3s;justify-content:center">4</div>
+        <div class="chip a" style="--an:pop;--t:1.4s;justify-content:center">5</div>
+        <div class="chip a" style="--an:pop;--t:1.5s;justify-content:center">6</div>
+        <div class="chip a" style="--an:pop;--t:1.6s;justify-content:center">7</div>
+        <div class="chip a" style="--an:pop;--t:1.7s;justify-content:center">8</div>
+        <div class="chip a" style="--an:pop;--t:1.8s;justify-content:center">9</div>
+      </div>
+      <h4 style="margin-top:34px"><i data-lucide="layers"></i>جرد الأصول — الدور الرابع</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px">
+        <span class="chip a" style="--an:pop;--t:2.1s"><i data-lucide="briefcase"></i>المكاتب</span>
+        <span class="chip a" style="--an:pop;--t:2.25s"><i data-lucide="armchair"></i>الكراسي</span>
+        <span class="chip a" style="--an:pop;--t:2.4s"><i data-lucide="users"></i>ترابيزات اجتماعات</span>
+        <span class="chip a" style="--an:pop;--t:2.55s"><i data-lucide="archive"></i>الدواليب / اللوكر</span>
+        <span class="chip a" style="--an:pop;--t:2.7s"><i data-lucide="snowflake"></i>التكييفات</span>
+        <span class="chip a" style="--an:pop;--t:2.85s"><i data-lucide="monitor"></i>الشاشات والإضاءة</span>
+        <span class="chip a" style="--an:pop;--t:3.0s"><i data-lucide="coffee"></i>أجهزة البوفيه</span>
+        <span class="chip a" style="--an:pop;--t:3.15s"><i data-lucide="door-open"></i>الأبواب والستائر</span>
+        <span class="chip a" style="--an:pop;--t:3.3s"><i data-lucide="shield-check"></i>السلامة والنظافة</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6 · HQ -->
+<div class="scene" style="--s:42s;--d:8s">
+  <div class="sec">
+    <div class="head">
+      <div class="num a" style="--an:slideL;--t:.1s"><span dir="ltr">03 / 04</span> <b></b></div>
+      <div class="ico a" style="--an:pop;--t:.3s"><i data-lucide="landmark"></i></div>
+      <h2 class="a" style="--t:.5s">مقر الإدارة العليا</h2>
+      <span class="tag a" style="--t:.7s">تجهيزات خاصة • استخدام مباشر</span>
+      <ul class="feat">
+        <li class="a" style="--an:slideL;--t:1.4s"><span class="ck"><i data-lucide="check"></i></span>جرد مستقل لكل أثاث وتجهيزات المقر</li>
+        <li class="a" style="--an:slideL;--t:2.1s"><span class="ck"><i data-lucide="check"></i></span>مقسّم على 6 فئات واضحة</li>
+        <li class="a" style="--an:slideL;--t:2.8s"><span class="ck"><i data-lucide="check"></i></span>كل قطعة بعددها، في شاشة واحدة</li>
+        <li class="a" style="--an:slideL;--t:3.5s"><span class="ck"><i data-lucide="check"></i></span>تقارير جاهزة للطباعة والعرض</li>
+      </ul>
+    </div>
+    <div class="panel a" style="--an:slideR;--t:.8s;--du:1.1s">
+      <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+        <div class="tile a" style="--an:pop;--t:1.3s"><span class="ti"><i data-lucide="sofa"></i></span>غرف ومعيشة</div>
+        <div class="tile a" style="--an:pop;--t:1.5s"><span class="ti"><i data-lucide="presentation"></i></span>مكاتب واجتماعات</div>
+        <div class="tile a" style="--an:pop;--t:1.7s"><span class="ti"><i data-lucide="air-vent"></i></span>أجهزة كهربائية</div>
+        <div class="tile a" style="--an:pop;--t:1.9s"><span class="ti"><i data-lucide="tv"></i></span>ترفيه وصوتيات</div>
+        <div class="tile a" style="--an:pop;--t:2.1s"><span class="ti"><i data-lucide="utensils"></i></span>مطبخ وتجهيزات</div>
+        <div class="tile a" style="--an:pop;--t:2.3s"><span class="ti"><i data-lucide="frame"></i></span>مفروشات وديكور</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 7 · CUSTODY -->
+<div class="scene" style="--s:50s;--d:10s">
+  <div class="sec">
+    <div class="head">
+      <div class="num a" style="--an:slideL;--t:.1s"><span dir="ltr">04 / 04</span> <b></b></div>
+      <div class="ico a" style="--an:pop;--t:.3s"><i data-lucide="wallet"></i></div>
+      <h2 class="a" style="--t:.5s">العهدة</h2>
+      <span class="tag a" style="--t:.7s">العهدة النقدية • تحويلات الموردين والفواتير</span>
+      <ul class="feat">
+        <li class="a" style="--an:slideL;--t:1.4s"><span class="ck"><i data-lucide="check"></i></span>سجل العهدة النقدية وتسويتها بالفواتير</li>
+        <li class="a" style="--an:slideL;--t:2.1s"><span class="ck"><i data-lucide="check"></i></span>صور الفواتير محفوظة، ومسح مباشر بالاسكانر</li>
+        <li class="a" style="--an:slideL;--t:2.8s"><span class="ck"><i data-lucide="check"></i></span>تحويلات الموردين بدفعات <bdi>50%</bdi> ثم <bdi>70%</bdi> ثم <bdi>100%</bdi></li>
+        <li class="a" style="--an:slideL;--t:3.5s"><span class="ck"><i data-lucide="check"></i></span>تذكير بالدفعات المستحقة على الرئيسية</li>
+        <li class="a" style="--an:slideL;--t:4.2s"><span class="ck"><i data-lucide="check"></i></span>المصروفات الثابتة، شحن الكهرباء، وطلبات الشراء</li>
+      </ul>
+    </div>
+    <div class="panel a" style="--an:slideR;--t:.8s;--du:1.1s">
+      <h4><i data-lucide="truck"></i>تحويل مباشر لمورد</h4>
+      <div style="margin-top:30px;display:flex;flex-direction:column;gap:26px">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:23px;font-weight:800"><span>الدفعة الأولى</span><span style="color:var(--gold)">50%</span></div>
+          <div style="height:22px;border-radius:12px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden"><div class="a" style="--an:growX;--du:1s;--t:1.6s;height:100%;width:50%;background:var(--gold);transform-origin:right;border-radius:12px"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:23px;font-weight:800"><span>الدفعة الثانية</span><span style="color:var(--gold)">70%</span></div>
+          <div style="height:22px;border-radius:12px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden"><div class="a" style="--an:growX;--du:1s;--t:2.2s;height:100%;width:70%;background:var(--gold);transform-origin:right;border-radius:12px"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:23px;font-weight:800"><span>السداد الكامل</span><span style="color:var(--gold)">100%</span></div>
+          <div style="height:22px;border-radius:12px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden"><div class="a" style="--an:growX;--du:1s;--t:2.8s;height:100%;width:100%;background:var(--gold);transform-origin:right;border-radius:12px"></div></div>
+        </div>
+      </div>
+      <div class="a" style="--an:pop;--t:3.8s;margin-top:34px;display:flex;align-items:center;gap:16px;background:rgba(217,170,40,.12);border:1px solid var(--gold);border-radius:18px;padding:18px 22px;font-size:24px;font-weight:800">
+        <i data-lucide="bell" style="color:var(--gold);width:32px;height:32px"></i>تذكير: دفعة مورد مستحقة قريباً
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:22px">
+        <span class="chip a" style="--an:pop;--t:4.4s"><i data-lucide="receipt"></i>الفواتير</span>
+        <span class="chip a" style="--an:pop;--t:4.6s"><i data-lucide="scan-line"></i>اسكانر</span>
+        <span class="chip a" style="--an:pop;--t:4.8s"><i data-lucide="zap"></i>شحن الكهرباء</span>
+        <span class="chip a" style="--an:pop;--t:5.0s"><i data-lucide="clipboard-list"></i>طلب شراء</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8 · LIVE SYNC -->
+<div class="scene" style="--s:60s;--d:11s">
+  <div style="position:absolute;top:140px;left:0;right:0;text-align:center">
+    <div class="pill a" style="--an:pop;--t:.1s">ربط لحظي</div>
+    <div class="a" style="--t:.4s;font-size:72px;font-weight:900;margin-top:22px">الموبايل والكمبيوتر… نفس البيانات في نفس اللحظة</div>
+    <div class="sub a" style="--t:.8s;font-size:32px">أي تسجيل على جهاز يظهر على التاني فوراً، والعكس</div>
+  </div>
+  <!-- laptop (left) -->
+  <div class="win a" style="--an:slideR;--t:1s;position:absolute;left:150px;top:470px;width:820px">
+    <div class="bar-t"><i></i><i></i><i></i><span style="margin-right:12px">إدارة المرافق — الكمبيوتر</span></div>
+    <div style="padding:22px 26px">
+      <div style="font-size:24px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:10px"><i data-lucide="history" style="color:#94700f"></i>سجل الحركات</div>
+      <div class="flash" style="--t:3.6s;border:1px solid #d9aa28;border-radius:14px;padding:14px 18px;font-size:22px;font-weight:800;display:flex;justify-content:space-between"><span>صرف — الدور السابع</span><span style="color:#94700f">من الموبايل • الآن</span></div>
+      <div style="border:1px solid #e8e0cb;border-radius:14px;padding:14px 18px;font-size:22px;font-weight:700;margin-top:12px;color:#55524b;display:flex;justify-content:space-between"><span>صرف — الدور الخامس</span><span>اليوم</span></div>
+      <div style="border:1px solid #e8e0cb;border-radius:14px;padding:14px 18px;font-size:22px;font-weight:700;margin-top:12px;color:#55524b;display:flex;justify-content:space-between"><span>إضافة للمخزن</span><span>أمس</span></div>
+    </div>
+  </div>
+  <!-- phone (right) -->
+  <div class="phone a" style="--an:slideL;--t:1.2s;position:absolute;right:220px;top:390px;width:290px;height:560px;border-radius:46px">
+    <div class="notch" style="top:22px;width:90px;height:24px"></div>
+    <div class="scr" style="border-radius:34px">
+      <div class="p-top" style="padding:60px 20px 16px;font-size:20px">تسجيل صرف<small>الدور السابع</small></div>
+      <div class="p-row" style="font-size:19px;margin:10px 14px;padding:12px 14px"><span>قهوة</span><span class="q">2</span></div>
+      <div class="p-row" style="font-size:19px;margin:10px 14px;padding:12px 14px"><span>مياه</span><span class="q">6</span></div>
+      <div class="p-btn a" style="--an:pop;--t:2.2s;font-size:20px;margin:14px">حفظ ✓</div>
+      <div class="a" style="--an:pop;--t:5.6s;margin:6px 14px;padding:12px;border-radius:14px;background:#fff3c9;border:1px solid #d9aa28;font-size:17px;font-weight:800;text-align:center">وصل من الكمبيوتر: رصيد المخزن اتحدّث</div>
+    </div>
+  </div>
+  <!-- cloud + pulses -->
+  <div class="a" style="--an:pop;--t:1.8s;position:absolute;left:1105px;top:610px;width:200px;text-align:center">
+    <div style="width:120px;height:120px;margin:0 auto;border-radius:50%;background:rgba(217,170,40,.14);border:2px solid var(--gold);display:grid;place-items:center"><i data-lucide="cloud" style="width:64px;height:64px;color:var(--gold)"></i></div>
+    <div style="font-size:22px;font-weight:800;color:var(--gold);margin-top:10px">مزامنة سحابية</div>
+  </div>
+  <div style="position:absolute;top:660px;left:0;right:0;height:4px">
+    <div style="position:absolute;left:975px;width:420px;top:0;height:4px;background:repeating-linear-gradient(90deg,rgba(217,170,40,.45) 0 14px,transparent 14px 26px)"></div>
+  </div>
+  <span class="pulse" style="top:647px;--x1:1380px;--x2:985px;animation:flyL 1.2s ease-in-out calc(var(--s) + 2.5s) both"></span>
+  <span class="pulse" style="top:647px;--x1:985px;--x2:1380px;animation:flyL 1.2s ease-in-out calc(var(--s) + 4.5s) both"></span>
+  <div style="position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:18px">
+    <span class="chip a" style="--an:pop;--t:6.4s"><i data-lucide="refresh-cw"></i>تحديث تلقائي لكل الأجهزة</span>
+    <span class="chip a" style="--an:pop;--t:6.7s"><i data-lucide="wifi-off"></i>يفتح حتى من غير إنترنت</span>
+    <span class="chip a" style="--an:pop;--t:7.0s"><i data-lucide="languages"></i>عربي / English</span>
+    <span class="chip a" style="--an:pop;--t:7.3s"><i data-lucide="file-text"></i>PDF و Excel بشعار الشركة</span>
+  </div>
+</div>
+
+<!-- 9 · HOW TO OPEN ON MOBILE -->
+<div class="scene" style="--s:71s;--d:13s">
+  <div class="sec" style="grid-template-columns:1.25fr .75fr;padding-top:130px">
+    <div>
+      <div class="pill a" style="--an:pop;--t:.1s">على الموبايل</div>
+      <h2 class="a" style="--t:.3s;font-size:68px;font-weight:900;margin:20px 0 34px">إزاي تفتح البرنامج على موبايلك</h2>
+      <div class="steps">
+        <div class="step a" style="--an:slideL;--t:1.0s"><span class="n">1</span><div><h5>افتح الرابط أو امسح الباركود</h5><p>بكاميرا الموبايل: <b dir="ltr">consultancygroup-eg.github.io</b></p></div></div>
+        <div class="step a" style="--an:slideL;--t:2.4s"><span class="n">2</span><div><h5>ثبّته على الشاشة الرئيسية</h5>
+          <div class="os">
+            <div><strong>أندرويد (Chrome)</strong>⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</div>
+            <div><strong>آيفون (Safari)</strong>زر المشاركة ⬆ ← «إضافة إلى الشاشة الرئيسية»</div>
+          </div></div></div>
+        <div class="step a" style="--an:slideL;--t:4.2s"><span class="n">3</span><div><h5>افتحه من أيقونة شعار الشركة</h5><p>بيفتح كتطبيق كامل، وبعد الدخول البيانات بتتزامن مع الكمبيوتر لحظياً</p></div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:30px">
+      <div class="a" style="--an:pop;--t:.8s;background:var(--cream);padding:26px;border-radius:30px;box-shadow:0 30px 80px rgba(0,0,0,.5)">
+        <img src="qr.png" style="width:340px;height:340px;display:block">
+      </div>
+      <div class="a" style="--t:1.2s;font-size:26px;font-weight:800;color:var(--gold)">امسح الباركود للفتح</div>
+      <div class="a" style="--an:pop;--t:4.6s;display:flex;align-items:center;gap:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:24px;padding:18px 26px">
+        <img src="../assets/pwa_icon_192.png" style="width:86px;height:86px;border-radius:22px">
+        <div style="font-size:24px;font-weight:800">إدارة المرافق<div style="font-size:19px;color:var(--muted);font-weight:500">أيقونة على شاشة موبايلك</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 10 · OUTRO -->
+<div class="scene" style="--s:84s;--d:7s;animation-name:sceneEnd">
+  <div class="center">
+    <img class="a" src="logo_light_hd.png" style="--an:zoomIn;--du:1.3s;--t:.2s;height:170px">
+    <div class="gline a" style="--an:lineIn;--w:420px;--t:1s;--du:1s"></div>
+    <div class="a" style="--t:1.4s;font-size:80px;font-weight:900;margin-top:40px">إدارة المرافق… في مكان واحد</div>
+    <div class="sub a" style="--t:2s">أوضح • أسرع • متاح من أي جهاز</div>
+    <div class="a" style="--t:2.6s;margin-top:40px;font-size:34px;font-weight:800;color:var(--gold)" dir="ltr">consultancygroup-eg.github.io</div>
+  </div>
+</div>
+<style>@keyframes sceneEnd{0%{opacity:0}8%{opacity:1}100%{opacity:1}}</style>
+
+<div class="progress"></div>
+<script>
+  const TOTAL = 91;
+  document.documentElement.style.setProperty('--total', TOTAL + 's');
+  lucide.createIcons();
+  // hide corner logo during intro/outro
+  document.getElementById('cornerLogo').animate(
+    [{opacity:0},{opacity:0,offset:6/TOTAL},{opacity:.9,offset:6.6/TOTAL},{opacity:.9,offset:83.5/TOTAL},{opacity:0,offset:84/TOTAL},{opacity:0}],
+    {duration:TOTAL*1000, fill:'both'});
+  window.seek = (t) => { document.getAnimations().forEach(a => { a.pause(); a.currentTime = t * 1000; }); };
+  window.TOTAL = TOTAL;
+</script>
+</body>
+</html>
