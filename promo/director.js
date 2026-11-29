@@ -13,6 +13,8 @@ const P = {
   fadeIn: [[{ opacity: 0 }, { opacity: 1 }], .45, 'ease'],
   slideR: [[{ opacity: 0, transform: 'translateX(-70px)' }, { opacity: 1, transform: 'none' }], .8, E],
   slideUp: [[{ transform: 'translateY(110%)' }, { transform: 'none' }], .5, E],
+  settle: [[{ transform: 'scale(1.08)' }, { transform: 'none' }], 1.2, E],
+  splashIn: [[{ opacity: 0, transform: 'scale(.35)', borderRadius: '40px' }, { opacity: 1, transform: 'none', borderRadius: '0px' }], .35, E],
   zoomIn: [[{ opacity: 0, transform: 'scale(1.12)' }, { opacity: 1, transform: 'none' }], 1.1, E],
   pop: [[{ opacity: 0, transform: 'scale(.82)' }, { opacity: 1, transform: 'scale(1.04)', offset: .7 }, { opacity: 1, transform: 'none' }], .5, 'ease-out'],
   growX: [[{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], .9, E],
@@ -263,6 +265,15 @@ const ACT = {
     cursorTo(T + 3.5, 'button[onclick="submitSmartIssue(false)"]', .5, true);
   },
   y_all(T) { nav(T + .1, 'dash'); },
+  // the program opening on the phone, after the splash screens: the real app (phone B) takes the mock phone's place
+  m_open(T) {
+    at(T, () => { ev('pB', "openHomePortal()"); scrollPhoneTop('pB'); });
+    const ph = $('#phB'), mk = $('#mPhone');
+    ph.animate([{ opacity: 0, transform: 'translateX(240px)' }, { opacity: 0, transform: 'translateX(240px)' }], { delay: T * 1000, duration: 10, fill: 'forwards' });
+    ph.animate([{ opacity: 0, transform: 'translateX(240px)' }, { opacity: 1, transform: 'translateX(240px)' }], { delay: (T + 2.75) * 1000, duration: 450, fill: 'forwards' });
+    mk.animate([{ opacity: 1 }, { opacity: 0 }], { delay: (T + 3.2) * 1000, duration: 10, fill: 'forwards' });
+    ph.animate([{ opacity: 1, transform: 'translateX(240px)' }, { opacity: 0, transform: 'translateX(240px)' }], { delay: (T + 4.5) * 1000, duration: 500, fill: 'forwards' });
+  },
 };
 function scrollPhone(w, spec, off = 300) { const el = q(w, spec); if (!el) return; const sc = scrollerOf(w, el); const top = el.getBoundingClientRect().top - (sc === doc(w).scrollingElement ? 0 : sc.getBoundingClientRect().top); sc.scrollTop += top - off; }
 function scrollPhoneTop(w) { doc(w).scrollingElement.scrollTop = 0; doc(w).querySelectorAll('#staff-app,.sa-body').forEach(n => n.scrollTop = 0); }
@@ -306,7 +317,7 @@ scenes.forEach((sc, i) => {
       if (last < lis.length - 1) scr.animate([{ opacity: 1 }, { opacity: 0 }], { delay: (en - .05) * 1000, duration: 250, fill: 'forwards' });
     });
   } else dur = +sc.dataset.dur;
-  sc.animate([{ opacity: 0 }, { opacity: 1 }], { delay: s * 1000, duration: FADE * 1000, fill: 'both' });
+  sc.animate([{ opacity: i ? 0 : 1 }, { opacity: 1 }], { delay: s * 1000, duration: FADE * 1000, fill: 'both' });
   if (!sc.hasAttribute('data-last')) sc.animate([{ opacity: 1 }, { opacity: 0 }], { delay: (s + dur - FADE) * 1000, duration: FADE * 1000, fill: 'forwards' });
   const L = SCENE_LAYOUT[sc.id];
   if (L) { const st = i ? s : 0; if (st === 0) layout(0, L, .01); else at(st, () => layout(st, L)); }
