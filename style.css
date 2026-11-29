@@ -3224,3 +3224,16 @@ html:has(body.staff-mode), body.staff-mode { height: auto !important; min-height
 .staff-suggest button { font: inherit; font-size: 0.82rem; font-weight: 700; padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
 .staff-suggest button:hover, .staff-suggest button:focus-visible { border-color: var(--primary-fill); color: var(--primary); }
 .staff-suggest span { font-size: 0.78rem; color: var(--text-muted); }
+.staff-share { margin: 0 1rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; background: var(--primary-light); border: 1px solid var(--brand-gold-soft); border-radius: var(--radius-lg); padding: 0.75rem 0.9rem; }
+.staff-share b { display: block; font-size: 0.95rem; }
+.staff-share span { display: block; font-size: 0.8rem; color: var(--text-secondary); }
+.staff-share code { display: inline-block; margin-top: 0.3rem; direction: ltr; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; padding: 1px 8px; font-size: 0.8rem; overflow-wrap: anywhere; }
+.staff-share-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.sa-h { font-size: 1.2rem; margin: 4px 0 0; }
+.sa-sub { color: var(--text-secondary); font-size: 0.88rem; margin-top: -8px; }
+.sa-names { display: flex; flex-wrap: wrap; gap: 8px; }
+.sa-names button { font: inherit; font-size: 1rem; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+.sa-names button:active { background: var(--primary-light); }
+.sa-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); }
+.sa-note { font-size: 0.82rem; color: var(--text-muted); text-align: center; margin: 4px 0 0; }
+.sa-toast.no { background: var(--danger-light); color: var(--danger); }

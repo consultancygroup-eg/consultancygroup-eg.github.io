@@ -3285,6 +3285,19 @@ html:has(body.staff-mode), body.staff-mode { height: auto !important; min-height
 .staff-suggest button { font: inherit; font-size: 0.82rem; font-weight: 700; padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
 .staff-suggest button:hover, .staff-suggest button:focus-visible { border-color: var(--primary-fill); color: var(--primary); }
 .staff-suggest span { font-size: 0.78rem; color: var(--text-muted); }
+.staff-share { margin: 0 1rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; background: var(--primary-light); border: 1px solid var(--brand-gold-soft); border-radius: var(--radius-lg); padding: 0.75rem 0.9rem; }
+.staff-share b { display: block; font-size: 0.95rem; }
+.staff-share span { display: block; font-size: 0.8rem; color: var(--text-secondary); }
+.staff-share code { display: inline-block; margin-top: 0.3rem; direction: ltr; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; padding: 1px 8px; font-size: 0.8rem; overflow-wrap: anywhere; }
+.staff-share-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.sa-h { font-size: 1.2rem; margin: 4px 0 0; }
+.sa-sub { color: var(--text-secondary); font-size: 0.88rem; margin-top: -8px; }
+.sa-names { display: flex; flex-wrap: wrap; gap: 8px; }
+.sa-names button { font: inherit; font-size: 1rem; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+.sa-names button:active { background: var(--primary-light); }
+.sa-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); }
+.sa-note { font-size: 0.82rem; color: var(--text-muted); text-align: center; margin: 4px 0 0; }
+.sa-toast.no { background: var(--danger-light); color: var(--danger); }
 
 </style>
 
@@ -3352,11 +3365,7 @@ html:has(body.staff-mode), body.staff-mode { height: auto !important; min-height
             </div>
             <div style="margin-top:1.25rem; font-size:0.75rem; color:#8a8b8c;">محمي بتشفير SHA-256 ومزامنة Google Firebase</div>
             <div id="lock-staff-entry" style="margin-top:1rem; border-top:1px solid rgba(217,170,40,0.2); padding-top:0.9rem;">
-                <button type="button" onclick="document.getElementById('lock-staff-form').style.display='flex'; this.style.display='none'; document.getElementById('lock-staff-code').focus();" style="background:none; border:0; color:#d9aa28; font-family:inherit; font-size:0.85rem; font-weight:700; cursor:pointer;">موظف بوفيه؟ ادخل بالكود بتاعك</button>
-                <div id="lock-staff-form" style="display:none; gap:0.5rem;">
-                    <input type="text" id="lock-staff-code" placeholder="الكود (6 حروف)" autocomplete="off" autocapitalize="characters" maxlength="8" onkeydown="if(event.key==='Enter'){cgStaffEnterCode();}" style="flex:1; min-width:0; padding:0.6rem 0.8rem; border-radius:10px; border:1px solid rgba(217,170,40,0.35); background:rgba(0,0,0,0.25); color:#f4efe3; font-family:inherit; font-size:0.95rem; text-align:center; letter-spacing:0.15em; direction:ltr;">
-                    <button type="button" onclick="cgStaffEnterCode()" class="btn btn-primary" style="padding:0.6rem 1rem; border-radius:10px;">دخول</button>
-                </div>
+                <button type="button" onclick="cgStaffEnterLogin()" style="background:none; border:0; color:#d9aa28; font-family:inherit; font-size:0.85rem; font-weight:700; cursor:pointer;">موظف بوفيه؟ ادخل باسمك</button>
             </div>
         </div>
         <script>
@@ -4357,6 +4366,14 @@ html:has(body.staff-mode), body.staff-mode { height: auto !important; min-height
                                     <h2>موظفين البوفيه وأماكنهم</h2>
                                     <span style="font-size: 0.78rem; color: var(--text-muted);">لما الأماكن تتبدّل، غيّر دور الموظف من القايمة جنبه. لو حد أجازة اضغط «إجازة» واختار مين مكانه: البديل بيفضل في دوره، وبيقدر يصرف للدورين. الصرف اللي اتسجّل قبل كده بيفضل على الدور القديم.</span>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="staff-share admin-only">
+                            <div><b>رابط التطبيق للموظفين</b><span>رابط واحد للكل. الموظف يفتحه ويثبّت التطبيق، وبعدين يختار اسمه ويعمل الباسورد اللي يعجبه.</span>
+                                <code>consultancygroup-eg.github.io/?app=staff</code></div>
+                            <div class="staff-share-btns">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="staffShareApp('wa')">إرسال على واتساب</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="staffShareApp('copy')">نسخ الرابط</button>
                             </div>
                         </div>
                         <div id="staff-floors" class="staff-floors"></div>
@@ -8271,6 +8288,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // A buffet staff phone (opened with ?staff=CODE): only the staff app, never the admin program or its sync
     const staffCode = cgStaffCode();
     if (staffCode) { cgStaffAppStart(staffCode); return; }
+    if (cgStaffMode()) { cgStaffLoginStart(); return; }
     initApp();
 });
 
@@ -18884,7 +18902,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-29 · 3';
+const APP_BUILD = '2026-11-29 · 4';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -19113,6 +19131,15 @@ function staffPublishViews() {
             .then(() => { pub[s.code] = h; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
             .catch(err => console.warn('staff view publish:', err));
     });
+    // the list of names the login screen on the phones shows (one shared link for everyone)
+    const dir = { list: buffetStaff.filter(s => s.code).map(s => ({ id: s.id, name: s.name, floor: s.floor, code: s.code })) };
+    const dsig = JSON.stringify(dir); let dh = 0; for (let i = 0; i < dsig.length; i++) dh = (dh * 31 + dsig.charCodeAt(i)) | 0;
+    live.add('_directory');
+    if (pub._directory !== dh) {
+        ref.doc('_directory').set(Object.assign({ authKey: EXPECTED_PASSWORD_HASH, updated: new Date().toISOString() }, dir))
+            .then(() => { pub._directory = dh; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
+            .catch(err => console.warn('staff directory publish:', err));
+    }
     Object.keys(pub).forEach(code => {
         if (live.has(code)) return;
         ref.doc(code).delete().then(() => { delete pub[code]; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} }).catch(() => {});
@@ -19120,7 +19147,17 @@ function staffPublishViews() {
 }
 
 // ---------- manager side: requests ----------
+let staffPwSet = new Set();   // staff ids who made their password
+let staffPwUnsub = null;
 function staffStartRequests() {
+    const pw = staffRef('staff_pw');
+    if (pw) {
+        if (staffPwUnsub) staffPwUnsub();
+        staffPwUnsub = pw.onSnapshot(snap => {
+            staffPwSet = new Set(snap.docs.map(d => d.id));
+            if (activeTab === 'staff' && !staffAddingFloor) renderStaffView();
+        }, err => console.warn('staff passwords listener:', err));
+    }
     const ref = staffRef('staff_requests');
     if (!ref) return;
     if (staffReqUnsub) staffReqUnsub();
@@ -19237,7 +19274,7 @@ function renderStaffView() {
         const ppl = buffetStaff.filter(s => s.floor === f);
         const rows = ppl.map(p => {
             const covering = buffetStaff.filter(x => x.leave && x.sub === p.id).map(x => x.floor);
-            let st = `<small>الكود: <b class="staff-code">${staffEsc(p.code)}</b></small>`;
+            let st = staffPwSet.has(p.id) ? `<small>عمل باسورد ✓</small>` : `<small>لسه مادخلش التطبيق</small>`;
             if (p.leave) st = `<small class="staff-lv">إجازة${p.until ? ' لحد ' + staffEsc(p.until) : ''}</small>`;
             else if (covering.length) st += `<small class="staff-cv">بيغطّي ${covering.join(' و')} كمان</small>`;
             const sub = p.leave ? `<div class="staff-subrow admin-only">
@@ -19250,7 +19287,7 @@ function renderStaffView() {
                 <div class="staff-ctl admin-only">
                     <select class="form-control" onchange="staffSet('${p.id}','floor',this.value)" aria-label="دور ${staffEsc(p.name)}">${floorOpts(f)}</select>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="staffToggleLeave('${p.id}')">${p.leave ? 'رجع' : 'إجازة'}</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="staffShareLink('${p.id}')" title="ابعتله رابط التطبيق">رابط</button>
+                    ${staffPwSet.has(p.id) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="staffResetPw('${p.id}')" title="لو نسي الباسورد: يختار واحد جديد أول ما يفتح">مسح الباسورد</button>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm staff-del" onclick="staffDelete('${p.id}')" title="حذف">×</button>
                 </div>${sub}</div>`;
         }).join('');
@@ -19313,16 +19350,37 @@ function staffDelete(id) {
     staffSave();
 }
 function staffConfirm(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
-function staffShareLink(id) {
-    const s = staffById(id); if (!s) return;
-    const text = `أهلاً ${s.name}، ده رابط تطبيق صرف البوفيه. افتحه من الموبايل واختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»:\n${staffLink(s)}\nالكود بتاعك لو اتطلب: ${s.code}`;
-    try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+// One link for every staff member: they open it, pick their name and make their own password the first time
+const STAFF_APP_URL = PUBLIC_WEB_URL + '?app=staff';
+function staffAppMessage() {
+    return `ده رابط تطبيق صرف البوفيه:\n${STAFF_APP_URL}\n\n1. افتحه من الموبايل.\n2. من قايمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n3. افتح التطبيق، واختار اسمك، واعمل باسورد تفتكره.`;
+}
+function staffShareApp(how) {
+    const text = staffAppMessage();
+    if (how === 'copy') {
+        try { navigator.clipboard.writeText(text).then(() => showToast('اتنسخت الرسالة والرابط', 'success'), () => showToast(STAFF_APP_URL, 'info')); } catch (e) { showToast(STAFF_APP_URL, 'info'); }
+        return;
+    }
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-    showToast('اتنسخ الرابط، واتفتح الواتساب علشان تبعته', 'success');
+}
+function staffResetPw(id) {
+    const s = staffById(id); const ref = staffRef('staff_pw');
+    if (!s || !ref) return;
+    if (!staffConfirm(`مسح باسورد ${s.name}؟ أول ما يفتح التطبيق هيختار باسورد جديد.`)) return;
+    ref.doc(id).delete().then(() => showToast('اتمسح الباسورد', 'success')).catch(() => showToast('مااتمسحش، اتأكد إن النت شغال', 'danger'));
 }
 
 // ---------- staff phone app ----------
 const STAFF_CODE_KEY = 'buffet_v9_staff_code';
+const STAFF_MODE_KEY = 'buffet_v9_staff_mode';
+function cgStaffMode() {
+    try {
+        const p = new URLSearchParams(location.search);
+        if (p.get('staff') === 'off') { localStorage.removeItem(STAFF_MODE_KEY); return false; }
+        if (p.get('app') === 'staff') localStorage.setItem(STAFF_MODE_KEY, '1');
+        return localStorage.getItem(STAFF_MODE_KEY) === '1';
+    } catch (e) { return false; }
+}
 function cgStaffCode() {
     try {
         const q = new URLSearchParams(location.search).get('staff');
@@ -19331,12 +19389,91 @@ function cgStaffCode() {
         return localStorage.getItem(STAFF_CODE_KEY) || '';
     } catch (e) { return ''; }
 }
-function cgStaffEnterCode() {
-    const inp = document.getElementById('lock-staff-code');
-    const code = inp ? inp.value.trim().toUpperCase() : '';
-    if (code.length < 4) { if (inp) inp.focus(); return; }
-    try { localStorage.setItem(STAFF_CODE_KEY, code); } catch (e) {}
+function cgStaffEnterLogin() {
+    try { localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {}
     location.reload();
+}
+// ---------- staff login: pick your name, make / type your password ----------
+const SL = { dir: null, pick: '', err: '', busy: false, hasPw: null };
+async function slHash(id, pw) {
+    const data = new TextEncoder().encode('cg-buffet-staff|' + id + '|' + pw);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function cgStaffLoginStart() {
+    document.body.classList.add('staff-mode');
+    const root = document.createElement('div');
+    root.id = 'staff-app'; root.setAttribute('dir', 'rtl');
+    document.body.appendChild(root);
+    try { SL.dir = JSON.parse(localStorage.getItem('buffet_v9_staff_dir') || 'null'); } catch (e) {}
+    slRender();
+    try {
+        if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
+        cloudDb = firebase.firestore(); cloudWorkspaceId = SECURE_WORKSPACE_ID;
+        staffRef('staff_view').doc('_directory').onSnapshot(doc => {
+            if (!doc.exists) return;
+            SL.dir = (doc.data() || {}).list || [];
+            try { localStorage.setItem('buffet_v9_staff_dir', JSON.stringify(SL.dir)); } catch (e) {}
+            if (!document.activeElement || document.activeElement.tagName !== 'INPUT') slRender();
+        }, err => console.warn('staff directory:', err));
+    } catch (e) { console.warn('staff login cloud:', e); }
+}
+function slPick(id) {
+    SL.pick = id; SL.err = ''; SL.hasPw = null; slRender();
+    staffRef('staff_pw').doc(id).get().then(d => { SL.hasPw = d.exists; slRender(); setTimeout(() => { const i = document.getElementById('sl-pw'); if (i) i.focus(); }, 0); })
+        .catch(() => { SL.err = 'محتاج نت علشان تدخل أول مرة. اتأكد من النت وجرّب تاني.'; slRender(); });
+}
+async function slSubmit() {
+    if (SL.busy) return;
+    const me = (SL.dir || []).find(x => x.id === SL.pick); if (!me) return;
+    const pw = (document.getElementById('sl-pw') || {}).value || '';
+    if (pw.length < 4) { SL.err = 'الباسورد لازم يكون 4 حروف أو أرقام على الأقل.'; slRender(); return; }
+    const ref = staffRef('staff_pw').doc(me.id);
+    SL.busy = true;
+    try {
+        const h = await slHash(me.id, pw);
+        if (!SL.hasPw) {
+            const pw2 = (document.getElementById('sl-pw2') || {}).value || '';
+            if (pw !== pw2) { SL.err = 'الباسوردين مش زي بعض. اكتبه تاني.'; SL.busy = false; slRender(); return; }
+            await cloudDb.runTransaction(tx => tx.get(ref).then(d => { if (d.exists) throw new Error('taken'); tx.set(ref, { hash: h, setAt: new Date().toISOString(), authKey: EXPECTED_PASSWORD_HASH }); }));
+        } else {
+            const d = await ref.get();
+            if (!d.exists || (d.data() || {}).hash !== h) { SL.err = 'الباسورد غلط. لو نسيته كلّم مدير المرافق يمسحه.'; SL.busy = false; slRender(); return; }
+        }
+        localStorage.setItem(STAFF_CODE_KEY, me.code);
+        location.reload();
+    } catch (e) {
+        SL.err = e && e.message === 'taken' ? 'الاسم ده عمل باسورد قبل كده. اكتب الباسورد بتاعه.' : 'مااتحفظش. اتأكد من النت وجرّب تاني.';
+        if (e && e.message === 'taken') SL.hasPw = true;
+        SL.busy = false; slRender();
+    }
+}
+function slRender() {
+    const root = document.getElementById('staff-app'); if (!root) return;
+    const list = SL.dir || [];
+    const head = `<header class="sa-bar"><div><b>تطبيق صرف البوفيه</b><small>المجموعة الاستشارية</small></div><span class="sa-net ${navigator.onLine ? 'on' : 'off'}">● ${navigator.onLine ? 'متصل' : 'مفيش نت'}</span></header>`;
+    const err = SL.err ? `<div class="sa-toast no">${staffEsc(SL.err)}</div>` : '';
+    let body;
+    const me = list.find(x => x.id === SL.pick);
+    if (!me) {
+        body = list.length ? `<h2 class="sa-h">اختار اسمك</h2>` + STAFF_FLOORS.map(f => {
+            const ppl = list.filter(x => x.floor === f);
+            return ppl.length ? `<div class="sa-day">${f}</div><div class="sa-names">${ppl.map(x => `<button type="button" onclick="slPick('${staffEsc(x.id)}')">${staffEsc(x.name)}</button>`).join('')}</div>` : '';
+        }).join('') + `<p class="sa-note">اسمك مش موجود؟ كلّم مدير المرافق يضيفك.</p>`
+            : `<div class="sa-empty">${navigator.onLine ? 'بيحمّل الأسماء…' : 'محتاج نت أول مرة علشان الأسماء تظهر.'}</div>`;
+    } else {
+        const first = SL.hasPw === false;
+        body = `<h2 class="sa-h">${staffEsc(me.name)}</h2><div class="sa-sub">${staffEsc(me.floor)}</div>` + (SL.hasPw === null ? `<div class="sa-empty">لحظة…</div>` : `
+            <label class="sa-lbl" for="sl-pw">${first ? 'أول مرة: اختار باسورد تفتكره (4 حروف أو أرقام على الأقل)' : 'الباسورد'}</label>
+            <input type="password" id="sl-pw" class="sa-in" autocomplete="${first ? 'new-password' : 'current-password'}" onkeydown="if(event.key==='Enter')${first ? "document.getElementById('sl-pw2').focus()" : 'slSubmit()'}">
+            ${first ? `<label class="sa-lbl" for="sl-pw2">اكتبه تاني للتأكيد</label><input type="password" id="sl-pw2" class="sa-in" autocomplete="new-password" onkeydown="if(event.key==='Enter')slSubmit()">` : ''}
+            ${err}
+            <button type="button" class="sa-send" onclick="slSubmit()">${first ? 'حفظ الباسورد والدخول' : 'دخول'}</button>`) +
+            `<button type="button" class="sa-link" onclick="SL.pick=''; SL.err=''; slRender();">مش أنا، ارجع للأسماء</button>`;
+        if (SL.hasPw === null) body = body.replace(err, '');
+        if (SL.hasPw === null && SL.err) body += err;
+    }
+    root.innerHTML = head + `<main class="sa-body">${me ? body : err + body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname;">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
 }
 const SA = { code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
 function saOutbox() { try { return JSON.parse(localStorage.getItem('buffet_v9_staff_outbox') || '[]') || []; } catch (e) { return []; } }
@@ -19360,6 +19497,7 @@ function cgStaffAppStart(code) {
                 SA.view = doc.data(); SA.viewMissing = false;
                 try { localStorage.setItem('buffet_v9_staff_view', JSON.stringify(SA.view)); } catch (e) {}
             } else if (!doc.metadata.fromCache) { SA.viewMissing = true; }
+            if (SA.viewMissing && !saOutbox().length) { try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {} location.href = location.pathname; return; }
             saRender(true);
         }, err => console.warn('staff view:', err));
         staffRef('staff_requests').where('code', '==', code).onSnapshot(snap => {
@@ -19496,7 +19634,7 @@ function saRender(keepFocus) {
         body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
             : '<div class="sa-empty">لسه مابعتّش طلبات.</div>';
     }
-    root.innerHTML = head + tabs + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج من التطبيق</button></main>`;
+    root.innerHTML = head + tabs + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>`;
 }
 function saPickerHtml(items) {
     return items.map(i => { const n = SA.qty[i.id] || 0;
@@ -19511,8 +19649,8 @@ function saRenderPicker() {
 }
 function saLogout() {
     if (saOutbox().length && !staffConfirm('فيه طلب لسه مااتبعتش. لو خرجت مش هيتبعت. تخرج؟')) return;
-    try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.removeItem('buffet_v9_staff_view'); localStorage.removeItem('buffet_v9_staff_outbox'); } catch (e) {}
-    location.href = location.pathname;
+    try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.removeItem('buffet_v9_staff_view'); localStorage.removeItem('buffet_v9_staff_outbox'); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {}
+    location.href = location.pathname; // back to «اختار اسمك»
 }
 
 </script>
