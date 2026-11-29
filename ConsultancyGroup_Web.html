@@ -3174,6 +3174,10 @@ table.print-table.cmp-print th.print-item-name { white-space: normal !important;
 table.print-table.cmp-print th:first-child,
 table.print-table.cmp-print td:first-child { width: 24px !important; min-width: 22px !important; }
 
+/* Modal content scrolls as a whole: its children must not shrink (a scrollable child like
+   .table-responsive would collapse to 0 height on phones, e.g. the dept items table). */
+.modal-content-area > * { flex-shrink: 0; }
+
 </style>
 
     <!-- Local Offline Chart.js & Lucide Icons -->
@@ -18714,7 +18718,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-23 · 4';
+const APP_BUILD = '2026-11-29 · 1';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;

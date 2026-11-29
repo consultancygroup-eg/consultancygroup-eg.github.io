@@ -3112,3 +3112,7 @@ table.print-table.cmp-print td.print-item-name,
 table.print-table.cmp-print th.print-item-name { white-space: normal !important; width: 15% !important; min-width: 0 !important; max-width: none !important; font-size: 0.76rem !important; padding: 0.22rem 0.35rem !important; }
 table.print-table.cmp-print th:first-child,
 table.print-table.cmp-print td:first-child { width: 24px !important; min-width: 22px !important; }
+
+/* Modal content scrolls as a whole: its children must not shrink (a scrollable child like
+   .table-responsive would collapse to 0 height on phones, e.g. the dept items table). */
+.modal-content-area > * { flex-shrink: 0; }
