@@ -2,6 +2,8 @@
 // render.js calls prep() once, then for every frame: tick(t) (runs due actions on the live app) and seek(t)
 // (sets every scripted animation on this page to time t), then takes a screenshot.
 'use strict';
+// every animation here is driven by seek(): keep it paused and never let the browser drop it as "replaced"
+{ const anim = Element.prototype.animate; Element.prototype.animate = function (...a) { const x = anim.apply(this, a); x.persist(); x.pause(); return x; }; }
 lucide.createIcons();
 const $ = s => document.querySelector(s);
 const E = 'cubic-bezier(.2,.7,.2,1)';
