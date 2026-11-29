@@ -12754,7 +12754,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-29 · 2';
+const APP_BUILD = '2026-11-29 · 3';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13129,11 +13129,30 @@ function renderStaffView() {
             return `<div class="staff-emp staff-tmp"><div class="staff-nm">${staffEsc(x.name)}<small>بديل مؤقت عن ${staffEsc(p.name)} · من ${staffEsc(x.floor)}</small></div><span class="staff-pill">بديل</span></div>`;
         }).join('');
         const slot = ppl.length < 2 ? (staffAddingFloor === f
-            ? `<div class="staff-emp staff-add admin-only"><input type="text" id="staff-new-name" class="form-control" placeholder="اسم الموظف" onkeydown="if(event.key==='Enter')staffAdd()"><div class="staff-ctl"><button type="button" class="btn btn-primary btn-sm" onclick="staffAdd()">إضافة</button><button type="button" class="btn btn-secondary btn-sm" onclick="staffAddingFloor=null; renderStaffView();">إلغاء</button></div></div>`
-            : `<div class="staff-emp staff-none"><span>لا يوجد ${ppl.length ? 'موظف تاني' : 'موظفين'}</span><button type="button" class="btn btn-secondary btn-sm admin-only" onclick="staffAddingFloor='${f}'; renderStaffView(); const i=document.getElementById('staff-new-name'); if(i) i.focus();">+ إضافة موظف</button></div>`) : '';
+            ? `<div class="staff-emp staff-add admin-only"><input type="text" id="staff-new-name" class="form-control" placeholder="اسم الموظف" autocomplete="off" oninput="staffRenderNameSuggest()" onfocus="staffRenderNameSuggest()" onkeydown="if(event.key==='Enter')staffAdd()"><div id="staff-name-suggest" class="staff-suggest"></div><div class="staff-ctl"><button type="button" class="btn btn-primary btn-sm" onclick="staffAdd()">إضافة</button><button type="button" class="btn btn-secondary btn-sm" onclick="staffAddingFloor=null; renderStaffView();">إلغاء</button></div></div>`
+            : `<div class="staff-emp staff-none"><span>لا يوجد ${ppl.length ? 'موظف تاني' : 'موظفين'}</span><button type="button" class="btn btn-secondary btn-sm admin-only" onclick="staffAddingFloor='${f}'; renderStaffView(); const i=document.getElementById('staff-new-name'); if(i) i.focus(); staffRenderNameSuggest();">+ إضافة موظف</button></div>`) : '';
         const n = ppl.length;
         return `<div class="staff-floor"><h3>${f}<small>${n === 1 ? 'موظف واحد' : n + ' موظف'}${subs ? ' + بديل' : ''}</small></h3>${rows}${subs}${slot}${n > 2 ? '<span class="staff-warn">فيه أكتر من 2. انقل حد لدور تاني أو احذفه.</span>' : ''}</div>`;
     }).join('');
+}
+// Names already used in the program (recipients of issues), minus people already on the list: tap one to pick it
+function staffRenderNameSuggest() {
+    const box = document.getElementById('staff-name-suggest');
+    const inp = document.getElementById('staff-new-name');
+    if (!box || !inp) return;
+    const q = inp.value.trim();
+    const taken = new Set(buffetStaff.map(s => s.name));
+    const names = [...new Set((recipientsList || []).concat(transactions.map(t => t && t.recipient)).filter(Boolean).map(n => String(n).trim()))]
+        .filter(n => n && !taken.has(n) && (!q || n.includes(q)));
+    box.innerHTML = names.length
+        ? names.map(n => `<button type="button" onmousedown="event.preventDefault()" onclick="staffPickName(this.textContent)">${staffEsc(n)}</button>`).join('')
+        : (q ? '<span>اسم جديد. اضغط «إضافة».</span>' : '');
+}
+function staffPickName(n) {
+    const inp = document.getElementById('staff-new-name');
+    if (!inp) return;
+    inp.value = n;
+    staffAdd();
 }
 function staffAdd() {
     const inp = document.getElementById('staff-new-name');

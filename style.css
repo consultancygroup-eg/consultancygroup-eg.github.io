@@ -3219,3 +3219,8 @@ body.staff-mode > *:not(#staff-app):not(#toast-container):not(#cg-launch-splash)
 .sa-pill.no { background: var(--danger-light); color: var(--danger); }
 .sa-pill.wait { background: var(--primary-light); color: var(--primary); border: 1px solid var(--brand-gold-soft); }
 html:has(body.staff-mode), body.staff-mode { height: auto !important; min-height: 100%; overflow-x: hidden !important; overflow-y: auto !important; }
+.staff-suggest { display: flex; flex-wrap: wrap; gap: 0.35rem; max-height: 180px; overflow-y: auto; }
+.staff-suggest:empty { display: none; }
+.staff-suggest button { font: inherit; font-size: 0.82rem; font-weight: 700; padding: 0.3rem 0.65rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+.staff-suggest button:hover, .staff-suggest button:focus-visible { border-color: var(--primary-fill); color: var(--primary); }
+.staff-suggest span { font-size: 0.78rem; color: var(--text-muted); }
