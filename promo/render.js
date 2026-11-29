@@ -2,12 +2,14 @@
 // Usage (from the repo root, with `python3 -m http.server 8765` running there):
 //   node promo/render.js preview 2 out_dir   -> one PNG every 1/2 s into out_dir (quick check)
 //   node promo/render.js video 30 out.mp4    -> full video (silent; mux music separately)
+//   PAGE=mobile.html node promo/render.js ...  -> the portrait version for phones (1080x1920)
 // The real Firebase SDK is blocked; the app frames get an in-memory stand-in (fakefs.js), so nothing
 // reaches the real cloud workspace.
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const [mode = 'preview', fpsArg = '2', out = 'frames', fromArg = '0', toArg = '9999'] = process.argv.slice(2);
 const FROM = +fromArg, TO = +toArg;
+const PAGE = process.env.PAGE || 'promo.html', PORTRAIT = /mobile/.test(PAGE);
 const FPS = +fpsArg;
 const INIT = `(() => {
   if (window.top === window) return;
@@ -17,13 +19,13 @@ const INIT = `(() => {
 })();`;
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ viewport: PORTRAIT ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   await ctx.route(/gstatic\.com\/firebasejs|firestore\.googleapis\.com|firebaseio|identitytoolkit/, r => r.abort());
   await ctx.addInitScript(INIT);
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('PAGEERR', e.message));
   p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text().slice(0, 200)); });
-  await p.goto('http://localhost:8765/promo/promo.html');
+  await p.goto('http://localhost:8765/promo/' + PAGE);
   await p.evaluate(() => document.fonts.ready);
   const info = await p.evaluate(() => prep());
   console.log('prep', JSON.stringify(info).slice(0, 300));
