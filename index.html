@@ -312,6 +312,12 @@
                     <span class="sidebar-nav-badge badge-quick"><i data-lucide="zap"></i><span>سريع</span></span>
                 </button>
 
+                <button onclick="switchTab('clean')" id="nav-btn-clean" class="sidebar-nav-item nav-group-buffet">
+                    <i data-lucide="sparkles"></i>
+                    <span>متابعة النظافة</span>
+                    <b id="clean-nav-count" class="staff-count-pill" hidden>0</b>
+                </button>
+
                 <span class="nav-section-label nav-group-buffet" style="margin-top: 0.65rem;">التقارير والمشتريات</span>
 
                 <button onclick="switchTab('floors')" id="nav-btn-floors" class="sidebar-nav-item nav-group-buffet">
@@ -1155,6 +1161,11 @@
                         </div>
                         <div id="cmp-floors"></div>
                     </div>
+                </section>
+
+                <!-- ==================== CLEANING FOLLOW-UP: daily round, grades, notes, outside tasks (drawn by clRender) ==================== -->
+                <section id="pane-clean" class="tab-pane">
+                    <div id="clean-root" class="cl-root"></div>
                 </section>
 
                 <!-- ==================== BUFFET STAFF: requests from the office boys' phones + who works where ==================== -->

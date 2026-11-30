@@ -3537,6 +3537,159 @@ body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13
 .cg-vat-note { flex-basis: 100%; font-size: 0.82rem; font-weight: 800; color: var(--primary); }
 .cg-vat-note:empty { display: none; }
 
+/* ==========================================================================
+   CLEANING FOLLOW-UP «متابعة النظافة» (30 Nov 2026) — manager screen (#clean-root) and the staff phone «تقييمي».
+   Brand colours for the frame; green/amber/red only for the grades (data values).
+   ========================================================================== */
+:root { --cl-g1: var(--danger); --cl-g1b: var(--danger-light); --cl-g2: var(--warning); --cl-g2b: var(--warning-light);
+    --cl-g3: color-mix(in srgb, var(--success) 72%, var(--warning)); --cl-g3b: color-mix(in srgb, var(--success-light) 65%, var(--warning-light));
+    --cl-g4: var(--success); --cl-g4b: var(--success-light); }
+.cl-root { display: flex; flex-direction: column; gap: 12px; }
+.cl-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.cl-tabs button { font: inherit; font-weight: 700; font-size: 0.9rem; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; }
+.cl-tabs button.on { background: var(--primary-fill); border-color: var(--primary-fill); color: var(--on-primary); }
+.cl-badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.75rem; }
+.cl-daybar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-secondary); }
+.cl-daybar input { width: auto; max-width: 180px; }
+.cl-btn { font: inherit; font-weight: 700; font-size: 0.88rem; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.cl-btn.big { width: 100%; padding: 12px; font-size: 0.95rem; }
+.cl-btn.gold { background: var(--primary-fill); border-color: var(--primary-fill); color: var(--on-primary); }
+.cl-new { max-width: 360px; }
+.cl-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.cl-chips button { flex: 0 0 auto; font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+.cl-chips button.on { background: var(--brand-rail); color: var(--brand-gold); border-color: var(--brand-rail); }
+.cl-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; }
+.cl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.cl-who { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+.cl-who b { font-size: 1rem; }
+.cl-who small { display: block; color: var(--text-muted); font-size: 0.8rem; }
+.cl-score { font-weight: 800; font-size: 0.82rem; padding: 2px 9px; border-radius: 8px; white-space: nowrap; display: inline-block; }
+.cl-s0 { background: var(--bg-subtle); color: var(--text-muted); }
+.cl-s1, .cl-k1.on { background: var(--cl-g1b) !important; color: var(--cl-g1) !important; border-color: var(--cl-g1) !important; }
+.cl-s2, .cl-k2.on { background: var(--cl-g2b) !important; color: var(--cl-g2) !important; border-color: var(--cl-g2) !important; }
+.cl-s3, .cl-k3.on { background: var(--cl-g3b) !important; color: var(--cl-g3) !important; border-color: var(--cl-g3) !important; }
+.cl-s4, .cl-k4.on { background: var(--cl-g4b) !important; color: var(--cl-g4) !important; border-color: var(--cl-g4) !important; }
+.cl-task { border-top: 1px solid var(--border-subtle); padding: 9px 0 5px; }
+.cl-tn { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 0.95rem; }
+.cl-tn small { color: var(--text-muted); font-size: 0.78rem; }
+.cl-task.early .cl-tn > span { color: var(--text-secondary); }
+.cl-when { white-space: nowrap; }
+.cl-cov { color: var(--primary) !important; font-weight: 700; }
+.cl-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 40px 40px; gap: 4px; }
+.cl-grades.four { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 8px; }
+.cl-grades button { font: inherit; font-size: 0.82rem; font-weight: 700; min-height: 40px; padding: 4px 2px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); cursor: pointer; }
+.cl-grades .cl-ic { background: var(--bg-card); display: flex; align-items: center; justify-content: center; }
+.cl-grades .cl-ic.has { color: var(--danger); border-color: var(--danger); }
+.cl-notebar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: 6px; padding: 7px 9px; border-radius: 8px; background: var(--danger-light); color: var(--danger); font-size: 0.88rem; }
+.cl-notebar.fixed { background: var(--success-light); color: var(--success); }
+.cl-notebar.later { background: var(--bg-subtle); color: var(--text-primary); align-items: center; }
+.cl-notebar > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cl-notebar .cl-btn { padding: 4px 10px; font-size: 0.8rem; background: var(--bg-card); }
+.cl-photo { display: block; max-width: 100%; max-height: 180px; border-radius: 8px; object-fit: cover; cursor: zoom-in; border: 1px solid var(--border-color); }
+.cl-photo.after { border-color: var(--success); }
+.cl-zoom { position: fixed; inset: 0; z-index: 10050; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.cl-zoom img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+.cl-empty { color: var(--text-muted); text-align: center; padding: 16px; font-size: 0.9rem; }
+.cl-hint { color: var(--text-muted); font-size: 0.82rem; margin: 4px 0; }
+.cl-h3 { font-size: 1.05rem; margin: 6px 0; }
+.cl-scroll { border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); }
+.cl-table th, .cl-table td { text-align: center; white-space: nowrap; padding: 6px 7px; font-size: 0.85rem; }
+.cl-table th small { font-weight: 400; color: var(--text-muted); }
+.cl-nm { text-align: start !important; font-weight: 700; }
+.cl-nm small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.75rem; }
+.cl-na { color: var(--border-color); }
+.cl-flr td { text-align: start !important; font-weight: 800; color: var(--primary); background: var(--bg-subtle); }
+.cl-flr small { font-weight: 400; color: var(--danger); }
+.cl-from { box-shadow: inset 0 0 0 2px var(--brand-gold-soft); }
+.cl-mini { display: inline-flex; gap: 2px; }
+.cl-mini button, .cl-mini-b { width: 26px; height: 26px; padding: 0; font: inherit; font-size: 0.75rem; font-weight: 800; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); cursor: pointer; }
+.cl-mini button.has { color: var(--danger); border-color: var(--danger); background: var(--danger-light); }
+.cl-hm { display: inline-block; width: 20px; height: 20px; border-radius: 5px; vertical-align: middle; }
+.cl-legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; margin-top: 8px; }
+.cl-legend span { padding: 1px 8px; border-radius: 6px; }
+.cl-bar { flex: 1; height: 10px; border-radius: 5px; background: var(--bg-subtle); overflow: hidden; margin-top: 6px; }
+.cl-bar i { display: block; height: 100%; border-radius: 5px; }
+.cl-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.cl-cal span { aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; }
+.cl-cal .off { color: var(--border-color); }
+.cl-cal .hd { aspect-ratio: auto; color: var(--text-muted); font-weight: 500; font-size: 0.72rem; }
+.cl-big { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.cl-mrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border-subtle); }
+.cl-mrow:first-child { border-top: 0; }
+.cl-mrow .cl-bar { margin: 0; }
+.cl-mrow > b { min-width: 64px; text-align: end; font-size: 0.85rem; }
+.cl-mn { min-width: 58px; }
+.cl-sel { margin-bottom: 4px; }
+.cl-cfg { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.cl-cfg .cl-card { margin-bottom: 8px; }
+.cl-ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.cl-fsel { width: auto !important; display: inline-block; padding: 4px 8px !important; font-size: 0.85rem; }
+.cl-seg { display: flex; background: var(--bg-subtle); border-radius: 10px; padding: 3px; gap: 2px; }
+.cl-seg button { flex: 1; font: inherit; font-weight: 700; font-size: 0.85rem; border: 0; background: none; border-radius: 8px; padding: 7px 10px; color: var(--text-secondary); cursor: pointer; }
+.cl-seg button.on { background: var(--bg-card); color: var(--primary); }
+.cl-seg.sm button { padding: 3px 9px; font-size: 0.8rem; }
+.cl-tg { font: inherit; font-size: 0.8rem; padding: 5px 9px; margin: 3px 0 0 4px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+.cl-tg.on { background: var(--brand-rail); color: var(--brand-gold); border-color: var(--brand-rail); }
+.cl-tg.gold.on { background: var(--primary-fill); color: var(--on-primary); border-color: var(--primary-fill); }
+.cl-sm { display: block; color: var(--text-muted); font-size: 0.78rem; margin-top: 8px; }
+.cl-lv { background: var(--bg-subtle); border-radius: 8px; padding: 6px 9px; font-size: 0.85rem; margin: 4px 0; }
+.cl-red { color: var(--danger); }
+.cl-tag { display: inline-block; background: var(--bg-subtle); border-radius: 6px; padding: 1px 7px; font-size: 0.78rem; }
+.cl-tag.gold { background: var(--primary-fill); color: var(--on-primary); }
+.cl-x { border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; padding: 0 6px; }
+.cl-add { border-top: 1px solid var(--border-subtle); padding: 10px 0; margin-top: 6px; }
+.cl-two { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; }
+.cl-sheet .cl-two { grid-template-columns: 1fr 1fr; }
+.cl-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+.cl-chk { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin-top: 8px; cursor: pointer; }
+.cl-chk input { width: 18px; height: 18px; accent-color: var(--primary-fill); }
+.cl-text { margin: 4px 0 6px; }
+.cl-pill { font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: var(--bg-subtle); color: var(--text-muted); white-space: nowrap; }
+.cl-pill.done { background: var(--warning-light); color: var(--warning); }
+.cl-sheet { position: fixed; inset: 0; z-index: 10040; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.cl-box { background: var(--bg-card); color: var(--text-primary); width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-lg); }
+.cl-box h3 { margin: 0; font-size: 1.1rem; }
+.cl-box p { margin: 0; color: var(--text-muted); font-size: 0.86rem; }
+.cl-grip { display: none; }
+.cl-lb { font-size: 0.85rem; font-weight: 700; margin-top: 4px; }
+.cl-ta { min-height: 90px; resize: vertical; font-size: 16px; }
+.cl-col { display: flex; flex-direction: column; gap: 6px; }
+.cl-prev { display: flex; flex-direction: column; gap: 6px; }
+body.cg-m .cl-sheet { align-items: flex-end; padding: 0; }
+body.cg-m .cl-box { max-width: none; border-radius: 16px 16px 0 0; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+body.cg-m .cl-grip { display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--border-color); margin: 0 auto 4px; }
+.cl-root.cl-phone .cl-tabs { flex-wrap: nowrap; overflow-x: auto; }
+.cl-root.cl-phone .cl-tabs button { flex: 0 0 auto; }
+.cl-root.cl-phone .cl-card { margin-bottom: 0; }
+@media (max-width: 900px) { .cl-cfg { grid-template-columns: minmax(0, 1fr); } }
+
+/* staff phone: two sections at the bottom («المصروفات» / «تقييمي») */
+.sa-has-nav { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
+.sa-has-nav .sa-send { bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); }
+.sa-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 640px; margin: 0 auto; z-index: 6; display: flex; background: var(--bg-sidebar); padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 8px); }
+.sa-nav button { flex: 1; font: inherit; font-size: 0.82rem; font-weight: 700; border: 0; background: none; color: #b9b3a4; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; cursor: pointer; position: relative; }
+.sa-nav button.on { color: var(--brand-gold); }
+.sa-dot { position: absolute; top: 3px; left: calc(50% + 8px); width: 10px; height: 10px; border-radius: 50%; background: var(--danger); border: 2px solid var(--bg-sidebar); }
+.sa-perm { font: inherit; font-weight: 700; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--primary-fill); background: var(--primary-light); color: var(--primary); cursor: pointer; text-align: start; }
+.sa-alert { border: 2px solid var(--danger); background: var(--bg-card); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.sa-alert.gold { border-color: var(--primary-fill); }
+.sa-alert small { color: var(--text-muted); }
+.sa-alert-h { display: flex; align-items: center; gap: 8px; color: var(--danger); font-weight: 800; }
+.sa-alert.gold .sa-alert-h { color: var(--primary); }
+.sa-alert-t { font-size: 1rem; }
+.sa-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sa-btn { font: inherit; font-weight: 700; font-size: 0.9rem; padding: 11px 8px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.sa-btn svg { width: 18px; height: 18px; }
+.sa-btn.ok { background: var(--success-light); border-color: var(--success); color: var(--success); font-weight: 800; }
+.sa-btn.wide { width: 100%; }
+.sa-sm { font-size: 0.8rem; color: var(--text-muted); }
+.sa-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; }
+.sa-who { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.sa-who small { display: block; color: var(--text-muted); font-size: 0.8rem; }
+.sa-card .sa-li { padding: 8px 0; align-items: center; }
+.sa-card .sa-li small { color: var(--text-muted); }
+.sa-toast.queued { background: var(--bg-subtle); color: var(--text-secondary); }
+
 </style>
 
     <!-- Local Offline Chart.js & Lucide Icons -->
@@ -3789,6 +3942,12 @@ body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13
                     <i data-lucide="clipboard-check"></i>
                     <span data-i18n="navTerminal">تسجيل صرف الطوابق</span>
                     <span class="sidebar-nav-badge badge-quick"><i data-lucide="zap"></i><span>سريع</span></span>
+                </button>
+
+                <button onclick="switchTab('clean')" id="nav-btn-clean" class="sidebar-nav-item nav-group-buffet">
+                    <i data-lucide="sparkles"></i>
+                    <span>متابعة النظافة</span>
+                    <b id="clean-nav-count" class="staff-count-pill" hidden>0</b>
                 </button>
 
                 <span class="nav-section-label nav-group-buffet" style="margin-top: 0.65rem;">التقارير والمشتريات</span>
@@ -4634,6 +4793,11 @@ body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13
                         </div>
                         <div id="cmp-floors"></div>
                     </div>
+                </section>
+
+                <!-- ==================== CLEANING FOLLOW-UP: daily round, grades, notes, outside tasks (drawn by clRender) ==================== -->
+                <section id="pane-clean" class="tab-pane">
+                    <div id="clean-root" class="cl-root"></div>
                 </section>
 
                 <!-- ==================== BUFFET STAFF: requests from the office boys' phones + who works where ==================== -->
@@ -13498,6 +13662,10 @@ function getTabTitles() {
             title: I18N[currentLang].navPO,
             sub: isAr ? 'إدارة المرافق | أمر شراء للمورد بناءً على الاستهلاك' : 'Facilities Management | Supplier Purchase Order'
         },
+        clean: {
+            title: isAr ? 'متابعة النظافة' : 'Cleaning Follow-up',
+            sub: isAr ? 'إدارة المرافق | المرور اليومي على الأدوار، وتقييم موظفين البوفيه' : 'Facilities Management | Daily floor round and staff grades'
+        },
         compare: {
             title: isAr ? 'مقارنة المتعاقد عليه بالاحتياج' : 'Contracted vs. Needed',
             sub: isAr ? 'إدارة المرافق | الكميات المتعاقد عليها مقارنة بالاحتياج الفعلي للشهر' : 'Facilities Management | Contracted quantities against the real monthly need'
@@ -13580,6 +13748,7 @@ const TAB_RENDERERS = {
     po: () => renderPurchaseOrder(),
     compare: () => renderCompareView(),
     staff: () => renderStaffView(),
+    clean: () => clRender(),
     furniture: () => renderFurnitureView(),
     'furniture-matrix': () => renderFurnitureMatrix(),
     'furniture-depts': () => renderDeptsView(),
@@ -13634,7 +13803,7 @@ function switchTab(tabId) {
     // Show cycle banner only on Buffet tabs
     const cycleBanner = document.querySelector('.cycle-banner');
     if (cycleBanner) {
-        const isAssetTab = (tabId === 'furniture' || tabId === 'furniture-matrix' || tabId === 'furniture-depts' || tabId === 'hq' || tabId === 'custody' || tabId === 'elec' || tabId === 'preq' || String(tabId).startsWith('m-'));
+        const isAssetTab = (tabId === 'clean' || tabId === 'furniture' || tabId === 'furniture-matrix' || tabId === 'furniture-depts' || tabId === 'hq' || tabId === 'custody' || tabId === 'elec' || tabId === 'preq' || String(tabId).startsWith('m-'));
         cycleBanner.style.display = isAssetTab ? 'none' : '';
     }
 
@@ -13962,6 +14131,7 @@ function connectToFirebase(config, wsId) {
         cloudDb = firebase.firestore();
         cgInvoicesStartCloud(); // invoice photos shared between devices
         staffStartRequests();   // buffet staff requests from their phones (rings when a new one arrives)
+        clStart();              // cleaning follow-up: grades, notes and outside tasks
         updateCloudStatusBadge('syncing', 'Online...');
 
         // Real-time listener on the workspace document
@@ -14027,6 +14197,10 @@ function connectToFirebase(config, wsId) {
                 if (Array.isArray(cloudData.buffetStaff)) {
                     buffetStaff = cloudData.buffetStaff;
                     localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff));
+                }
+                if (cloudData.cleanCfg && typeof cloudData.cleanCfg === 'object' && Array.isArray(cloudData.cleanCfg.tasks)) {
+                    cleanCfg = cloudData.cleanCfg;
+                    try { localStorage.setItem('buffet_v9_clean_cfg', JSON.stringify(cleanCfg)); } catch (e) {}
                 }
                 staffPublishSoon();
                 if (cloudData.compareSettings && typeof cloudData.compareSettings === 'object') {
@@ -14435,6 +14609,7 @@ function syncToCloud(isInitial = false) {
             cycleRanges,
             compareSettings: compareSettings || {},
             buffetStaff,
+            cleanCfg,
             lastUpdated: new Date().toISOString()
         };
         tx.set(ref, payload, { merge: true });
@@ -19287,7 +19462,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 18';
+const APP_BUILD = '2026-11-30 · 19';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -19325,6 +19500,7 @@ function cgAtHomeOrLock() {
 
 // Close the top open window or menu. Returns true if something was closed.
 function cgCloseTopLayer() {
+    if (typeof clSheetIsOpen === 'function' && clSheetIsOpen()) { clSheetClose(); return true; }
     const mPr = document.getElementById('m-print');
     if (mPr && mPr.classList.contains('open')) { mPrintClose(); return true; }
     if (typeof mSheetIsOpen === 'function' && mSheetIsOpen()) { mSheetClose(); return true; }
@@ -19501,7 +19677,8 @@ function staffViewFor(s) {
     return {
         staffId: s.id, name: s.name, ownFloor: s.floor, onLeave: !!s.leave, until: s.until || '', floors,
         items: inventory.map(i => ({ id: i.id, name: i.name, unit: i.unit || '' })),
-        logs
+        logs,
+        cl: clViewFor(s)
     };
 }
 function staffPublishViews() {
@@ -19885,7 +20062,7 @@ function slRender() {
     }
     root.innerHTML = head + `<main class="sa-body">${me ? body : err + body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname;">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
 }
-const SA = { code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
+const SA = { sec: 'exp', ev: 'today', cnotes: [], cext: [], fixPhoto: {}, code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
 function saOutbox() { try { return JSON.parse(localStorage.getItem('buffet_v9_staff_outbox') || '[]') || []; } catch (e) { return []; } }
 function saSetOutbox(a) { try { localStorage.setItem('buffet_v9_staff_outbox', JSON.stringify(a)); } catch (e) {} }
 function cgStaffAppStart(code) {
@@ -19907,6 +20084,7 @@ function cgStaffAppStart(code) {
                 SA.view = doc.data(); SA.viewMissing = false;
                 try { localStorage.setItem('buffet_v9_staff_view', JSON.stringify(SA.view)); } catch (e) {}
             } else if (!doc.metadata.fromCache) { SA.viewMissing = true; }
+            if (SA.view && SA.view.staffId) saClStart();
             if (SA.viewMissing && !saOutbox().length) { try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {} location.href = location.pathname; return; }
             saRender(true);
         }, err => console.warn('staff view:', err));
@@ -19917,9 +20095,10 @@ function cgStaffAppStart(code) {
             saRender(true);
         }, err => console.warn('staff requests:', err));
     } catch (e) { console.warn('staff app cloud:', e); }
-    window.addEventListener('online', () => { saRender(true); saFlush(); });
+    if (SA.view && SA.view.staffId) saClStart();
+    window.addEventListener('online', () => { saRender(true); saFlush(); saClFlush(); });
     window.addEventListener('offline', () => saRender(true));
-    setInterval(saFlush, 30000);
+    setInterval(() => { saFlush(); saClFlush(); }, 30000);
     saFlush();
 }
 let saFlushing = false;
@@ -20005,6 +20184,11 @@ function saRender(keepFocus) {
             <button type="button" class="sa-link" onclick="saLogout()">خروج</button></main>`;
         return;
     }
+    const secNav = `<nav class="sa-nav">${[['exp', 'receipt', 'المصروفات'], ['eval', 'star', 'تقييمي']].map(([k, ic, t]) => `<button type="button" class="${SA.sec === k ? 'on' : ''}" onclick="SA.sec='${k}'; saRender();">${saIco(ic)}<span>${t}</span>${k === 'eval' && saClOpenCount() ? '<i class="sa-dot"></i>' : ''}</button>`).join('')}</nav>`;
+    if (SA.sec === 'eval') {
+        root.innerHTML = head + `<main class="sa-body sa-has-nav">${saEvalHtml()}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
+        return;
+    }
     const tabs = `<nav class="sa-tabs">${[['new', 'طلب جديد'], ['hist', 'اللي اتصرف'], ['mine', 'طلباتي']].map(([k, t]) => `<button type="button" class="${SA.tab === k ? 'on' : ''}" onclick="SA.tab='${k}'; saRender();">${t}</button>`).join('')}</nav>`;
     let body = '';
     const fs = saFloors(), cf = saCurFloor();
@@ -20044,7 +20228,7 @@ function saRender(keepFocus) {
         body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
             : '<div class="sa-empty">لسه مابعتّش طلبات.</div>';
     }
-    root.innerHTML = head + tabs + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>`;
+    root.innerHTML = head + tabs + `<main class="sa-body sa-has-nav">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
 }
 function saPickerHtml(items) {
     return items.map(i => { const n = SA.qty[i.id] || 0;
@@ -20077,7 +20261,7 @@ const M = { invCat: 'الكل', qFloor: 'الدور الرابع', qWho: '', qQt
 const M_TO_DESK = { 'm-history': 'history', 'm-po': 'po', 'm-elec': 'elec', 'm-preq': 'preq', 'm-hq': 'hq', 'm-custody': 'custody', 'm-home': 'dash', 'm-inv': 'inventory', 'm-quick': 'terminal', 'm-req': 'staff', 'm-supply': 'inventory', 'm-assets': 'furniture', 'm-depts': 'furniture-depts', 'm-dept': 'furniture-depts' };
 const DESK_TO_M = { history: 'm-history', po: 'm-po', elec: 'm-elec', preq: 'm-preq', hq: 'm-hq', custody: 'm-custody', dash: 'm-home', inventory: 'm-inv', terminal: 'm-quick', furniture: 'm-assets', 'furniture-depts': 'm-depts' };
 const M_TITLES = { 'm-history': 'سجل الحركات', 'm-po': 'أمر شراء للمورد', 'm-elec': 'شحن الكهرباء', 'm-preq': 'طلبات الشراء', 'm-hq': 'مقر الإدارة العليا', 'm-custody': 'العهدة', 'm-home': 'لوحة التحكم', 'm-inv': 'المخزن', 'm-quick': 'صرف سريع', 'm-req': 'طلبات الصرف', 'm-supply': 'توريد جديد', 'm-assets': 'جرد أصول الشركة', 'm-depts': 'المكاتب والأقسام', 'm-dept': 'المكتب / القسم' };
-const M_SHORT_TITLES = { floors: 'تحليل الأدوار', history: 'سجل الحركات', po: 'أمر شراء للمورد', compare: 'المتعاقد عليه والاحتياج', staff: 'المستخدمين', 'furniture-matrix': 'تحليل الطوابق للأصول', hq: 'مقر الإدارة العليا', custody: 'العهدة', elec: 'شحن الكهرباء', preq: 'طلبات الشراء' };
+const M_SHORT_TITLES = { clean: 'متابعة النظافة', floors: 'تحليل الأدوار', history: 'سجل الحركات', po: 'أمر شراء للمورد', compare: 'المتعاقد عليه والاحتياج', staff: 'المستخدمين', 'furniture-matrix': 'تحليل الطوابق للأصول', hq: 'مقر الإدارة العليا', custody: 'العهدة', elec: 'شحن الكهرباء', preq: 'طلبات الشراء' };
 function mIsOn() { return document.body.classList.contains('cg-m'); }
 function mRoute(tabId) {
     if (M.deskOnce && M.deskOnce === tabId) { M.deskOnce = null; return tabId; } // «الجدول الكامل»: the computer screen on purpose
@@ -20134,7 +20318,7 @@ function mOnStaffUpdate() {
     if (activeTab === 'm-home') mRenderHome();
 }
 const M_NAVS = {
-    buffet: [['m-home', 'layout-grid', 'لوحة التحكم'], ['m-inv', 'package', 'المخزن'], ['m-quick', 'zap', 'صرف سريع', 'fab'], ['m-req', 'clipboard-check', 'طلبات الصرف'], ['more', 'menu', 'المزيد']],
+    buffet: [['m-home', 'layout-grid', 'لوحة التحكم'], ['m-inv', 'package', 'المخزن'], ['m-quick', 'zap', 'صرف سريع', 'fab'], ['clean', 'sparkles', 'متابعة النظافة'], ['m-req', 'clipboard-check', 'طلبات الصرف'], ['more', 'menu', 'المزيد']],
     furniture: [['m-assets', 'armchair', 'الجرد'], ['furniture-matrix', 'table-properties', 'تحليل الطوابق للأصول'], ['add-asset', 'plus', 'إضافة صنف', 'fab'], ['m-depts', 'building-2', 'المكاتب والأقسام'], ['more', 'menu', 'المزيد']],
     hq: [['m-hq', 'landmark', 'مقر الإدارة العليا'], ['x:printHqReport', 'printer', 'طباعة الجرد'], ['add-hq', 'plus', 'إضافة بند', 'fab'], ['home', 'layout-grid', 'الأقسام الرئيسية'], ['more', 'menu', 'المزيد']],
     custody: [['m-custody', 'wallet', 'العهدة'], ['m-elec', 'zap', 'شحن الكهرباء'], ['add-custody', 'plus', 'إضافة', 'fab'], ['m-preq', 'shopping-cart', 'طلبات الشراء'], ['more', 'menu', 'المزيد']]
@@ -20148,7 +20332,8 @@ function mRenderNav() {
         const on = (id === activeTab || (id === 'm-depts' && activeTab === 'm-dept') || (id === 'm-inv' && activeTab === 'm-supply') || (id === 'more' && M.sheet === 'more'));
         const act = id === 'more' ? 'mOpenMore()' : id === 'add-asset' ? 'mAssetAddSheet()' : id === 'add-hq' ? 'mHqSheet(null)' : id === 'add-custody' ? 'mCustodyAdd()' : id === 'home' ? 'openHomePortal()' : id.startsWith('x:') ? `${id.slice(2)}()` : `switchTab('${id}')`;
         if (kind === 'fab') return `<button type="button" class="m-fab" aria-label="${label}" onclick="${act}">${mIco(ic, 26)}</button>`;
-        return `<button type="button" class="m-nav-btn${on ? ' on' : ''}" aria-label="${label}" title="${label}" onclick="${act}">${mIco(ic, 22)}${id === 'm-req' && pend ? '<span class="m-dot"></span>' : ''}</button>`;
+        const dot = (id === 'm-req' && pend) || (id === 'clean' && typeof clWaitingCount === 'function' && clWaitingCount());
+        return `<button type="button" class="m-nav-btn${on ? ' on' : ''}" aria-label="${label}" title="${label}" onclick="${act}">${mIco(ic, 22)}${dot ? '<span class="m-dot"></span>' : ''}</button>`;
     }).join('');
     mIcons(nav);
 }
@@ -21294,6 +21479,778 @@ function cgRestoreScreen(saved) {
     if (portal) portal.style.display = 'none';
     try { switchTab(saved.tab); } catch (e) { if (portal) portal.style.display = 'flex'; return; }
     cgTabTrail = [];
+}
+
+// ==========================================================================
+// CLEANING FOLLOW-UP «متابعة النظافة» (30 Nov 2026)
+// The facilities manager walks the floors every work day (Sun–Thu) and grades each buffet staff member's tasks:
+// 1 ضعيف, 2 جيد, 3 جيد جداً, 4 ممتاز. A month grade is the average of the days, a year grade the average of the months.
+// - Who does what: each person has a main floor (buffetStaff[].floor). On a floor with two people each has half
+//   the floor; the men's bathroom is the man's and the women's bathroom the woman's. Women also help on other floors
+//   with the WOMEN'S BATHROOM ONLY (buffetStaff[].wc = floor names). Per-person task list: buffetStaff[].ctasks
+//   (missing = the default). Gender: buffetStaff[].g 'm'|'f' (missing = guessed from the name).
+//   Someone on leave (leave + sub, same fields as «المستخدمين»): all their tasks show on the substitute's card.
+// - Tasks: cleanCfg.tasks (synced in the workspace doc). Every task shows every day; a task with days (d) is
+//   marked «ميعادها …»: it can be graded early or postponed to a chosen day (stored as that date instead of a number).
+// - Grades: buffet_workspaces/{ws}/clean_months/{YYYY-MM} → g[date][staffId][key] = 1..4 | 'YYYY-MM-DD' (postponed)
+//   key = floorIndex_taskId (+ _coveredStaffId when done as a substitute); outside tasks: x{id} (counted) / y{id} (not).
+//   n[date][staffId] = number of notes that day (notes themselves are deleted every week).
+// - Notes: clean_notes/{id} (text + photo, status open → fixed by the staff phone or by the manager).
+// - Outside tasks / errands: clean_ext/{id} (status open → done, grade, count = goes into the month/year grade).
+// - Notes and finished outside tasks are deleted at the start of each week (Saturday); the grades stay.
+// - The staff phone gets its grades through staff_view/{CODE}.cl (published with the rest of the staff view) and
+//   listens to its own notes and outside tasks. «تم الإصلاح» / «خلّصتها» are kept on the phone when there is no
+//   internet (buffet_v9_clean_outbox) and sent when it is back.
+// ==========================================================================
+const CL_GN = ['', 'ضعيف', 'جيد', 'جيد جداً', 'ممتاز'];
+const CL_DN = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const CL_MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const CL_DEFAULT_CFG = {
+    workDays: [0, 1, 2, 3, 4],
+    tasks: [
+        { id: 'fl', n: 'نظافة الأرضيات', d: null, s: 'half' },
+        { id: 'bk', n: 'باسكتات الزبالة للموظفين', d: null, s: 'half' },
+        { id: 'ts', n: 'تغيير المناديل', d: null, s: 'half' },
+        { id: 'bl', n: 'البلكونات', d: null, s: 'half' },
+        { id: 'wm', n: 'حمام الرجالة', x: 'غسيل ورمي الباسكت', d: null, s: 'men' },
+        { id: 'ww', n: 'حمام السيدات', x: 'غسيل ورمي الباسكت', d: null, s: 'women' },
+        { id: 'of', n: 'المكاتب', d: [0, 3], s: 'half' },
+        { id: 'gl', n: 'الزجاج', d: [1, 4], s: 'half' },
+        { id: 'cr', n: 'الطرقة الخارجية بين الأدوار', d: null, s: 'extra' },
+        { id: 'em', n: 'سلم الطوارئ', d: null, s: 'extra' }
+    ]
+};
+const clLoad = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? def : v; } catch (e) { return def; } };
+const clStore = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let cleanCfg = (() => { const v = clLoad('buffet_v9_clean_cfg', null); return v && Array.isArray(v.tasks) ? v : JSON.parse(JSON.stringify(CL_DEFAULT_CFG)); })();
+let cleanG = clLoad('buffet_v9_clean_g', {});     // grades {date:{staffId:{key:value}}}
+let cleanN = clLoad('buffet_v9_clean_n', {});     // note counts {date:{staffId:n}}
+let cleanNotes = clLoad('buffet_v9_clean_notes', []);
+let cleanExt = clLoad('buffet_v9_clean_ext', []);
+const CL = { sub: 'round', date: '', floor: '', month: '', yearStaff: '', mOpen: null, sheet: null, newDays: [], newName: '', started: false };
+const clE = s => staffEsc(s);
+
+// ---------- who does what ----------
+const clFi = f => STAFF_FLOORS.indexOf(f);
+const clFs = f => String(f || '').replace('الدور ', '');
+const clTask = id => cleanCfg.tasks.find(t => t.id === id);
+function clFemale(s) { return s.g ? s.g === 'f' : /شريهان|شيريهان|زيناهم|زينب|زبيد/.test(s.name || ''); }
+function clWcTask(s) { return clFemale(s) ? 'ww' : 'wm'; }
+function clWc(s) {
+    if (Array.isArray(s.wc)) return s.wc;
+    const n = s.name || '';
+    if (/شريهان|شيريهان/.test(n)) return ['الدور التاسع'];
+    if (/زيناهم|زينب/.test(n)) return ['الدور الثامن'];
+    if (/زبيد/.test(n)) return ['الدور السادس'];
+    return [];
+}
+function clTasks(s) {
+    if (Array.isArray(s.ctasks)) return s.ctasks;
+    return cleanCfg.tasks.filter(t => t.s === 'half' || (t.s === 'extra' && !clFemale(s)) || t.id === clWcTask(s)).map(t => t.id);
+}
+function clBase(s) {
+    const out = [], fi = clFi(s.floor);
+    if (fi >= 0) cleanCfg.tasks.forEach(t => {
+        if (!clTasks(s).includes(t.id)) return;
+        if ((t.s === 'men' || t.s === 'women') && t.id !== clWcTask(s)) return;
+        const mates = buffetStaff.filter(x => x !== s && x.floor === s.floor && clTasks(x).includes(t.id)).length;
+        out.push({ k: fi + '_' + t.id, f: s.floor, t, part: (t.s === 'half' || t.s === 'extra') ? (mates ? 'نص الدور' : 'الدور كله') : '' });
+    });
+    const wt = clTask(clWcTask(s));
+    clWc(s).forEach(f => { const i = clFi(f); if (i >= 0 && wt && f !== s.floor) out.push({ k: i + '_' + wt.id, f, t: wt, extra: true }); });
+    return out;
+}
+function clDuties(s) {
+    if (!s || s.leave) return [];
+    const out = clBase(s);
+    buffetStaff.filter(x => x.leave && x.sub === s.id).forEach(x => clBase(x).forEach(d => out.push(Object.assign({}, d, { k: d.k + '_' + x.id, cover: x }))));
+    return out;
+}
+function clKeyLabel(k) {
+    if (/^[xy]/.test(k)) { const e = cleanExt.find(x => 'x' + x.id === k || 'y' + x.id === k); return e ? (e.kind === 'trip' ? 'مشوار: ' : 'مهمة: ') + e.text : 'مهمة خارجية'; }
+    const [fi, tid, cov] = k.split('_');
+    const t = clTask(tid), c = cov ? staffById(cov) : null;
+    return `${t ? t.n : 'مهمة'} · ${clFs(STAFF_FLOORS[+fi])}${c ? ' · بديل عن ' + c.name : ''}`;
+}
+
+// ---------- dates and grades ----------
+const clWd = d => new Date(d + 'T12:00:00').getDay();
+const clIsWork = d => (cleanCfg.workDays || [0, 1, 2, 3, 4]).includes(clWd(d));
+const clDue = (t, d) => !t.d || t.d.includes(clWd(d));
+function clAddDays(d, n) { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function clNextWork(from, n) { const o = []; let d = from; while (o.length < n) { d = clAddDays(d, 1); if (clIsWork(d)) o.push(d); } return o; }
+function clDayLbl(d) { return CL_DN[clWd(d)] + ' ' + (+d.slice(8)) + ' ' + CL_MN[+d.slice(5, 7) - 1]; }
+function clWeekStart(d) { let x = d; while (clWd(x) !== 6) x = clAddDays(x, -1); return x; } // Saturday
+const clRaw = (d, sid, k) => ((cleanG[d] || {})[sid] || {})[k];
+const clGrade = (d, sid, k) => { const v = clRaw(d, sid, k); return typeof v === 'number' ? v : 0; };
+const clPost = (d, sid, k) => { const v = clRaw(d, sid, k); return typeof v === 'string' ? v : ''; };
+function clAvgOf(sid, dates, g) {
+    g = g || cleanG; let a = 0, n = 0;
+    dates.forEach(d => { const o = sid ? (g[d] || {})[sid] : g[d]; if (o) Object.keys(o).forEach(k => { const v = o[k]; if (typeof v === 'number' && k[0] !== 'y') { a += v; n++; } }); });
+    return n ? a / n : 0;
+}
+function clMonthDays(ym) { const [y, m] = ym.split('-').map(Number); const n = new Date(y, m, 0).getDate(); const o = []; for (let d = 1; d <= n; d++) o.push(ym + '-' + String(d).padStart(2, '0')); return o; }
+const clLbl = a => !a ? '—' : a >= 3.5 ? 'ممتاز' : a >= 2.5 ? 'جيد جداً' : a >= 1.5 ? 'جيد' : 'ضعيف';
+const clCls = a => !a ? 'cl-s0' : 'cl-s' + Math.max(1, Math.min(4, Math.round(a)));
+const clPct = a => Math.round(a / 4 * 100);
+function clPostponedTo(d, sid, k) { // a task postponed from an earlier day to this day
+    for (let i = 1; i <= 10; i++) { const p = clAddDays(d, -i); if (clPost(p, sid, k) === d) return p; }
+    return '';
+}
+function clNotesCount(sid, dates) { let n = 0; dates.forEach(d => { n += Number(((cleanN[d] || {})[sid]) || 0); }); return n; }
+
+// ---------- cloud ----------
+function clCanEdit() {
+    if (currentUserRole === 'viewer') { showToast('التعديل من وضع المسؤول بس', 'warning'); return false; }
+    return true;
+}
+function clSaveLocal() { clStore('buffet_v9_clean_g', cleanG); clStore('buffet_v9_clean_n', cleanN); clStore('buffet_v9_clean_notes', cleanNotes); clStore('buffet_v9_clean_ext', cleanExt); }
+function clCfgSave() { clStore('buffet_v9_clean_cfg', cleanCfg); syncToCloud(); staffPublishSoon(); clRender(); }
+function clWrite(date, sid, key, val) {
+    const day = (cleanG[date] = cleanG[date] || {}); const o = (day[sid] = day[sid] || {});
+    if (val == null) delete o[key]; else o[key] = val;
+    clSaveLocal();
+    const ref = staffRef('clean_months');
+    if (ref) {
+        const doc = ref.doc(date.slice(0, 7));
+        if (val == null) doc.update(new firebase.firestore.FieldPath('g', date, sid, key), firebase.firestore.FieldValue.delete()).catch(() => {});
+        else doc.set({ authKey: EXPECTED_PASSWORD_HASH, g: { [date]: { [sid]: { [key]: val } } } }, { merge: true }).catch(err => { console.warn('clean grade:', err); showToast('التقييم مااتحفظش على السحابة، اتأكد إن النت شغال', 'danger'); });
+    } else showToast('التقييم اتحفظ على الجهاز ده بس. سجّل دخول علشان يتحفظ على السحابة.', 'warning');
+    staffPublishSoon();
+}
+let clSeen = null; // notes/tasks already known open (manager side), to ring when the staff phone closes one
+function clStart() {
+    if (CL.started) return;
+    const m = staffRef('clean_months'), nr = staffRef('clean_notes'), er = staffRef('clean_ext');
+    if (!m || !nr || !er) return;
+    CL.started = true;
+    m.onSnapshot(snap => {
+        const g = {}, n = {};
+        snap.docs.forEach(d => { const x = d.data() || {}; Object.assign(g, x.g || {}); Object.assign(n, x.n || {}); });
+        cleanG = g; cleanN = n; clSaveLocal(); staffPublishSoon(); clRenderSoon();
+    }, err => console.warn('clean months:', err));
+    nr.onSnapshot(snap => { cleanNotes = snap.docs.map(d => d.data()).filter(x => x && x.id); clAfterRemote(); }, err => console.warn('clean notes:', err));
+    er.onSnapshot(snap => { cleanExt = snap.docs.map(d => d.data()).filter(x => x && x.id); clAfterRemote(); }, err => console.warn('clean ext:', err));
+}
+function clAfterRemote() {
+    // ring when a staff phone says «تم الإصلاح» / «خلّصتها»
+    const open = new Set(cleanNotes.filter(n => n.status === 'open').map(n => 'n' + n.id).concat(cleanExt.filter(e => e.status === 'open').map(e => 'e' + e.id)));
+    if (clSeen) {
+        cleanNotes.forEach(n => { if (n.status === 'fixed' && n.fixedBy === 'staff' && clSeen.has('n' + n.id)) clPing(`${n.staffName} صلّح الملاحظة`, n.text); });
+        cleanExt.forEach(e => { if (e.status === 'done' && e.doneBy === 'staff' && clSeen.has('e' + e.id)) clPing(`${e.staffName} خلّص ${e.kind === 'trip' ? 'المشوار' : 'المهمة'}`, e.text); });
+    }
+    clSeen = open;
+    clPurge();
+    clSaveLocal();
+    clUpdateBadges();
+    staffPublishSoon();
+    clRenderSoon();
+}
+function clPing(title, body) {
+    staffPlayChime();
+    showToast(`${staffEsc(title)}: ${staffEsc(body)}`, 'success');
+    mNotify(title, body, 'cg-clean-' + Date.now());
+}
+// notes and finished outside tasks go at the start of each week; the grades (and note counts) stay
+function clPurge() {
+    if (currentUserRole !== 'admin') return;
+    const ws = clWeekStart(localTodayStr());
+    const nr = staffRef('clean_notes'), er = staffRef('clean_ext');
+    cleanNotes.filter(n => String(n.date) < ws).forEach(n => { if (nr) nr.doc(n.id).delete().catch(() => {}); });
+    cleanExt.filter(e => String(e.due || e.date) < ws && (e.status === 'done' || e.grade)).forEach(e => { if (er) er.doc(e.id).delete().catch(() => {}); });
+}
+function clWaitingCount() { return cleanExt.filter(e => e.status === 'done' && !e.grade).length; }
+function clUpdateBadges() {
+    const n = clWaitingCount();
+    const b = document.getElementById('clean-nav-count');
+    if (b) { b.hidden = !n; b.textContent = n; }
+    if (typeof mRenderNav === 'function' && typeof mIsOn === 'function' && mIsOn()) mRenderNav();
+}
+// what one staff phone sees (inside staff_view/{CODE})
+function clViewFor(s) {
+    const year = localTodayStr().slice(0, 4);
+    const g = {};
+    Object.keys(cleanG).forEach(d => { if (d.slice(0, 4) !== year) return; const o = (cleanG[d] || {})[s.id]; if (o && Object.keys(o).length) g[d] = o; });
+    const labels = {};
+    Object.values(g).forEach(o => Object.keys(o).forEach(k => { if (!labels[k]) labels[k] = clKeyLabel(k); }));
+    const notes = {};
+    Object.keys(cleanN).forEach(d => { if (d.slice(0, 4) !== year) return; const c = Number((cleanN[d] || {})[s.id]) || 0; if (c) notes[d.slice(0, 7)] = (notes[d.slice(0, 7)] || 0) + c; });
+    return {
+        workDays: cleanCfg.workDays || [0, 1, 2, 3, 4],
+        duties: clDuties(s).map(x => ({ k: x.k, n: x.t.n, f: x.f, d: x.t.d || null, part: x.part || '', cover: x.cover ? x.cover.name : '', extra: !!x.extra })),
+        g, labels, notes
+    };
+}
+
+// ---------- photos (made small before saving) ----------
+function clShrinkPhoto(file) {
+    return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onerror = rej;
+        r.onload = () => {
+            const img = new Image();
+            img.onerror = rej;
+            img.onload = () => {
+                const max = 1000, k = Math.min(1, max / Math.max(img.width, img.height));
+                const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                res(c.toDataURL('image/jpeg', 0.6));
+            };
+            img.src = r.result;
+        };
+        r.readAsDataURL(file);
+    });
+}
+const clPhoto = (p, cls) => p ? `<img class="cl-photo ${cls || ''}" src="${clE(p)}" alt="صورة" onclick="clZoom(this.src)">` : '';
+function clZoom(src) {
+    const w = document.createElement('div');
+    w.className = 'cl-zoom'; w.innerHTML = `<img src="${clE(src)}" alt="">`;
+    w.onclick = () => w.remove();
+    document.body.appendChild(w);
+}
+
+// ---------- manager screen ----------
+let clRenderTimer = null;
+function clRenderSoon() {
+    clearTimeout(clRenderTimer);
+    clRenderTimer = setTimeout(() => {
+        const root = document.getElementById('clean-root'); const ae = document.activeElement;
+        if (root && ae && root.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.type !== 'checkbox') { clRenderSoon(); return; }
+        clRender();
+    }, 250);
+}
+function clRender() {
+    clUpdateBadges();
+    const root = document.getElementById('clean-root');
+    if (!root || activeTab !== 'clean') return;
+    const today = localTodayStr();
+    if (!CL.date) CL.date = today;
+    if (!CL.month) CL.month = today.slice(0, 7);
+    if (!CL.floor || !STAFF_FLOORS.includes(CL.floor)) CL.floor = STAFF_FLOORS[0];
+    const phone = typeof mIsOn === 'function' && mIsOn();
+    const w = clWaitingCount();
+    const tabs = [['round', 'المرور اليومي'], ['ext', 'المهام الخارجية'], ['month', 'الشهر'], ['year', 'السنة'], ['cfg', 'المهام والتوزيع']];
+    const head = `<div class="cl-tabs">${tabs.map(([k, l]) => `<button type="button" class="${CL.sub === k ? 'on' : ''}" onclick="CL.sub='${k}'; clRender();">${l}${k === 'ext' && w ? ` <b class="cl-badge">${w}</b>` : ''}</button>`).join('')}</div>`;
+    let body = '';
+    if (!buffetStaff.length) body = `<div class="cl-empty">مفيش موظفين بوفيه متسجّلين. ضيفهم الأول من «المستخدمين».</div>`;
+    else if (CL.sub === 'round') body = phone ? clRoundPhone() : clRoundDesk();
+    else if (CL.sub === 'ext') body = clExtPane();
+    else if (CL.sub === 'month') body = phone ? clMonthPhone() : clMonthDesk();
+    else if (CL.sub === 'year') body = phone ? clYearPhone() : clYearDesk();
+    else body = clCfgPane();
+    root.innerHTML = head + body;
+    root.classList.toggle('cl-phone', !!phone);
+    mIcons(root);
+}
+function clDayBar() {
+    const d = CL.date, today = localTodayStr();
+    return `<div class="cl-daybar">
+        <button type="button" class="cl-btn" onclick="CL.date=clAddDays(CL.date,-1); clRender();" aria-label="اليوم اللي قبله">‹</button>
+        <input type="date" class="form-control" value="${clE(d)}" max="${today}" onchange="CL.date=this.value||localTodayStr(); clRender();" aria-label="اليوم">
+        <button type="button" class="cl-btn" onclick="if(CL.date<localTodayStr()){CL.date=clAddDays(CL.date,1); clRender();}" aria-label="اليوم اللي بعده">›</button>
+        <span>${d === today ? '<b>النهارده</b> · ' : ''}${clDayLbl(d)}</span>
+    </div>${clIsWork(d) ? '' : `<div class="cl-empty">اليوم ده إجازة (${CL_DN[clWd(d)]}). مفيش مرور.</div>`}`;
+}
+function clNoteFor(d, sid, k) { return cleanNotes.filter(n => n.date === d && n.staffId === sid && n.key === k).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(-1)[0]; }
+function clNoteBar(n) {
+    if (!n) return '';
+    return `<div class="cl-notebar ${n.status === 'fixed' ? 'fixed' : ''}"><div><span>${clE(n.text)}</span>${clPhoto(n.photo)}${clPhoto(n.fixPhoto, 'after')}</div>${n.status === 'fixed'
+        ? `<b>اتصلح ✓${n.fixedBy === 'mgr' ? ' (سجّلتها إنت)' : ''}</b>`
+        : `<button type="button" class="cl-btn" onclick="clNoteFix('${clE(n.id)}')" title="لو بلّغك إنه صلّحها أو شفتها بنفسك">اتصلح</button>`}</div>`;
+}
+function clGradeRow(s, x, d) {
+    const k = x.k, v = clGrade(d, s.id, k), p = clPost(d, s.id, k), n = clNoteFor(d, s.id, k), from = clPostponedTo(d, s.id, k);
+    const due = clDue(x.t, d);
+    return `<div class="cl-task${due ? '' : ' early'}"><div class="cl-tn"><span>${clE(x.t.n)}${x.part ? ` <small>· ${x.part}</small>` : ''}${x.extra ? ' <small>· مساعدة</small>' : ''}${x.cover ? ` <small class="cl-cov">· بديل عن ${clE(x.cover.name)}</small>` : ''}${from ? ` <small class="cl-cov">· متأجّلة من ${CL_DN[clWd(from)]}</small>` : ''}</span>${due ? '' : `<small class="cl-when">ميعادها ${x.t.d.map(i => CL_DN[i]).join(' و')}</small>`}</div>
+        ${p ? `<div class="cl-notebar later"><span>اتأجّلت لـ ${clDayLbl(p)}</span><button type="button" class="cl-btn" onclick="clSetGrade('${s.id}','${k}',null)">رجّعها</button></div>`
+        : `<div class="cl-grades">${[1, 2, 3, 4].map(g => `<button type="button" class="cl-k${g}${v === g ? ' on' : ''}" onclick="clSetGrade('${s.id}','${k}',${g})">${CL_GN[g]}</button>`).join('')}
+            <button type="button" class="cl-ic" title="تأجيل ليوم تاني" aria-label="تأجيل" onclick="clPostponeSheet('${s.id}','${k}')">${mIco('clock', 18)}</button>
+            <button type="button" class="cl-ic${n && n.status === 'open' ? ' has' : ''}" title="ملاحظة بصورة" aria-label="ملاحظة" onclick="clNoteSheet('${s.id}','${k}')">${mIco('message-square-warning', 18)}</button></div>`}
+        ${clNoteBar(n)}</div>`;
+}
+function clPeopleOn(f, d) { return buffetStaff.map(s => ({ s, list: clDuties(s).filter(x => x.f === f) })).filter(p => p.list.length); }
+function clRoundPhone() {
+    const d = CL.date, f = CL.floor;
+    let html = clDayBar() + `<div class="cl-chips">${STAFF_FLOORS.map(x => `<button type="button" class="${x === f ? 'on' : ''}" onclick="CL.floor='${x}'; clRender();">${clFs(x)}</button>`).join('')}</div>`;
+    if (!clIsWork(d)) return html;
+    const ppl = clPeopleOn(f, d);
+    html += ppl.map(({ s, list }) => clPersonCard(s, list, f, d)).join('') || `<div class="cl-empty">مفيش حد مسؤول عن ${clE(f)}. حدّد من «المهام والتوزيع».</div>`;
+    const leftWc = clMissingWc(f);
+    if (leftWc) html += `<div class="cl-empty">${leftWc}</div>`;
+    setTimeout(() => mIcons(document.getElementById('clean-root')), 0);
+    return html;
+}
+function clMissingWc(f) {
+    // a bathroom of this floor with nobody on it
+    const have = new Set(); buffetStaff.forEach(s => clDuties(s).forEach(x => { if (x.f === f) have.add(x.t.id); }));
+    const miss = ['wm', 'ww'].filter(id => clTask(id) && !have.has(id)).map(id => clTask(id).n);
+    return miss.length ? `${miss.join(' و')} في ${clE(f)} مش متحدد لحد.` : '';
+}
+function clPersonCard(s, list, f, d) {
+    const a = clAvgOf(s.id, [d]);
+    const done = list.filter(x => clRaw(d, s.id, x.k)).length;
+    const cv = [...new Set(list.filter(x => x.cover).map(x => x.cover.name))];
+    const role = s.floor === f
+        ? (buffetStaff.filter(x => x.floor === f && !x.leave).length > 1 ? 'نص الدور + الحمامات' : 'الدور كله + الحمامات') + (cv.length ? ' · بديل عن ' + cv.map(clE).join(' و') : '')
+        : (list.every(x => x.cover) ? 'بديل عن ' + cv.map(clE).join(' و') + ` (دوره الأساسي ${clFs(s.floor)})` : `مساعدة: ${clE((clTask(clWcTask(s)) || {}).n || 'الحمام')} بس (الأساسي ${clFs(s.floor)})`);
+    return `<div class="cl-card"><div class="cl-who"><div><b>${clE(s.name)}</b><small>${role} · ${done} من ${list.length}</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : 'لسه'}</span></div>${list.map(x => clGradeRow(s, x, d)).join('')}</div>`;
+}
+function clRoundDesk() {
+    const d = CL.date;
+    let html = clDayBar();
+    if (!clIsWork(d)) return html;
+    const tasks = cleanCfg.tasks;
+    let rows = '';
+    STAFF_FLOORS.forEach(f => {
+        const ppl = clPeopleOn(f, d);
+        const miss = clMissingWc(f);
+        if (!ppl.length && !miss) return;
+        rows += `<tr class="cl-flr"><td colspan="${tasks.length + 2}">${clE(f)}${miss ? ` <small>· ${miss}</small>` : ''}</td></tr>`;
+        ppl.forEach(({ s, list }) => {
+            // a person can have the same task twice on a floor (own + as a substitute): one row each
+            const groups = [list.filter(x => !x.cover)];
+            [...new Set(list.filter(x => x.cover).map(x => x.cover.id))].forEach(id => groups.push(list.filter(x => x.cover && x.cover.id === id)));
+            groups.filter(g => g.length).forEach(g => {
+                const a = clAvgOf(s.id, [d]);
+                const sub = g[0].cover ? `بديل عن ${clE(g[0].cover.name)}` : (s.floor === f ? '' : 'مساعدة: الحمام بس');
+                rows += `<tr><td class="cl-nm">${clE(s.name)}${sub ? `<small>${sub}</small>` : ''}</td>${tasks.map(t => {
+                    const x = g.find(y => y.t.id === t.id);
+                    if (!x) return '<td class="cl-na">—</td>';
+                    const k = x.k, v = clGrade(d, s.id, k), p = clPost(d, s.id, k), n = clNoteFor(d, s.id, k), from = clPostponedTo(d, s.id, k);
+                    if (p) return `<td><small>اتأجّلت لـ ${CL_DN[clWd(p)]}</small> <button type="button" class="cl-mini-b" title="رجّعها" onclick="clSetGrade('${s.id}','${k}',null)">↺</button></td>`;
+                    return `<td${from ? ' class="cl-from" title="متأجّلة من يوم ' + CL_DN[clWd(from)] + '"' : ''}><span class="cl-mini">${[1, 2, 3, 4].map(gr => `<button type="button" class="cl-k${gr}${v === gr ? ' on' : ''}" title="${CL_GN[gr]}" onclick="clSetGrade('${s.id}','${k}',${gr})">${gr}</button>`).join('')}<button type="button" class="${n && n.status === 'open' ? 'has' : ''}" title="ملاحظة بصورة" onclick="clNoteSheet('${s.id}','${k}')">!</button><button type="button" title="تأجيل ليوم تاني" onclick="clPostponeSheet('${s.id}','${k}')">⏱</button></span></td>`;
+                }).join('')}<td><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : '—'}</span></td></tr>`;
+            });
+        });
+    });
+    const dayNotes = cleanNotes.filter(n => n.date === d);
+    html += `<p class="cl-hint">١ ضعيف · ٢ جيد · ٣ جيد جداً · ٤ ممتاز. «!» ملاحظة بصورة للموظف، و«⏱» تأجيل ليوم تاني. كل المهام بتظهر كل يوم، واللي ليها ميعاد مكتوب تحتها.</p>
+        <div class="table-responsive cl-scroll"><table class="data-table cl-table"><thead><tr><th style="text-align:start">الموظف</th>${tasks.map(t => `<th>${clE(t.n)}${t.d ? `<br><small>ميعادها ${t.d.map(i => CL_DN[i]).join(' و')}</small>` : ''}</th>`).join('')}<th>اليوم</th></tr></thead><tbody>${rows}</tbody></table></div>
+        ${dayNotes.length ? `<h3 class="cl-h3">ملاحظات اليوم</h3>${dayNotes.map(n => `<div class="cl-card"><div class="cl-who"><div><b>${clE(n.staffName)}</b><small>${clE(n.taskName)} · ${clE(n.floor)}</small></div></div>${clNoteBar(n)}</div>`).join('')}` : ''}`;
+    return html;
+}
+function clSetGrade(sid, k, g) {
+    if (!clCanEdit()) return;
+    const d = CL.date;
+    const cur = clRaw(d, sid, k);
+    clWrite(d, sid, k, g == null || cur === g ? null : g);
+    clRender();
+}
+
+// ---------- sheet (bottom sheet on the phone, a window on the computer) ----------
+function clSheetIsOpen() { const w = document.getElementById('cl-sheet'); return !!w; }
+function clSheetClose() { const w = document.getElementById('cl-sheet'); if (w) w.remove(); CL.sheet = null; }
+function clSheetShow(html) {
+    let w = document.getElementById('cl-sheet');
+    if (!w) {
+        w = document.createElement('div'); w.id = 'cl-sheet'; w.className = 'cl-sheet';
+        w.addEventListener('click', e => { if (e.target === w) clSheetClose(); });
+        document.body.appendChild(w);
+    }
+    w.innerHTML = `<div class="cl-box" dir="rtl"><div class="cl-grip"></div>${html}</div>`;
+    mIcons(w);
+}
+function clPostponeSheet(sid, k) {
+    if (!clCanEdit()) return;
+    const s = staffById(sid);
+    CL.sheet = { kind: 'pp', sid, k };
+    clSheetShow(`<h3>تأجيل: ${clE(clKeyLabel(k))}</h3><p>${clE(s ? s.name : '')}. المهمة مش هتتحسب يوم ${clDayLbl(CL.date)}، وهتظهرلك مكتوب عليها «متأجّلة» في اليوم اللي هتختاره.</p>
+        <div class="cl-col">${clNextWork(CL.date, 5).map(d => `<button type="button" class="cl-btn big" onclick="clWrite(CL.date,'${sid}','${k}','${d}'); clSheetClose(); clRender(); showToast('اتأجّلت لـ ${clDayLbl(d)}','success');">${clDayLbl(d)}</button>`).join('')}</div>
+        <button type="button" class="cl-btn big" onclick="clSheetClose()">إلغاء</button>`);
+}
+function clNoteSheet(sid, k) {
+    if (!clCanEdit()) return;
+    CL.sheet = { kind: 'note', sid, k, photo: CL.sheet && CL.sheet.kind === 'note' && CL.sheet.sid === sid && CL.sheet.k === k ? CL.sheet.photo : null, text: CL.sheet && CL.sheet.kind === 'note' ? CL.sheet.text || '' : '' };
+    clNoteSheetDraw();
+}
+function clNoteSheetDraw() {
+    const x = CL.sheet, s = staffById(x.sid);
+    clSheetShow(`<h3>ملاحظة لـ ${clE(s ? s.name : '')}</h3><p>${clE(clKeyLabel(x.k))} · ${clDayLbl(CL.date)}. الموظف هيوصله تنبيه ويشوف الكلام والصورة.</p>
+        <textarea id="cl-ntxt" class="form-control cl-ta" placeholder="اكتب المشكلة…" oninput="CL.sheet.text=this.value">${clE(x.text || '')}</textarea>
+        ${x.photo ? `<div class="cl-prev">${clPhoto(x.photo)}<button type="button" class="cl-btn" onclick="CL.sheet.photo=null; clNoteSheetDraw();">شيل الصورة</button></div>` : ''}
+        <div class="cl-two"><label class="cl-btn big">${mIco('camera', 18)} ${x.photo ? 'صورة تانية' : 'صوّر'}<input type="file" accept="image/*" capture="environment" hidden onchange="clSheetPhoto(this, clNoteSheetDraw)"></label>
+        <button type="button" class="cl-btn big gold" onclick="clNoteSend()">ابعت للموظف</button></div>
+        <button type="button" class="cl-btn big" onclick="clSheetClose()">إلغاء</button>`);
+    setTimeout(() => { const t = document.getElementById('cl-ntxt'); if (t && !x.photo) t.focus(); }, 80);
+}
+function clSheetPhoto(inp, redraw) {
+    const f = inp.files && inp.files[0]; if (!f || !CL.sheet) return;
+    clShrinkPhoto(f).then(p => { if (!CL.sheet) return; CL.sheet.photo = p; redraw(); }).catch(() => showToast('الصورة مااتقريتش، جرّب تاني', 'danger'));
+}
+function clNewId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function clNoteSend() {
+    const x = CL.sheet; if (!x) return;
+    const text = (x.text || '').trim();
+    if (!text) { const t = document.getElementById('cl-ntxt'); if (t) t.focus(); showToast('اكتب الملاحظة الأول', 'warning'); return; }
+    const nr = staffRef('clean_notes'), mr = staffRef('clean_months');
+    if (!nr) { showToast('الملاحظات محتاجة نت وتسجيل دخول', 'danger'); return; }
+    const s = staffById(x.sid), [fi, tid] = x.k.split('_'), t = clTask(tid);
+    const n = { authKey: EXPECTED_PASSWORD_HASH, id: clNewId('n'), date: CL.date, staffId: x.sid, staffName: s ? s.name : '', key: x.k, floor: STAFF_FLOORS[+fi] || '', taskId: tid, taskName: t ? t.n : '', text, photo: x.photo || '', status: 'open', createdAt: new Date().toISOString() };
+    cleanNotes.push(n); clSaveLocal();
+    nr.doc(n.id).set(n).catch(err => { console.warn('clean note:', err); showToast('الملاحظة مااتبعتتش، اتأكد إن النت شغال', 'danger'); });
+    if (mr) mr.doc(CL.date.slice(0, 7)).set({ authKey: EXPECTED_PASSWORD_HASH, n: { [CL.date]: { [x.sid]: firebase.firestore.FieldValue.increment(1) } } }, { merge: true }).catch(() => {});
+    clSheetClose();
+    showToast('اتبعتت الملاحظة. الموظف هيوصله تنبيه.', 'success');
+    clRender();
+}
+function clNoteFix(id) {
+    if (!clCanEdit()) return;
+    const n = cleanNotes.find(x => x.id === id); const nr = staffRef('clean_notes');
+    if (!n || !nr) return;
+    Object.assign(n, { status: 'fixed', fixedBy: 'mgr', fixedAt: new Date().toISOString() });
+    nr.doc(id).update({ authKey: EXPECTED_PASSWORD_HASH, status: 'fixed', fixedBy: 'mgr', fixedAt: n.fixedAt }).catch(() => showToast('مااتحفظش، اتأكد إن النت شغال', 'danger'));
+    clRender();
+}
+
+// ---------- outside tasks and errands ----------
+function clExtPane() {
+    const list = cleanExt.slice().sort((a, b) => (a.status === 'done' && !a.grade ? -1 : 0) - (b.status === 'done' && !b.grade ? -1 : 0) || String(b.createdAt).localeCompare(String(a.createdAt)));
+    return `<button type="button" class="cl-btn big gold cl-new" onclick="clExtSheet()">+ مهمة أو مشوار خارجي</button>
+        <div class="cl-grid">${list.map(clExtCard).join('') || '<div class="cl-empty">مفيش مهام خارجية. اللي خلصت واتقيّمت بتتشال أول كل أسبوع، وتقييمها بيفضل.</div>'}</div>`;
+}
+function clExtCard(e) {
+    const st = e.grade ? `<span class="cl-score cl-s${e.grade}">${CL_GN[e.grade]}</span>` : e.status === 'done' ? '<span class="cl-pill done">مستنية تقييمك</span>' : '<span class="cl-pill">لسه</span>';
+    const when = e.due === localTodayStr() ? 'النهارده' : clDayLbl(e.due || e.date);
+    const doneTxt = e.status === 'done' ? (e.doneBy === 'mgr' ? ' · خلصت (سجّلتها إنت)' : ' · خلصت ' + clTime(e.doneAt)) : '';
+    return `<div class="cl-card"><div class="cl-who"><div><b>${clE(e.staffName)}</b><small>${e.kind === 'trip' ? '<span class="cl-tag gold">مشوار خارجي</span> ' : ''}${when}${doneTxt}</small></div>${st}</div>
+        <div class="cl-text">${clE(e.text)}</div>${clPhoto(e.photo)}
+        <div class="cl-grades four">${[1, 2, 3, 4].map(g => `<button type="button" class="cl-k${g}${e.grade === g ? ' on' : ''}" onclick="clExtGrade('${clE(e.id)}',${g})">${CL_GN[g]}</button>`).join('')}</div>
+        ${e.status === 'open' ? '<div class="cl-hint">لو كلّمك أو سلّمك المطلوب، قيّمه على طول من هنا.</div>' : ''}
+        <div class="cl-row"><label class="cl-chk"><input type="checkbox" ${e.count !== false ? 'checked' : ''} onchange="clExtCount('${clE(e.id)}', this.checked)"> يتحسب في التقييم الشهري والسنوي</label>
+        <button type="button" class="cl-x" title="حذف" onclick="clExtDelete('${clE(e.id)}')">×</button></div></div>`;
+}
+function clTime(iso) { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleString('ar-EG', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : ''; }
+function clExtSheet() {
+    if (!clCanEdit()) return;
+    const today = localTodayStr();
+    CL.sheet = CL.sheet && CL.sheet.kind === 'ext' ? CL.sheet : { kind: 'ext', photo: null, text: '', sid: '', type: 'task', due: today, count: true };
+    const x = CL.sheet;
+    const days = [today].concat(clNextWork(today, 3));
+    const people = buffetStaff.filter(s => !s.leave);
+    clSheetShow(`<h3>مهمة أو مشوار خارجي</h3><p>شغلانة بتطلبها من موظف برّه مهامه اليومية. بيوصله تنبيه، ولما يخلّصها بتقيّمها.</p>
+        <label class="cl-lb">نوعها</label><div class="cl-seg">${[['task', 'مهمة جوه الشركة'], ['trip', 'مشوار خارجي']].map(([k, l]) => `<button type="button" class="${x.type === k ? 'on' : ''}" onclick="CL.sheet.type='${k}'; clExtSheet();">${l}</button>`).join('')}</div>
+        <label class="cl-lb" for="cl-xs">لمين؟</label><select id="cl-xs" class="form-control" onchange="CL.sheet.sid=this.value"><option value="">اختار الموظف</option>${people.map(s => `<option value="${s.id}"${s.id === x.sid ? ' selected' : ''}>${clE(s.name)} · ${clFs(s.floor)}</option>`).join('')}</select>
+        <label class="cl-lb" for="cl-xt">المطلوب</label><textarea id="cl-xt" class="form-control cl-ta" placeholder="${x.type === 'trip' ? 'مثلاً: مشوار للمطبعة لاستلام الكروت' : 'مثلاً: نقل كراتين الورق من المخزن للسادس'}" oninput="CL.sheet.text=this.value">${clE(x.text)}</textarea>
+        ${x.photo ? `<div class="cl-prev">${clPhoto(x.photo)}<button type="button" class="cl-btn" onclick="CL.sheet.photo=null; clExtSheet();">شيل الصورة</button></div>` : ''}
+        <label class="cl-lb" for="cl-xd">مطلوبة إمتى؟</label><select id="cl-xd" class="form-control" onchange="CL.sheet.due=this.value">${days.map((d, i) => `<option value="${d}"${d === x.due ? ' selected' : ''}>${i ? clDayLbl(d) : 'النهارده'}</option>`).join('')}</select>
+        <label class="cl-chk"><input type="checkbox" ${x.count ? 'checked' : ''} onchange="CL.sheet.count=this.checked"> تقييمها يتحسب في التقييم الشهري والسنوي</label>
+        <div class="cl-two"><label class="cl-btn big">${mIco('camera', 18)} صوّر<input type="file" accept="image/*" hidden onchange="clSheetPhoto(this, clExtSheet)"></label>
+        <button type="button" class="cl-btn big gold" onclick="clExtSend()">ابعت للموظف</button></div>
+        <button type="button" class="cl-btn big" onclick="clSheetClose()">إلغاء</button>`);
+}
+function clExtSend() {
+    const x = CL.sheet; if (!x) return;
+    const s = staffById(x.sid), text = (x.text || '').trim();
+    if (!s) { showToast('اختار الموظف', 'warning'); return; }
+    if (!text) { showToast('اكتب المطلوب', 'warning'); return; }
+    const er = staffRef('clean_ext');
+    if (!er) { showToast('المهام الخارجية محتاجة نت وتسجيل دخول', 'danger'); return; }
+    const e = { authKey: EXPECTED_PASSWORD_HASH, id: clNewId('e'), staffId: s.id, staffName: s.name, kind: x.type, text, photo: x.photo || '', date: localTodayStr(), due: x.due, status: 'open', grade: 0, count: !!x.count, createdAt: new Date().toISOString() };
+    cleanExt.push(e); clSaveLocal();
+    er.doc(e.id).set(e).catch(err => { console.warn('clean ext:', err); showToast('المهمة مااتبعتتش، اتأكد إن النت شغال', 'danger'); });
+    clSheetClose();
+    CL.sub = 'ext';
+    showToast('اتبعتت. الموظف هيوصله تنبيه.', 'success');
+    clRender();
+}
+function clExtKeys(e) { return ['x' + e.id, 'y' + e.id]; }
+function clExtSyncGrade(e) {
+    const d = e.due || e.date;
+    const [kx, ky] = clExtKeys(e);
+    const want = e.grade ? (e.count !== false ? kx : ky) : '';
+    [kx, ky].forEach(k => { if (k !== want && clRaw(d, e.staffId, k) != null) clWrite(d, e.staffId, k, null); });
+    if (want && clRaw(d, e.staffId, want) !== e.grade) clWrite(d, e.staffId, want, e.grade);
+}
+function clExtUpdate(e, patch) {
+    Object.assign(e, patch);
+    const er = staffRef('clean_ext');
+    if (er) er.doc(e.id).update(Object.assign({ authKey: EXPECTED_PASSWORD_HASH }, patch)).catch(() => showToast('مااتحفظش، اتأكد إن النت شغال', 'danger'));
+    clExtSyncGrade(e);
+    clSaveLocal(); clUpdateBadges(); clRender();
+}
+function clExtGrade(id, g) {
+    if (!clCanEdit()) return;
+    const e = cleanExt.find(x => x.id === id); if (!e) return;
+    const patch = { grade: e.grade === g ? 0 : g };
+    if (patch.grade && e.status === 'open') Object.assign(patch, { status: 'done', doneBy: 'mgr', doneAt: new Date().toISOString() });
+    clExtUpdate(e, patch);
+}
+function clExtCount(id, on) { if (!clCanEdit()) return; const e = cleanExt.find(x => x.id === id); if (e) clExtUpdate(e, { count: !!on }); }
+function clExtDelete(id) {
+    if (!clCanEdit()) return;
+    const e = cleanExt.find(x => x.id === id); if (!e) return;
+    if (!staffConfirm('حذف المهمة دي؟' + (e.grade ? ' تقييمها هيتشال كمان.' : ''))) return;
+    e.grade = 0; clExtSyncGrade(e);
+    cleanExt = cleanExt.filter(x => x !== e); clSaveLocal();
+    const er = staffRef('clean_ext'); if (er) er.doc(id).delete().catch(() => {});
+    clUpdateBadges(); clRender();
+}
+
+// ---------- month and year ----------
+function clMonthPick() {
+    return `<div class="cl-daybar"><input type="month" class="form-control" value="${clE(CL.month)}" max="${localTodayStr().slice(0, 7)}" onchange="CL.month=this.value||localTodayStr().slice(0,7); clRender();" aria-label="الشهر"><span>${CL_MN[+CL.month.slice(5) - 1]} ${CL.month.slice(0, 4)}</span>
+        <button type="button" class="cl-btn" onclick="clPrintMonth()">${mIco('printer', 16)} طباعة</button></div>`;
+}
+function clWorkDaysOf(ym) { const t = localTodayStr(); return clMonthDays(ym).filter(d => clIsWork(d) && d <= t); }
+function clMonthRows() {
+    const days = clWorkDaysOf(CL.month);
+    return buffetStaff.map(s => ({ s, a: clAvgOf(s.id, days), n: clNotesCount(s.id, days) })).sort((x, y) => y.a - x.a);
+}
+function clCalHtml(sid, ym) {
+    const days = clMonthDays(ym), first = clWd(days[0]), today = localTodayStr();
+    let h = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span class="hd">${x}</span>`).join('');
+    for (let i = 0; i < first; i++) h += '<span></span>';
+    days.forEach(d => { const w = clIsWork(d) && d <= today; const a = w ? clAvgOf(sid, [d]) : 0; h += `<span class="${w ? clCls(a) : 'off'}" title="${clDayLbl(d)}${a ? ' · ' + clLbl(a) : ''}">${+d.slice(8)}</span>`; });
+    return `<div class="cl-cal">${h}</div><div class="cl-legend">${[4, 3, 2, 1].map(g => `<span class="cl-s${g}">${CL_GN[g]}</span>`).join('')}<span class="cl-s0">لسه</span></div>`;
+}
+function clMonthPhone() {
+    setTimeout(() => mIcons(document.getElementById('clean-root')), 0);
+    return clMonthPick() + clMonthRows().map(({ s, a, n }) => `<div class="cl-card" onclick="CL.mOpen=CL.mOpen==='${s.id}'?null:'${s.id}'; clRender();" style="cursor:pointer"><div class="cl-who"><div><b>${clE(s.name)}</b><small>${clE(s.floor)} · ${n} ملاحظة</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) + ' ' + clPct(a) + '%' : 'لسه'}</span></div><div class="cl-bar"><i class="${clCls(a)}" style="width:${clPct(a)}%"></i></div>${CL.mOpen === s.id ? clCalHtml(s.id, CL.month) : ''}</div>`).join('');
+}
+function clMonthDesk() {
+    setTimeout(() => mIcons(document.getElementById('clean-root')), 0);
+    const days = clMonthDays(CL.month), today = localTodayStr(), wdays = clWorkDaysOf(CL.month);
+    return clMonthPick() + `<div class="table-responsive cl-scroll"><table class="data-table cl-table"><thead><tr><th style="text-align:start">الموظف</th>${days.map(d => `<th class="${clIsWork(d) ? '' : 'cl-na'}">${+d.slice(8)}</th>`).join('')}<th>الشهر</th><th>ملاحظات</th></tr></thead><tbody>${buffetStaff.map(s => {
+        const a = clAvgOf(s.id, wdays);
+        return `<tr><td class="cl-nm">${clE(s.name)}<small>${clE(s.floor)}</small></td>${days.map(d => { if (!clIsWork(d) || d > today) return '<td class="cl-na">·</td>'; const v = clAvgOf(s.id, [d]); return `<td><span class="cl-hm ${clCls(v)}" title="${clDayLbl(d)}${v ? ' · ' + clLbl(v) : ''}"></span></td>`; }).join('')}<td><span class="cl-score ${clCls(a)}">${a ? clPct(a) + '%' : '—'}</span></td><td>${clNotesCount(s.id, wdays)}</td></tr>`;
+    }).join('')}</tbody></table></div><div class="cl-legend">${[4, 3, 2, 1].map(g => `<span class="cl-s${g}">${CL_GN[g]}</span>`).join('')}<span class="cl-s0">لسه</span></div>`;
+}
+function clYearOf(sid, year) {
+    const t = localTodayStr();
+    const months = [];
+    for (let m = 1; m <= 12; m++) {
+        const ym = year + '-' + String(m).padStart(2, '0'); if (ym > t.slice(0, 7)) break;
+        const days = clWorkDaysOf(ym); const a = clAvgOf(sid, days);
+        months.push({ ym, a, n: clNotesCount(sid, days) });
+    }
+    const got = months.filter(x => x.a);
+    return { months, y: got.length ? got.reduce((s, x) => s + x.a, 0) / got.length : 0 };
+}
+function clYearPhone() {
+    const year = localTodayStr().slice(0, 4);
+    if (!staffById(CL.yearStaff)) CL.yearStaff = (buffetStaff[0] || {}).id || '';
+    const s = staffById(CL.yearStaff); if (!s) return '';
+    const { months, y } = clYearOf(s.id, year);
+    setTimeout(() => mIcons(document.getElementById('clean-root')), 0);
+    return `<select class="form-control cl-sel" onchange="CL.yearStaff=this.value; clRender();">${buffetStaff.map(x => `<option value="${x.id}"${x.id === s.id ? ' selected' : ''}>${clE(x.name)}</option>`).join('')}</select>
+        <div class="cl-card"><div class="cl-who"><div><b>التقييم السنوي ${year}</b><small>للتجديد · متوسط الشهور</small></div><span class="cl-score ${clCls(y)}">${clLbl(y)}</span></div><div class="cl-big">${y ? clPct(y) + '%' : '—'}</div></div>
+        <div class="cl-card">${months.map(m => `<div class="cl-mrow"><span class="cl-mn">${CL_MN[+m.ym.slice(5) - 1]}</span><div class="cl-bar"><i class="${clCls(m.a)}" style="width:${clPct(m.a)}%"></i></div><b>${clLbl(m.a)}</b></div>`).join('')}</div>
+        <button type="button" class="cl-btn big gold" onclick="clPrintYear('${s.id}')">${mIco('printer', 18)} طباعة تقرير التجديد</button>`;
+}
+function clYearDesk() {
+    const year = localTodayStr().slice(0, 4);
+    setTimeout(() => mIcons(document.getElementById('clean-root')), 0);
+    const nM = +localTodayStr().slice(5, 7);
+    return `<div class="table-responsive cl-scroll"><table class="data-table cl-table"><thead><tr><th style="text-align:start">الموظف</th>${CL_MN.slice(0, nM).map(m => `<th>${m}</th>`).join('')}<th>السنة</th><th></th></tr></thead><tbody>${buffetStaff.map(s => {
+        const { months, y } = clYearOf(s.id, year);
+        return `<tr><td class="cl-nm">${clE(s.name)}<small>${clE(s.floor)}</small></td>${months.map(m => `<td>${m.a ? `<span class="cl-score ${clCls(m.a)}">${clPct(m.a)}%</span>` : '<span class="cl-na">—</span>'}</td>`).join('')}<td><b>${clLbl(y)}</b>${y ? ' ' + clPct(y) + '%' : ''}</td><td><button type="button" class="cl-btn" onclick="clPrintYear('${s.id}')">${mIco('printer', 15)} تقرير التجديد</button></td></tr>`;
+    }).join('')}</tbody></table></div><p class="cl-hint">تقييم السنة = متوسط الشهور اللي فيها تقييم. «تقرير التجديد» بيطبع شهور السنة كلها للموظف.</p>`;
+}
+function clPrintMonth() {
+    const rows = clMonthRows();
+    const ttl = `تقييم النظافة — ${CL_MN[+CL.month.slice(5) - 1]} ${CL.month.slice(0, 4)}`;
+    printCgTable(ttl, 'موظفين البوفيه', 5,
+        `<tr><th>الموظف</th><th>الدور</th><th>التقدير</th><th>النسبة</th><th>عدد الملاحظات</th></tr>`,
+        rows.map(({ s, a, n }) => `<tr><td>${clE(s.name)}</td><td>${clE(s.floor)}</td><td>${clLbl(a)}</td><td>${a ? clPct(a) + '%' : '—'}</td><td>${n}</td></tr>`).join(''));
+}
+function clPrintYear(sid) {
+    const s = staffById(sid); if (!s) return;
+    const year = localTodayStr().slice(0, 4);
+    const { months, y } = clYearOf(sid, year);
+    printCgTable(`تقرير التجديد — ${s.name}`, `تقييم النظافة لسنة ${year} · ${s.floor}`, 4,
+        `<tr><th>الشهر</th><th>التقدير</th><th>النسبة</th><th>عدد الملاحظات</th></tr>`,
+        months.map(m => `<tr><td>${CL_MN[+m.ym.slice(5) - 1]}</td><td>${clLbl(m.a)}</td><td>${m.a ? clPct(m.a) + '%' : '—'}</td><td>${m.n}</td></tr>`).join(''),
+        `<tr><th>السنة</th><th>${clLbl(y)}</th><th>${y ? clPct(y) + '%' : '—'}</th><th>${months.reduce((a, m) => a + m.n, 0)}</th></tr>`);
+}
+
+// ---------- tasks and who does what ----------
+function clCfgPane() {
+    const staffCards = buffetStaff.map(s => {
+        const fem = clFemale(s), wcT = clTask(clWcTask(s));
+        const mine = clTasks(s);
+        const own = cleanCfg.tasks.filter(t => t.s === 'half' || t.s === 'extra' || t.id === clWcTask(s));
+        return `<div class="cl-card"><div class="cl-who"><div><b>${clE(s.name)}</b><small>${s.leave ? 'في إجازة' : clE(s.floor)}</small></div>
+            <span class="cl-ctl"><span class="cl-seg sm">${[['m', 'راجل'], ['f', 'بنت']].map(([k, l]) => `<button type="button" class="${(fem ? 'f' : 'm') === k ? 'on' : ''}" onclick="clStaffSet('${s.id}','g','${k}')">${l}</button>`).join('')}</span>
+            <button type="button" class="cl-tg${s.leave ? ' on' : ''}" onclick="clLeave('${s.id}')">${s.leave ? 'رجع' : 'إجازة'}</button>
+            <select class="form-control cl-fsel" onchange="clStaffSet('${s.id}','floor',this.value)" aria-label="الدور">${STAFF_FLOORS.map(f => `<option${f === s.floor ? ' selected' : ''}>${f}</option>`).join('')}</select></span></div>
+            ${s.leave ? `<div class="cl-lv">مهامه كلها بتروح لـ <select class="form-control cl-fsel" onchange="clStaffSet('${s.id}','sub',this.value)"><option value="">مفيش بديل</option>${buffetStaff.filter(x => x.id !== s.id && !x.leave).map(x => `<option value="${x.id}"${x.id === s.sub ? ' selected' : ''}>${clE(x.name)} (${clFs(x.floor)})</option>`).join('')}</select>${s.sub ? '' : ' <b class="cl-red">مهامه مش هتظهر في المرور لحد ما تختار بديل.</b>'}</div>` : ''}
+            <small class="cl-sm">في دوره الأساسي:</small><div>${own.map(t => `<button type="button" class="cl-tg${mine.includes(t.id) ? ' on' : ''}" onclick="clToggleTask('${s.id}','${t.id}')">${clE(t.n)}</button>`).join('')}</div>
+            <small class="cl-sm">مساعدة: ${clE(wcT ? wcT.n : 'الحمام')} بس في:</small><div>${STAFF_FLOORS.filter(f => f !== s.floor).map(f => `<button type="button" class="cl-tg gold${clWc(s).includes(f) ? ' on' : ''}" onclick="clToggleWc('${s.id}','${f}')">${clFs(f)}</button>`).join('')}</div></div>`;
+    }).join('');
+    const tasks = cleanCfg.tasks.map(t => `<div class="cl-mrow"><span>${clE(t.n)}${t.x ? `<br><small class="cl-sm">${clE(t.x)}</small>` : ''}</span><span><span class="cl-tag">${t.d ? 'ميعادها ' + t.d.map(i => CL_DN[i]).join(' و') : 'كل يوم شغل'}</span>${t.s === 'extra' ? `<button type="button" class="cl-x" title="حذف المهمة" onclick="clDelTask('${t.id}')">×</button>` : ''}</span></div>`).join('');
+    return `<div class="cl-cfg"><div><h3 class="cl-h3">توزيع المهام</h3><p class="cl-hint">دوس على المهمة علشان تديها للموظف أو تشيلها منه (الغامق = معاه). البنت بتساعد في الأدوار التانية في حمام السيدات بس. ولو حد في إجازة اختار البديل، ومهامه هتظهر في كارت البديل.</p>${staffCards}</div>
+        <div><h3 class="cl-h3">المهام</h3><div class="cl-card">${tasks}
+            <div class="cl-add"><b>إضافة مهمة</b><div class="cl-two"><input id="cl-newtask" class="form-control" placeholder="مثلاً: مدخل العمارة" value="${clE(CL.newName)}" oninput="CL.newName=this.value" onkeydown="if(event.key==='Enter')clAddTask()"><button type="button" class="cl-btn gold" onclick="clAddTask()">إضافة</button></div>
+            <small class="cl-sm">ميعادها (من غير اختيار = كل يوم):</small><div>${(cleanCfg.workDays || []).map(i => `<button type="button" class="cl-tg${CL.newDays.includes(i) ? ' on' : ''}" onclick="clNewDay(${i})">${CL_DN[i]}</button>`).join('')}</div>
+            <small class="cl-sm">المهمة الجديدة بتروح للرجالة. غيّرها من التوزيع.</small></div>
+            <div class="cl-mrow"><span>أيام الشغل</span><span class="cl-tag">الأحد → الخميس</span></div></div></div></div>`;
+}
+function clStaffSet(id, field, val) {
+    if (!clCanEdit()) return;
+    const s = staffById(id); if (!s) return;
+    if (field === 'g') { s.ctasks = clTasks(s).filter(t => t !== clWcTask(s)); s.g = val; s.ctasks.push(clWcTask(s)); }
+    else { s[field] = val; if (field === 'floor' && Array.isArray(s.wc)) s.wc = s.wc.filter(f => f !== val); }
+    if (field === 'floor' && !Array.isArray(s.wc)) s.wc = clWc(s).filter(f => f !== val);
+    staffSave(); clRender();
+}
+function clLeave(id) { if (!clCanEdit()) return; staffToggleLeave(id); clRender(); }
+function clToggleTask(id, tid) {
+    if (!clCanEdit()) return;
+    const s = staffById(id); if (!s) return;
+    const cur = clTasks(s);
+    s.ctasks = cur.includes(tid) ? cur.filter(x => x !== tid) : cur.concat([tid]);
+    staffSave(); clRender();
+}
+function clToggleWc(id, f) {
+    if (!clCanEdit()) return;
+    const s = staffById(id); if (!s) return;
+    const cur = clWc(s);
+    s.wc = cur.includes(f) ? cur.filter(x => x !== f) : cur.concat([f]);
+    staffSave(); clRender();
+}
+function clNewDay(i) { CL.newDays = CL.newDays.includes(i) ? CL.newDays.filter(x => x !== i) : CL.newDays.concat([i]); clRender(); }
+function clAddTask() {
+    if (!clCanEdit()) return;
+    const n = (CL.newName || '').trim();
+    if (!n) { const i = document.getElementById('cl-newtask'); if (i) i.focus(); return; }
+    if (cleanCfg.tasks.some(t => t.n === n)) { showToast('المهمة دي موجودة', 'warning'); return; }
+    const id = 't' + Date.now().toString(36);
+    cleanCfg.tasks.push({ id, n, d: CL.newDays.length ? CL.newDays.slice().sort() : null, s: 'extra' });
+    // people with their own list: the men get it, like the default
+    buffetStaff.forEach(s => { if (Array.isArray(s.ctasks) && !clFemale(s)) s.ctasks.push(id); });
+    CL.newName = ''; CL.newDays = [];
+    try { localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff)); } catch (e) {}
+    clCfgSave();
+    showToast(`اتضافت «${n}»`, 'success');
+}
+function clDelTask(id) {
+    if (!clCanEdit()) return;
+    const t = clTask(id); if (!t || t.s !== 'extra') return;
+    if (!staffConfirm(`حذف «${t.n}»؟ التقييمات اللي اتسجّلت قبل كده بتفضل.`)) return;
+    cleanCfg.tasks = cleanCfg.tasks.filter(x => x.id !== id);
+    buffetStaff.forEach(s => { if (Array.isArray(s.ctasks)) s.ctasks = s.ctasks.filter(x => x !== id); });
+    try { localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff)); } catch (e) {}
+    clCfgSave();
+}
+
+// ---------- staff phone: «تقييمي» ----------
+const SA_CL_OUTBOX = 'buffet_v9_clean_outbox';
+function saClOutbox() { return clLoad(SA_CL_OUTBOX, []); }
+function saClSetOutbox(v) { clStore(SA_CL_OUTBOX, v); }
+function saIco(name) {
+    const P = {
+        receipt: '<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 1V2l-1 1-3-2-3 2-3-2-3 2-3-2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        star: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+        bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+        camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'
+    };
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
+}
+let saClStarted = false, saClSeen = null;
+function saClStart() {
+    if (saClStarted || !cloudDb || !SA.view || !SA.view.staffId) return;
+    saClStarted = true;
+    const id = SA.view.staffId;
+    try { saClSeen = new Set(clLoad('buffet_v9_clean_seen', [])); } catch (e) { saClSeen = new Set(); }
+    staffRef('clean_notes').where('staffId', '==', id).onSnapshot(snap => { SA.cnotes = snap.docs.map(d => d.data()).filter(x => x && x.id); saClAfter(); }, err => console.warn('staff clean notes:', err));
+    staffRef('clean_ext').where('staffId', '==', id).onSnapshot(snap => { SA.cext = snap.docs.map(d => d.data()).filter(x => x && x.id); saClAfter(); }, err => console.warn('staff clean ext:', err));
+    saClFlush();
+}
+function saClApplyOutbox(list, col) {
+    const box = saClOutbox().filter(o => o.col === col);
+    return list.map(x => { const o = box.find(b => b.id === x.id); return o ? Object.assign({}, x, o.patch, { _queued: true }) : x; });
+}
+function saClOpen() {
+    const notes = saClApplyOutbox(SA.cnotes, 'clean_notes').filter(n => n.status === 'open');
+    const ext = saClApplyOutbox(SA.cext, 'clean_ext').filter(e => e.status === 'open');
+    return { notes, ext };
+}
+function saClOpenCount() { const o = saClOpen(); return o.notes.length + o.ext.length; }
+function saClAfter() {
+    const { notes, ext } = saClOpen();
+    const fresh = notes.filter(n => !saClSeen.has(n.id)).concat(ext.filter(e => !saClSeen.has(e.id)));
+    if (fresh.length) {
+        staffPlayChime();
+        fresh.forEach(x => mNotify(x.taskName ? 'ملاحظة من مدير المرافق' : (x.kind === 'trip' ? 'مشوار مطلوب منك' : 'مهمة مطلوبة منك'), x.text || '', 'cg-cl-' + x.id));
+        fresh.forEach(x => saClSeen.add(x.id));
+        clStore('buffet_v9_clean_seen', [...saClSeen].slice(-300));
+    }
+    saRender(true);
+}
+function saClDo(col, id, patch) {
+    saClSetOutbox(saClOutbox().filter(o => !(o.col === col && o.id === id)).concat([{ col, id, patch }]));
+    saRender();
+    saClFlush();
+    if (!navigator.onLine) showToast('اتحفظ على الموبايل. هيتبعت لمدير المرافق أول ما النت يرجع.', 'info');
+}
+let saClFlushing = false;
+function saClFlush() {
+    if (saClFlushing || !cloudDb) return;
+    const box = saClOutbox(); if (!box.length) return;
+    saClFlushing = true;
+    Promise.all(box.map(o => staffRef(o.col).doc(o.id).update(Object.assign({ authKey: EXPECTED_PASSWORD_HASH }, o.patch))
+        .then(() => o).catch(err => (err && err.code === 'not-found') ? o : null)))
+        .then(done => { const ok = new Set(done.filter(Boolean).map(o => o.col + o.id)); if (ok.size) saClSetOutbox(saClOutbox().filter(o => !ok.has(o.col + o.id))); })
+        .finally(() => { saClFlushing = false; saRender(true); });
+}
+function saClFix(id) { const p = SA.fixPhoto[id]; saClDo('clean_notes', id, Object.assign({ status: 'fixed', fixedBy: 'staff', fixedAt: new Date().toISOString() }, p ? { fixPhoto: p } : {})); delete SA.fixPhoto[id]; }
+function saClDone(id) { saClDo('clean_ext', id, { status: 'done', doneBy: 'staff', doneAt: new Date().toISOString() }); }
+function saClFixPhoto(id, inp) {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    clShrinkPhoto(f).then(p => { SA.fixPhoto[id] = p; saRender(); }).catch(() => {});
+}
+function saClPerm() {
+    try { const r = Notification.requestPermission(() => saRender()); if (r && r.then) r.then(() => saRender()); } catch (e) {}
+}
+function saEvalHtml() {
+    const v = SA.view || {}, cl = v.cl;
+    if (!cl) return '<div class="sa-empty">التقييم لسه مااتحمّلش. افتح النت مرة.</div>';
+    const today = localTodayStr();
+    const { notes, ext } = saClOpen();
+    let h = '';
+    if ('Notification' in window && Notification.permission === 'default') h += `<button type="button" class="sa-perm" onclick="saClPerm()">${saIco('bell')} فعّل التنبيهات علشان توصلك ملاحظات مدير المرافق</button>`;
+    h += notes.map(n => `<div class="sa-alert"><div class="sa-alert-h">${saIco('bell')} ملاحظة من مدير المرافق</div><small>${clE(n.taskName)} · ${clE(n.floor)} · ${clDayLbl(n.date)}</small><div class="sa-alert-t">${clE(n.text)}</div>${clPhoto(n.photo)}
+        ${SA.fixPhoto[n.id] ? `<div class="sa-sm">صورة بعد التنضيف:</div>${clPhoto(SA.fixPhoto[n.id], 'after')}` : ''}
+        <div class="sa-two"><label class="sa-btn">${saIco('camera')} صورة بعد التنضيف<input type="file" accept="image/*" capture="environment" hidden onchange="saClFixPhoto('${clE(n.id)}', this)"></label><button type="button" class="sa-btn ok" onclick="saClFix('${clE(n.id)}')">تم الإصلاح</button></div></div>`).join('');
+    h += ext.map(e => `<div class="sa-alert gold"><div class="sa-alert-h">${saIco('bell')} ${e.kind === 'trip' ? 'مشوار مطلوب منك' : 'مهمة مطلوبة منك'}</div><small>${e.due === today ? 'النهارده' : clDayLbl(e.due)}</small><div class="sa-alert-t">${clE(e.text)}</div>${clPhoto(e.photo)}
+        <button type="button" class="sa-btn ok wide" onclick="saClDone('${clE(e.id)}')">${e.kind === 'trip' ? 'خلّصت المشوار' : 'خلّصتها'}</button></div>`).join('');
+    const queued = saClOutbox().length;
+    if (queued) h += `<div class="sa-toast queued">فيه ${queued} حاجة مستنية النت علشان توصل لمدير المرافق.</div>`;
+    h += `<div class="sa-seg">${[['today', 'النهارده'], ['month', 'الشهر'], ['past', 'الشهور اللي فاتت']].map(([k, l]) => `<button type="button" class="${SA.ev === k ? 'on' : ''}" onclick="SA.ev='${k}'; saRender();">${l}</button>`).join('')}</div>`;
+    const g = cl.g || {}, wdays = cl.workDays || [0, 1, 2, 3, 4];
+    const isWork = d => wdays.includes(clWd(d));
+    const avg = dates => { let a = 0, n = 0; dates.forEach(d => Object.keys(g[d] || {}).forEach(k => { const x = g[d][k]; if (typeof x === 'number' && k[0] !== 'y') { a += x; n++; } })); return n ? a / n : 0; };
+    if (SA.ev === 'today') {
+        const o = g[today] || {};
+        const a = avg([today]);
+        const list = isWork(today) ? (cl.duties || []) : [];
+        const extra = Object.keys(o).filter(k => !list.some(x => x.k === k));
+        const fixed = SA.cnotes.filter(n => n.status === 'fixed');
+        h += `<div class="sa-card"><div class="sa-who"><div><b>تقييم النهارده</b><small>${clDayLbl(today)}</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : 'لسه ماتقيّمش'}</span></div>
+            ${list.length ? list.map(x => { const val = o[x.k]; const due = !x.d || x.d.includes(clWd(today));
+                return `<div class="sa-li"><span>${clE(x.n)}${x.f !== v.ownFloor ? ` <small>· ${clE(clFs(x.f))}</small>` : ''}${x.cover ? ' <small class="cl-cov">· بديل</small>' : ''}${due ? '' : ` <small>· ميعادها ${x.d.map(i => CL_DN[i]).join(' و')}</small>`}</span>${typeof val === 'number' ? `<span class="cl-score cl-s${val}">${CL_GN[val]}</span>` : typeof val === 'string' ? `<span class="cl-score cl-s0">اتأجّلت لـ ${CL_DN[clWd(val)]}</span>` : '<span class="cl-score cl-s0">لسه</span>'}</div>`; }).join('') : `<div class="sa-empty">${isWork(today) ? 'مفيش مهام متحددة لك.' : 'النهارده إجازة.'}</div>`}
+            ${extra.map(k => { const val = o[k]; return typeof val === 'number' ? `<div class="sa-li"><span>${clE((cl.labels || {})[k] || 'مهمة')}</span><span class="cl-score cl-s${val}">${CL_GN[val]}</span></div>` : ''; }).join('')}</div>
+            ${fixed.map(n => `<div class="cl-notebar fixed"><span>${clE(n.text)}</span><b>اتصلح ✓</b></div>`).join('')}
+            <p class="sa-note">الملاحظات والصور بتتمسح آخر كل أسبوع. التقييم بيفضل.</p>`;
+    } else if (SA.ev === 'month') {
+        const ym = today.slice(0, 7), days = clMonthDays(ym).filter(d => isWork(d) && d <= today);
+        const a = avg(days);
+        const first = clWd(ym + '-01');
+        let cal = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span class="hd">${x}</span>`).join('');
+        for (let i = 0; i < first; i++) cal += '<span></span>';
+        clMonthDays(ym).forEach(d => { const w = isWork(d) && d <= today; const x = w ? avg([d]) : 0; cal += `<span class="${w ? clCls(x) : 'off'}">${+d.slice(8)}</span>`; });
+        h += `<div class="sa-card"><div class="sa-who"><div><b>${CL_MN[+ym.slice(5) - 1]} ${ym.slice(0, 4)}</b><small>${(cl.notes || {})[ym] || 0} ملاحظة الشهر ده</small></div><span class="cl-score ${clCls(a)}">${clLbl(a)}</span></div><div class="cl-big">${a ? clPct(a) + '%' : '—'}</div>
+            <div class="cl-cal">${cal}</div><div class="cl-legend">${[4, 3, 2, 1].map(x => `<span class="cl-s${x}">${CL_GN[x]}</span>`).join('')}<span class="cl-s0">لسه</span></div></div>`;
+    } else {
+        const rows = [];
+        for (let m = +today.slice(5, 7) - 1; m >= 1; m--) {
+            const ym = today.slice(0, 4) + '-' + String(m).padStart(2, '0');
+            const a = avg(clMonthDays(ym).filter(isWork));
+            rows.push(`<div class="cl-mrow"><span class="cl-mn">${CL_MN[m - 1]}</span><div class="cl-bar"><i class="${clCls(a)}" style="width:${clPct(a)}%"></i></div><b>${clLbl(a)}</b></div>`);
+        }
+        h += `<div class="sa-card">${rows.join('') || '<div class="sa-empty">مفيش شهور قبل كده السنة دي.</div>'}</div>`;
+    }
+    return h;
 }
 
 </script>
