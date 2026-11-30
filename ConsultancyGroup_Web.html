@@ -19235,7 +19235,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 13';
+const APP_BUILD = '2026-11-30 · 14';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -21055,11 +21055,17 @@ function mCustodyAddSave() {
 // ---------- phone: print preview with zoom (before the phone's own print / «حفظ كـ PDF») ----------
 // The phone's print screen can't be zoomed, so the page is shown here first: pinch with two fingers or use − / +.
 function mPrintCss() {
+    // every plain rule (some reports, e.g. the electricity sheet, style themselves outside @media print)
+    // plus the @media print rules unwrapped; screen-size rules (other @media) are left out
     let css = '';
     try {
         Array.from(document.styleSheets).forEach(sh => {
             let rules; try { rules = sh.cssRules; } catch (e) { return; }
-            Array.from(rules || []).forEach(r => { if (r.media && /print/.test(r.media.mediaText) && r.cssRules) Array.from(r.cssRules).forEach(x => { if (!/^@page/.test(x.cssText)) css += x.cssText + '\n'; }); });
+            Array.from(rules || []).forEach(r => {
+                if (r.media && r.cssRules) {
+                    if (/print/.test(r.media.mediaText)) Array.from(r.cssRules).forEach(x => { if (!/^@page/.test(x.cssText)) css += x.cssText + '\n'; });
+                } else if (r.type === 1 || r.type === 5 || r.type === 7) css += r.cssText + '\n'; // style, @font-face, @keyframes
+            });
         });
     } catch (e) {}
     return css;
@@ -21087,8 +21093,10 @@ function mPrintPreview() {
     const base = location.href.replace(/[^/]*$/, '');
     frame.srcdoc = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="${base}">
         <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-        <style>html{background:#fff}body{margin:0;padding:7mm;width:210mm;box-sizing:border-box;background:#fff;color:#000;font-family:Tajawal,'Segoe UI',Tahoma,sans-serif;font-size:11px;line-height:1.3}
-        ${mPrintCss()}.print-only{display:block!important}img{max-width:100%}</style></head>
+        <style>${mPrintCss()}
+        html{background:#fff!important;height:auto!important;overflow:visible!important}
+        body{margin:0!important;padding:7mm!important;width:210mm!important;min-height:0!important;height:auto!important;overflow:visible!important;box-sizing:border-box;background:#fff!important;color:#000;font-family:Tajawal,'Segoe UI',Tahoma,sans-serif;direction:rtl}
+        .print-only{display:block!important;width:100%!important}img{max-width:100%}</style></head>
         <body><div class="print-only">${src.innerHTML}</div></body></html>`;
     ov.classList.add('open');
     mIcons(ov);
