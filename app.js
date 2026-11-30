@@ -12793,7 +12793,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 5';
+const APP_BUILD = '2026-11-30 · 6';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -14489,12 +14489,51 @@ function mNotify(title, body, tag) {
         } else new Notification(title, opts);
     } catch (e) {}
 }
-function mTestNotify() {
-    if (!('Notification' in window)) { showToast('المتصفح ده مابيدعمش الإشعارات. ثبّت البرنامج من Chrome وجرّب تاني.', 'warning'); return; }
-    const go = () => mNotify('تجربة إشعارات إدارة المرافق', 'لو شايف الرسالة دي يبقى الإشعارات شغالة ✓', 'cg-test');
-    if (Notification.permission === 'granted') { go(); showToast('اتبعت إشعار تجربة', 'success'); return; }
-    if (Notification.permission === 'denied') { showToast('الإشعارات مقفولة للبرنامج ده. افتحها من إعدادات الموبايل ← التطبيقات ← إدارة المرافق ← الإشعارات.', 'warning'); return; }
-    Notification.requestPermission().then(p => { if (p === 'granted') { go(); showToast('الإشعارات اتفعّلت', 'success'); } else showToast('الإشعارات ماتفعّلتش', 'warning'); });
+// «تجربة الإشعارات»: tries to show one notification and shows, step by step, what worked and what to fix
+async function mTestNotify() {
+    mSheetClose();
+    const steps = [];
+    const add = (ok, text) => steps.push(`<div class="m-row"><span>${ok === true ? '✅' : ok === false ? '❌' : 'ℹ️'}</span><div class="m-grow"><b>${text}</b></div></div>`);
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/i.test(ua);
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    let fix = '';
+    const show = () => mSheetOpen('notify-test', `<div class="m-title">تجربة الإشعارات</div><div class="m-card" style="padding:0 14px;">${steps.join('')}</div>${fix ? `<div class="m-card" style="margin-top:10px;"><b>اعمل كده:</b><div class="m-hint" style="font-size:14px;color:var(--text-primary);margin-top:4px;">${fix}</div></div>` : ''}<button type="button" class="m-gold-btn" onclick="mTestNotify()">جرّب تاني</button>`);
+    if (!('Notification' in window)) {
+        add(false, 'المتصفح ده مابيدعمش الإشعارات');
+        fix = ios ? 'على الآيفون: افتح البرنامج من Safari ← زرار المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة دي وجرّب تاني (iOS 16.4 أو أحدث).' : 'افتح البرنامج من Chrome وثبّته على الشاشة الرئيسية، وجرّب تاني.';
+        return show();
+    }
+    add(true, 'المتصفح بيدعم الإشعارات');
+    if (ios && !standalone) add(null, 'على الآيفون الإشعارات بتشتغل بس من أيقونة البرنامج على الشاشة الرئيسية');
+    let perm = Notification.permission;
+    if (perm === 'default') {
+        try {
+            perm = await new Promise(res => { const r = Notification.requestPermission(res); if (r && r.then) r.then(res); });
+        } catch (e) { perm = Notification.permission; }
+    }
+    if (perm !== 'granted') {
+        add(false, perm === 'denied' ? 'الإشعارات مقفولة للبرنامج ده' : 'الموبايل ماسألش عن الإذن أو اتقفل السؤال');
+        fix = perm === 'denied'
+            ? 'افتح إعدادات الموبايل ← التطبيقات ← «إدارة المرافق» (أو Chrome لو بتفتحه من المتصفح) ← الإشعارات ← فعّلها. ولو من Chrome: دوس على القفل اللي جنب العنوان ← الأذونات ← الإشعارات ← سماح. وبعدين ارجع ودوس «جرّب تاني».'
+            : 'دوس «جرّب تاني»، ولما يظهر سؤال «السماح بالإشعارات» اختار «سماح». لو ماظهرش، فعّلها من إعدادات الموبايل ← التطبيقات ← إدارة المرافق ← الإشعارات.';
+        return show();
+    }
+    add(true, 'إذن الإشعارات مفعّل');
+    let reg = null;
+    try { reg = navigator.serviceWorker ? (await navigator.serviceWorker.getRegistration()) || (await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 3000))])) : null; } catch (e) {}
+    add(!!reg, reg ? 'خدمة الإشعارات في البرنامج شغالة' : 'خدمة الإشعارات في البرنامج لسه مااشتغلتش');
+    const opts = { body: 'لو شايف الرسالة دي يبقى الإشعارات شغالة ✓', tag: 'cg-test-' + Date.now(), icon: 'assets/pwa_icon_192.png', badge: 'assets/pwa_icon_192.png', lang: 'ar', dir: 'rtl', vibrate: [200, 100, 200] };
+    try {
+        if (reg) await reg.showNotification('تجربة إشعارات إدارة المرافق', opts);
+        else new Notification('تجربة إشعارات إدارة المرافق', opts);
+        add(true, 'اتبعت إشعار التجربة');
+        fix = 'بص في شريط الإشعارات فوق (اسحب من أعلى الشاشة لتحت). لو مالقيتوش: إعدادات الموبايل ← التطبيقات ← إدارة المرافق (أو Chrome) ← الإشعارات، واتأكد إن كل الأنواع مفعّلة ومش «صامتة»، ووضع «عدم الإزعاج» مقفول.';
+    } catch (e) {
+        add(false, 'الموبايل رفض يعرض الإشعار: ' + escHtml(e && e.message || e));
+        fix = 'اقفل البرنامج خالص وافتحه تاني (علشان خدمة الإشعارات تشتغل) وجرّب تاني.';
+    }
+    show();
 }
 // once a day: supplier installments due within the week and the electricity charge
 function mDailyReminders() {
