@@ -198,6 +198,17 @@
                     </div>
                 </div>
 
+                <!-- Option 1b: متابعة النظافة (its own section; staff and floors come from «المستخدمين» in the buffet) -->
+                <div class="portal-option-card" onclick="enterPortalSection('clean')">
+                    <div class="portal-card-icon"><i data-lucide="sparkles"></i></div>
+                    <span class="badge portal-card-tag">مرور يومي على الأدوار • تقييم موظفين البوفيه</span>
+                    <h3 class="portal-card-title">متابعة النظافة</h3>
+                    <div class="portal-card-btn">
+                        <span>دخول لمتابعة النظافة</span>
+                        <span>←</span>
+                    </div>
+                </div>
+
                 <!-- Option 2: جرد أصول الشركة -->
                 <div class="portal-option-card" onclick="enterPortalSection('furniture')">
                     <div class="portal-card-icon"><i data-lucide="armchair"></i></div>
@@ -283,13 +294,14 @@
                 <button onclick="enterPortalSection('furniture')" id="mob-sec-furniture" class="mob-sec-btn">🪑 جرد أصول الشركة</button>
                 <button onclick="enterPortalSection('hq')" id="mob-sec-hq" class="mob-sec-btn">🏛️ مقر الإدارة العليا</button>
                 <button onclick="enterPortalSection('custody')" id="mob-sec-custody" class="mob-sec-btn">💰 العهدة</button>
+                <button onclick="enterPortalSection('clean')" id="mob-sec-clean" class="mob-sec-btn">✨ متابعة النظافة</button>
             </div>
 
             <nav class="sidebar-nav">
                 <!-- Single Unified Main Sections Button (Shown on PC under Consultancy Group) -->
                 <button onclick="openHomePortal()" id="nav-btn-portal" class="sidebar-nav-item portal-return-btn" style="background: rgba(217, 170, 40, 0.16); border: 1.5px solid var(--primary); color: var(--primary); margin-bottom: 0.35rem; font-weight: 900;">
                     <i data-lucide="layout-grid"></i>
-                    <span>الأقسام الرئيسية (4)</span>
+                    <span>الأقسام الرئيسية (5)</span>
                 </button>
 
                 <!-- ==================== MODULE 1 NAV: BUFFET EXPENSES ONLY ==================== -->
@@ -310,12 +322,6 @@
                     <i data-lucide="clipboard-check"></i>
                     <span data-i18n="navTerminal">تسجيل صرف الطوابق</span>
                     <span class="sidebar-nav-badge badge-quick"><i data-lucide="zap"></i><span>سريع</span></span>
-                </button>
-
-                <button onclick="switchTab('clean')" id="nav-btn-clean" class="sidebar-nav-item nav-group-buffet">
-                    <i data-lucide="sparkles"></i>
-                    <span>متابعة النظافة</span>
-                    <b id="clean-nav-count" class="staff-count-pill" hidden>0</b>
                 </button>
 
                 <span class="nav-section-label nav-group-buffet" style="margin-top: 0.65rem;">التقارير والمشتريات</span>
@@ -344,6 +350,25 @@
                     <i data-lucide="users"></i>
                     <span>المستخدمين</span>
                     <b id="staff-nav-count" class="staff-count-pill" hidden>0</b>
+                </button>
+
+                <!-- ==================== MODULE: CLEANING FOLLOW-UP ONLY (clGo switches the part shown in #clean-root) ==================== -->
+                <span class="nav-section-label nav-group-clean" style="display: none;">متابعة النظافة</span>
+                <button onclick="clGo('round')" id="nav-cl-round" data-cl="round" class="sidebar-nav-item nav-group-clean" style="display: none;">
+                    <i data-lucide="clipboard-check"></i><span>المرور اليومي</span>
+                </button>
+                <button onclick="clGo('ext')" id="nav-cl-ext" data-cl="ext" class="sidebar-nav-item nav-group-clean" style="display: none;">
+                    <i data-lucide="receipt"></i><span>المهام الخارجية والمشاوير</span>
+                    <b id="clean-nav-count" class="staff-count-pill" hidden>0</b>
+                </button>
+                <button onclick="clGo('month')" id="nav-cl-month" data-cl="month" class="sidebar-nav-item nav-group-clean" style="display: none;">
+                    <i data-lucide="calendar-days"></i><span>تقييم الشهر</span>
+                </button>
+                <button onclick="clGo('year')" id="nav-cl-year" data-cl="year" class="sidebar-nav-item nav-group-clean" style="display: none;">
+                    <i data-lucide="star"></i><span>التقييم السنوي</span>
+                </button>
+                <button onclick="clGo('cfg')" id="nav-cl-cfg" data-cl="cfg" class="sidebar-nav-item nav-group-clean" style="display: none;">
+                    <i data-lucide="users"></i><span>التوزيع والروتيشن</span>
                 </button>
 
                 <!-- ==================== MODULE 2 NAV: COMPANY ASSETS INVENTORY ONLY ==================== -->
