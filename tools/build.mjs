@@ -37,7 +37,11 @@ wr('style.min.css', cssMin);
 const decls = staffClosure(appSrc, ['cgStaffAppStart', 'cgStaffLoginStart', 'cgStaffCode', 'cgStaffMode']);
 const boot = `
 (function () {
-    try { if (localStorage.getItem('buffet_v9_theme') === 'dark') document.body.classList.add('dark'); } catch (e) {}
+    // same rule as the program: dark when chosen, or when the phone is in dark mode and nothing was chosen
+    try { if (!localStorage.getItem('buffet_v9_theme_auto_v2')) { if (localStorage.getItem('buffet_v9_theme') === 'light') localStorage.removeItem('buffet_v9_theme'); localStorage.setItem('buffet_v9_theme_same_v1', '1'); localStorage.setItem('buffet_v9_theme_auto_v2', '1'); } } catch (e) {}
+    const dark = () => { try { const t = localStorage.getItem('buffet_v9_theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } };
+    document.body.classList.toggle('dark', dark());
+    try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { document.body.classList.toggle('dark', dark()); }); } catch (e) {}
     const code = cgStaffCode();
     if (code) cgStaffAppStart(code);
     else { try { localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {} cgStaffLoginStart(); }

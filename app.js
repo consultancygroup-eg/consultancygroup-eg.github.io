@@ -458,8 +458,12 @@ function migrateHqListToWbs(oldList) {
 let currentLang = localStorage.getItem('buffet_v9_lang') || 'ar';
 // Light (brand paper) is the standard look on every device, same as the desktop program.
 // One-time reset: phones had opened in dark by default, so their colors looked different.
-try { if (!localStorage.getItem('buffet_v9_theme_same_v1')) { localStorage.setItem('buffet_v9_theme', 'light'); localStorage.setItem('buffet_v9_theme_same_v1', '1'); } } catch (e) {}
-let currentTheme = localStorage.getItem('buffet_v9_theme') || 'light';
+// 1 Dec 2026: the theme follows the device's dark mode; a «light» saved by the old one-time reset is dropped once
+try { if (!localStorage.getItem('buffet_v9_theme_auto_v2')) { if (localStorage.getItem('buffet_v9_theme') === 'light') localStorage.removeItem('buffet_v9_theme'); localStorage.setItem('buffet_v9_theme_same_v1', '1'); localStorage.setItem('buffet_v9_theme_auto_v2', '1'); } } catch (e) {}
+// Light (the white look) by default; dark (the old black look) when the phone/computer is in dark mode,
+// unless «المظهر» was pressed to choose one (saved in buffet_v9_theme). Choosing the same as the system goes back to automatic.
+const cgSysDark = () => { try { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } };
+let currentTheme = localStorage.getItem('buffet_v9_theme') || (cgSysDark() ? 'dark' : 'light');
 let currentPalette = 'gold'; // brand gold only (other color themes removed)
 let currentUserRole = localStorage.getItem('buffet_v9_role') || 'admin'; // 'admin' | 'viewer'
 
@@ -6961,11 +6965,20 @@ function resetAllData() {
 // --- THEME & LOCALIZATION ---
 function toggleThemeMode() {
     currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('buffet_v9_theme', currentTheme);
+    if ((currentTheme === 'dark') === cgSysDark()) localStorage.removeItem('buffet_v9_theme');
+    else localStorage.setItem('buffet_v9_theme', currentTheme);
     applyTheme(currentTheme);
     if (typeof mBrandLogos === 'function') mBrandLogos();
 }
 
+try {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (localStorage.getItem('buffet_v9_theme')) return; // chosen by hand
+        currentTheme = cgSysDark() ? 'dark' : 'light';
+        applyTheme(currentTheme);
+        if (typeof mBrandLogos === 'function') mBrandLogos();
+    });
+} catch (e) {}
 function applyTheme(theme) {
     if (theme === 'dark') {
         document.body.classList.add('dark');
@@ -12866,7 +12879,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-01 · 4';
+const APP_BUILD = '2026-12-01 · 5';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
