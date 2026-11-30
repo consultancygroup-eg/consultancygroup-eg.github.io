@@ -2898,7 +2898,7 @@ function renderSmartTerminal() {
 
 function selectTerminalFloor(floorName) {
     terminalFloor = floorName;
-    document.querySelectorAll('.floor-select-card').forEach(card => {
+    document.querySelectorAll('#pane-terminal .floor-select-card').forEach(card => {
         card.classList.toggle('active', card.dataset.floor === floorName);
     });
     // The recipient follows the floor: a name picked from the old floor's staff is replaced
@@ -12810,7 +12810,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 12';
+const APP_BUILD = '2026-11-30 · 13';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;

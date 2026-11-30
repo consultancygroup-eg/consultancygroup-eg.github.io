@@ -3459,3 +3459,5 @@ body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13
 /* issuing table (computer): fixed, even column widths (30 Nov 2026) */
 .terminal-table { table-layout: fixed; width: 100%; }
 .terminal-table td, .terminal-table th { overflow: hidden; text-overflow: ellipsis; }
+.history-floor-cards { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (max-width: 900px) { .history-floor-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

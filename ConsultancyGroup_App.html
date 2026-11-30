@@ -3520,6 +3520,8 @@ body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13
 /* issuing table (computer): fixed, even column widths (30 Nov 2026) */
 .terminal-table { table-layout: fixed; width: 100%; }
 .terminal-table td, .terminal-table th { overflow: hidden; text-overflow: ellipsis; }
+.history-floor-cards { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (max-width: 900px) { .history-floor-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 </style>
 
@@ -4465,14 +4467,36 @@ body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13
                         </div>
 
                         <!-- Floor Filter Buttons -->
-                        <div class="category-filter-bar" style="padding: 1rem 1.4rem 0;">
-                            <button onclick="filterHistoryFloor('الكل')" class="chip-btn history-floor-btn active" data-floor="الكل">جميع الأدوار</button>
-                            <button onclick="filterHistoryFloor('الدور الرابع')" class="chip-btn history-floor-btn" data-floor="الدور الرابع">الدور الرابع</button>
-                            <button onclick="filterHistoryFloor('الدور الخامس')" class="chip-btn history-floor-btn" data-floor="الدور الخامس">الدور الخامس</button>
-                            <button onclick="filterHistoryFloor('الدور السادس')" class="chip-btn history-floor-btn" data-floor="الدور السادس">الدور السادس</button>
-                            <button onclick="filterHistoryFloor('الدور السابع')" class="chip-btn history-floor-btn" data-floor="الدور السابع">الدور السابع</button>
-                            <button onclick="filterHistoryFloor('الدور الثامن')" class="chip-btn history-floor-btn" data-floor="الدور الثامن">الدور الثامن</button>
-                            <button onclick="filterHistoryFloor('الدور التاسع')" class="chip-btn history-floor-btn" data-floor="الدور التاسع">الدور التاسع</button>
+                        <!-- floors as cards, same look as «تسجيل صرف الطوابق» (30 Nov 2026) -->
+                        <div class="floor-cards-grid history-floor-cards" style="padding: 1rem 1.4rem 0;">
+                            <div class="floor-select-card history-floor-btn active" data-floor="الكل" onclick="filterHistoryFloor('الكل')">
+                                <span class="floor-num">الكل</span>
+                                <span class="floor-label">كل الأدوار</span>
+                            </div>
+                            <div class="floor-select-card history-floor-btn" data-floor="الدور الرابع" onclick="filterHistoryFloor('الدور الرابع')">
+                                <span class="floor-num">4</span>
+                                <span class="floor-label">الدور الرابع</span>
+                            </div>
+                            <div class="floor-select-card history-floor-btn" data-floor="الدور الخامس" onclick="filterHistoryFloor('الدور الخامس')">
+                                <span class="floor-num">5</span>
+                                <span class="floor-label">الدور الخامس</span>
+                            </div>
+                            <div class="floor-select-card history-floor-btn" data-floor="الدور السادس" onclick="filterHistoryFloor('الدور السادس')">
+                                <span class="floor-num">6</span>
+                                <span class="floor-label">الدور السادس</span>
+                            </div>
+                            <div class="floor-select-card history-floor-btn" data-floor="الدور السابع" onclick="filterHistoryFloor('الدور السابع')">
+                                <span class="floor-num">7</span>
+                                <span class="floor-label">الدور السابع</span>
+                            </div>
+                            <div class="floor-select-card history-floor-btn" data-floor="الدور الثامن" onclick="filterHistoryFloor('الدور الثامن')">
+                                <span class="floor-num">8</span>
+                                <span class="floor-label">الدور الثامن</span>
+                            </div>
+                            <div class="floor-select-card history-floor-btn" data-floor="الدور التاسع" onclick="filterHistoryFloor('الدور التاسع')">
+                                <span class="floor-num">9</span>
+                                <span class="floor-label">الدور التاسع</span>
+                            </div>
                         </div>
                         <div class="cg-toolbar" style="padding: 0.75rem 1.4rem 0;">
                             <div class="cg-period" title="فلترة الحركات بالتاريخ">
@@ -9299,7 +9323,7 @@ function renderSmartTerminal() {
 
 function selectTerminalFloor(floorName) {
     terminalFloor = floorName;
-    document.querySelectorAll('.floor-select-card').forEach(card => {
+    document.querySelectorAll('#pane-terminal .floor-select-card').forEach(card => {
         card.classList.toggle('active', card.dataset.floor === floorName);
     });
     // The recipient follows the floor: a name picked from the old floor's staff is replaced
@@ -19211,7 +19235,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 12';
+const APP_BUILD = '2026-11-30 · 13';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
