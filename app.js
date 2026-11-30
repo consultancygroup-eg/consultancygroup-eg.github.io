@@ -2879,9 +2879,6 @@ function renderSmartTerminal() {
             <td>
                 <input type="text" class="table-input" value="${trText(item.name)}" onchange="updateItemField(${item.id}, 'name', this.value)" style="font-weight: 700; min-width: 150px;">
             </td>
-            <td><span class="badge badge-secondary">${trText(item.cat)}</span></td>
-            <td style="text-align: center; color: var(--text-muted);">${trText(item.unit)}</td>
-            <td style="text-align: center; font-weight: 800; color: ${available <= 0 ? 'var(--danger)' : 'var(--primary)'};">${available}</td>
             <td style="text-align: center;">
                 <div class="stepper-control">
                     <button type="button" class="stepper-btn" onclick="stepTerminalQty(${item.id}, -1)">−</button>
@@ -2889,6 +2886,9 @@ function renderSmartTerminal() {
                     <button type="button" class="stepper-btn" onclick="stepTerminalQty(${item.id}, 1)">+</button>
                 </div>
             </td>
+            <td style="text-align: center; font-weight: 800; color: ${available <= 0 ? 'var(--danger)' : 'var(--primary)'};">${available}</td>
+            <td style="text-align: center; color: var(--text-muted);">${trText(item.unit)}</td>
+            <td><span class="badge badge-secondary">${trText(item.cat)}</span></td>
         `;
         tbody.appendChild(tr);
     });
@@ -9070,7 +9070,8 @@ function renderCustodyView() {
     let filteredInflow = 0;
     let filteredOutflow = 0;
 
-    rows.forEach(row => {
+    // newest first (30 Nov 2026: the last thing bought is the first row seen, like the phone)
+    rows.slice().reverse().forEach(row => {
         filteredInflow += row.inflow;
         filteredOutflow += row.outflow;
 
@@ -12809,7 +12810,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 10';
+const APP_BUILD = '2026-11-30 · 11';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
