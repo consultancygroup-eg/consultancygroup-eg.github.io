@@ -19462,7 +19462,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 19';
+const APP_BUILD = '2026-11-30 · 20';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -20416,7 +20416,7 @@ function mRenderActive() {
 
 // ---------- «المزيد» and search ----------
 const M_MORE = {
-    buffet: [['floors', 'bar-chart-3', 'تحليل الأدوار'], ['m-history', 'history', 'السجل'], ['m-po', 'shopping-cart', 'أمر شراء'], ['compare', 'scale', 'المقارنة'], ['staff', 'users', 'المستخدمين'], ['x:exportBuffetAllExcel', 'download', 'إكسل']],
+    buffet: [['clean', 'sparkles', 'متابعة النظافة'], ['floors', 'bar-chart-3', 'تحليل الأدوار'], ['m-history', 'history', 'السجل'], ['m-po', 'shopping-cart', 'أمر شراء'], ['compare', 'scale', 'المقارنة'], ['staff', 'users', 'المستخدمين'], ['x:exportBuffetAllExcel', 'download', 'إكسل']],
     furniture: [['furniture', 'table', 'الجدول الكامل'], ['furniture-matrix', 'table-properties', 'تحليل الطوابق'], ['furniture-depts', 'building', 'الأقسام (جدول)'], ['x:exportAssetsAllExcel', 'download', 'إكسل']],
     hq: [['hq', 'table', 'الجدول الكامل'], ['x:printHqReport', 'printer', 'طباعة الجرد'], ['x:exportHqToCSV', 'download', 'إكسل']],
     custody: [['custody', 'table', 'جدول العهدة الكامل'], ['m-elec', 'zap', 'شحن الكهرباء'], ['m-preq', 'shopping-cart', 'طلبات الشراء'], ['x:exportCustodyAllExcel', 'download', 'إكسل']]
@@ -21420,8 +21420,11 @@ function mRenderPortal() {
     } catch (e) {}
     try { assets = `${mNum(furnitureInventory.reduce((a, it) => a + FURN_FLOORS.reduce((b, f) => b + (Number((it.floors || {})[f]) || 0), 0), 0))} قطعة · ${deptLayout.length} مكتب وقسم`; } catch (e) {}
     try { const m = hqInventory.filter(i => i.status === 'يحتاج صيانة').length; hq = `${hqInventory.length} صنف${m ? ` · ${m} محتاج صيانة` : ''}`; } catch (e) {}
-    const card = (sec, ic, title, sub, live) => `<button type="button" class="m-pc" onclick="enterPortalSection('${sec}')">${M_STAR_SVG}<span class="m-pc-ic">${mIco(ic, 26)}</span><span class="m-pc-tx"><b>${title}</b><small>${sub}</small><span>${escHtml(live)}</span></span>${mIco('chevron-left', 20)}</button>`;
+    let clean = '';
+    try { const w = clWaitingCount(); const o = cleanNotes.filter(n => n.status === 'open').length; clean = [w ? `${w} مستنية تقييمك` : '', o ? `${o} ملاحظة مفتوحة` : ''].filter(Boolean).join(' · ') || 'المرور اليومي على الأدوار'; } catch (e) {}
+    const card = (sec, ic, title, sub, live, act) => `<button type="button" class="m-pc" onclick="${act || `enterPortalSection('${sec}')`}">${M_STAR_SVG}<span class="m-pc-ic">${mIco(ic, 26)}</span><span class="m-pc-tx"><b>${title}</b><small>${sub}</small><span>${escHtml(live)}</span></span>${mIco('chevron-left', 20)}</button>`;
     box.innerHTML = card('buffet', 'coffee', 'مصروفات البوفيه', 'مخزن وصرف وطلبات الموظفين', buffet)
+        + card('buffet', 'sparkles', 'متابعة النظافة', 'تقييم موظفين البوفيه والملاحظات والمشاوير', clean, "enterPortalSection('buffet'); switchTab('clean')")
         + card('custody', 'wallet', 'العهدة', 'حركات وفواتير وتحويلات الموردين', custody)
         + card('furniture', 'armchair', 'جرد أصول الشركة', 'الأدوار 4 لـ 9 والمكاتب والأقسام', assets)
         + card('hq', 'landmark', 'مقر الإدارة العليا', 'تجهيزات خاصة', hq);
