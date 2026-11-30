@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="theme-gold">
 <head>
     <meta charset="UTF-8">
@@ -805,8 +805,9 @@
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="issue-recipient">اسم المستلم (اختر أو اكتب جديد):</label>
-                                <input type="text" id="issue-recipient" list="recipients-datalist" class="form-control" placeholder="اكتب أو اختر اسم المستلم..." style="font-weight: 700;">
+                                <input type="text" id="issue-recipient" list="recipients-datalist" oninput="renderIssueFloorStaff()" class="form-control" placeholder="اكتب أو اختر اسم المستلم..." style="font-weight: 700;">
                                 <datalist id="recipients-datalist"></datalist>
+                                <div id="issue-floor-staff" class="issue-floor-staff" aria-label="موظفين الدور"></div>
                             </div>
                             <div class="form-group">
                                 <label class="form-label" for="issue-notes">بيان / ملاحظات (اختياري):</label>

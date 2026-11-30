@@ -2158,6 +2158,7 @@ function initApp() {
 
     // Set today's date in forms (and keep it on today when the program stays open past midnight)
     refreshIssueDateToToday(true);
+    renderIssueFloorStaff();
     if (fixMisdatedNov11Issues()) { try { localStorage.setItem('buffet_v9_trans', JSON.stringify(transactions)); } catch (e) {} }
     cgInvoicesInit(); // invoice photos: move to device storage and share between devices
     setInterval(() => refreshIssueDateToToday(false), 60000);
@@ -2885,6 +2886,35 @@ function selectTerminalFloor(floorName) {
     document.querySelectorAll('.floor-select-card').forEach(card => {
         card.classList.toggle('active', card.dataset.floor === floorName);
     });
+    // The recipient follows the floor: a name picked from the old floor's staff is replaced
+    // (by the only person on the new floor, if there is just one); a name typed by hand stays.
+    const inp = document.getElementById('issue-recipient');
+    if (inp && (!inp.value.trim() || buffetStaff.some(s => s.name === inp.value.trim()))) {
+        const ppl = issueFloorStaff(floorName);
+        inp.value = ppl.length === 1 ? ppl[0].name : '';
+    }
+    renderIssueFloorStaff();
+}
+
+// Staff of the chosen floor (from «المستخدمين»), shown as buttons under «اسم المستلم»
+function issueFloorStaff(floor) {
+    if (typeof buffetStaff === 'undefined') return [];
+    return buffetStaff.filter(s => staffFloorsOf(s).includes(floor))
+        .map(s => ({ name: s.name, sub: s.floor !== floor }));
+}
+function renderIssueFloorStaff() {
+    const box = document.getElementById('issue-floor-staff');
+    if (!box) return;
+    const ppl = issueFloorStaff(terminalFloor);
+    const cur = ((document.getElementById('issue-recipient') || {}).value || '').trim();
+    box.innerHTML = ppl.length
+        ? ppl.map(p => `<button type="button" class="chip-btn${p.name === cur ? ' active' : ''}" onclick="pickIssueRecipient(this.dataset.name)" data-name="${staffEsc(p.name)}">${staffEsc(p.name)}${p.sub ? ' <small>· بديل</small>' : ''}</button>`).join('')
+        : `<span class="issue-floor-staff-empty">مفيش موظفين متسجّلين للدور ده في «المستخدمين». اكتب الاسم.</span>`;
+}
+function pickIssueRecipient(name) {
+    const inp = document.getElementById('issue-recipient');
+    if (inp) inp.value = name;
+    renderIssueFloorStaff();
 }
 
 function stepTerminalQty(itemId, delta) {
@@ -12755,7 +12785,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 1';
+const APP_BUILD = '2026-11-30 · 2';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13119,6 +13149,7 @@ function staffDecide(id, approve) {
 
 // ---------- manager side: who works where ----------
 function renderStaffView() {
+    renderIssueFloorStaff();
     renderStaffRequests();
     const box = document.getElementById('staff-floors');
     if (!box) return;
