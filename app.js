@@ -7127,7 +7127,8 @@ const TAB_RENDERERS = {
     preq: () => renderPurchaseReqView(),
     custody: () => { if (typeof renderCustodyModule === 'function') renderCustodyModule(); },
     'm-home': () => mRenderHome(), 'm-inv': () => mRenderInv(), 'm-quick': () => mRenderQuick(), 'm-req': () => mRenderReq(),
-    'm-supply': () => mRenderSupply(), 'm-assets': () => mRenderAssets(), 'm-depts': () => mRenderDepts(), 'm-dept': () => mRenderDept()
+    'm-supply': () => mRenderSupply(), 'm-assets': () => mRenderAssets(), 'm-depts': () => mRenderDepts(), 'm-dept': () => mRenderDept(),
+    'm-hq': () => mRenderHq(), 'm-custody': () => mRenderCustody()
 };
 function renderTab(tabId) {
     const fn = TAB_RENDERERS[tabId];
@@ -7151,9 +7152,9 @@ function switchTab(tabId) {
     // Determine which module owns this tab and isolate its UI completely
     if (tabId === 'furniture' || tabId === 'furniture-matrix' || tabId === 'furniture-depts' || tabId === 'm-assets' || tabId === 'm-depts' || tabId === 'm-dept') {
         applyModuleIsolation('furniture');
-    } else if (tabId === 'hq') {
+    } else if (tabId === 'hq' || tabId === 'm-hq') {
         applyModuleIsolation('hq');
-    } else if (tabId === 'custody' || tabId === 'elec' || tabId === 'preq') {
+    } else if (tabId === 'custody' || tabId === 'elec' || tabId === 'preq' || tabId === 'm-custody') {
         applyModuleIsolation('custody');
     } else {
         applyModuleIsolation('buffet');
@@ -12791,7 +12792,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 3';
+const APP_BUILD = '2026-11-30 · 4';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13573,12 +13574,13 @@ function saLogout() {
 // ==========================================================================
 const M_QUERY = '(max-width: 760px)';
 const M = { invCat: 'الكل', qFloor: 'الدور الرابع', qWho: '', qQty: {}, qDate: '', sup: {}, supDate: '', aFloor: 'all', aOpen: {}, deptId: null, sheet: null, sheetData: null };
-const M_TO_DESK = { 'm-home': 'dash', 'm-inv': 'inventory', 'm-quick': 'terminal', 'm-req': 'staff', 'm-supply': 'inventory', 'm-assets': 'furniture', 'm-depts': 'furniture-depts', 'm-dept': 'furniture-depts' };
-const DESK_TO_M = { dash: 'm-home', inventory: 'm-inv', terminal: 'm-quick', furniture: 'm-assets', 'furniture-depts': 'm-depts' };
-const M_TITLES = { 'm-home': 'لوحة التحكم', 'm-inv': 'المخزن', 'm-quick': 'صرف سريع', 'm-req': 'طلبات الصرف', 'm-supply': 'توريد جديد', 'm-assets': 'جرد أصول الشركة', 'm-depts': 'المكاتب والأقسام', 'm-dept': 'المكتب / القسم' };
+const M_TO_DESK = { 'm-hq': 'hq', 'm-custody': 'custody', 'm-home': 'dash', 'm-inv': 'inventory', 'm-quick': 'terminal', 'm-req': 'staff', 'm-supply': 'inventory', 'm-assets': 'furniture', 'm-depts': 'furniture-depts', 'm-dept': 'furniture-depts' };
+const DESK_TO_M = { hq: 'm-hq', custody: 'm-custody', dash: 'm-home', inventory: 'm-inv', terminal: 'm-quick', furniture: 'm-assets', 'furniture-depts': 'm-depts' };
+const M_TITLES = { 'm-hq': 'مقر الإدارة العليا', 'm-custody': 'العهدة', 'm-home': 'لوحة التحكم', 'm-inv': 'المخزن', 'm-quick': 'صرف سريع', 'm-req': 'طلبات الصرف', 'm-supply': 'توريد جديد', 'm-assets': 'جرد أصول الشركة', 'm-depts': 'المكاتب والأقسام', 'm-dept': 'المكتب / القسم' };
 const M_SHORT_TITLES = { floors: 'تحليل الأدوار', history: 'سجل الحركات', po: 'أمر شراء للمورد', compare: 'المتعاقد عليه والاحتياج', staff: 'المستخدمين', 'furniture-matrix': 'تحليل الطوابق للأصول', hq: 'مقر الإدارة العليا', custody: 'العهدة', elec: 'شحن الكهرباء', preq: 'طلبات الشراء' };
 function mIsOn() { return document.body.classList.contains('cg-m'); }
 function mRoute(tabId) {
+    if (M.deskOnce && M.deskOnce === tabId) { M.deskOnce = null; return tabId; } // «الجدول الكامل»: the computer screen on purpose
     if (mIsOn()) return DESK_TO_M[tabId] || tabId;
     return M_TO_DESK[tabId] || tabId;
 }
@@ -13632,8 +13634,8 @@ function mOnStaffUpdate() {
 const M_NAVS = {
     buffet: [['m-home', 'layout-grid', 'لوحة التحكم'], ['m-inv', 'package', 'المخزن'], ['m-quick', 'zap', 'صرف سريع', 'fab'], ['m-req', 'clipboard-check', 'طلبات الصرف'], ['more', 'menu', 'المزيد']],
     furniture: [['m-assets', 'armchair', 'الجرد'], ['furniture-matrix', 'table-properties', 'تحليل الطوابق للأصول'], ['add-asset', 'plus', 'إضافة صنف', 'fab'], ['m-depts', 'building-2', 'المكاتب والأقسام'], ['more', 'menu', 'المزيد']],
-    hq: [['hq', 'landmark', 'مقر الإدارة العليا'], ['home', 'layout-grid', 'الأقسام الرئيسية'], ['more', 'menu', 'المزيد']],
-    custody: [['custody', 'wallet', 'العهدة'], ['elec', 'zap', 'شحن الكهرباء'], ['preq', 'shopping-cart', 'طلبات الشراء'], ['more', 'menu', 'المزيد']]
+    hq: [['m-hq', 'landmark', 'مقر الإدارة العليا'], ['x:printHqReport', 'printer', 'طباعة الجرد'], ['add-hq', 'plus', 'إضافة بند', 'fab'], ['home', 'layout-grid', 'الأقسام الرئيسية'], ['more', 'menu', 'المزيد']],
+    custody: [['m-custody', 'wallet', 'العهدة'], ['elec', 'zap', 'شحن الكهرباء'], ['add-custody', 'plus', 'إضافة', 'fab'], ['preq', 'shopping-cart', 'طلبات الشراء'], ['more', 'menu', 'المزيد']]
 };
 function mRenderNav() {
     const nav = document.getElementById('m-nav');
@@ -13642,7 +13644,7 @@ function mRenderNav() {
     const pend = typeof staffPending !== 'undefined' && staffPending.length;
     nav.innerHTML = list.map(([id, ic, label, kind]) => {
         const on = (id === activeTab || (id === 'm-depts' && activeTab === 'm-dept') || (id === 'm-inv' && activeTab === 'm-supply') || (id === 'more' && M.sheet === 'more'));
-        const act = id === 'more' ? 'mOpenMore()' : id === 'add-asset' ? 'mAssetAddSheet()' : id === 'home' ? 'openHomePortal()' : `switchTab('${id}')`;
+        const act = id === 'more' ? 'mOpenMore()' : id === 'add-asset' ? 'mAssetAddSheet()' : id === 'add-hq' ? 'mHqSheet(null)' : id === 'add-custody' ? 'mCustodyAdd()' : id === 'home' ? 'openHomePortal()' : id.startsWith('x:') ? `${id.slice(2)}()` : `switchTab('${id}')`;
         if (kind === 'fab') return `<button type="button" class="m-fab" aria-label="${label}" onclick="${act}">${mIco(ic, 26)}</button>`;
         return `<button type="button" class="m-nav-btn${on ? ' on' : ''}" aria-label="${label}" title="${label}" onclick="${act}">${mIco(ic, 22)}${id === 'm-req' && pend ? '<span class="m-dot"></span>' : ''}</button>`;
     }).join('');
@@ -13729,8 +13731,8 @@ function mRenderActive() {
 const M_MORE = {
     buffet: [['floors', 'bar-chart-3', 'تحليل الأدوار'], ['history', 'history', 'السجل'], ['po', 'shopping-cart', 'أمر شراء'], ['compare', 'scale', 'المقارنة'], ['staff', 'users', 'المستخدمين'], ['x:exportBuffetAllExcel', 'download', 'إكسل']],
     furniture: [['furniture', 'table', 'الجدول الكامل'], ['furniture-matrix', 'table-properties', 'تحليل الطوابق'], ['furniture-depts', 'building', 'الأقسام (جدول)'], ['x:exportAssetsAllExcel', 'download', 'إكسل']],
-    hq: [['hq', 'landmark', 'مقر الإدارة العليا'], ['x:exportHqToCSV', 'download', 'إكسل']],
-    custody: [['custody', 'wallet', 'العهدة'], ['elec', 'zap', 'شحن الكهرباء'], ['preq', 'shopping-cart', 'طلبات الشراء'], ['x:exportCustodyAllExcel', 'download', 'إكسل']]
+    hq: [['hq', 'table', 'الجدول الكامل'], ['x:printHqReport', 'printer', 'طباعة الجرد'], ['x:exportHqToCSV', 'download', 'إكسل']],
+    custody: [['custody', 'table', 'الجدول الكامل'], ['elec', 'zap', 'شحن الكهرباء'], ['preq', 'shopping-cart', 'طلبات الشراء'], ['x:exportCustodyAllExcel', 'download', 'إكسل']]
 };
 function mOpenMore() {
     if (M.sheet === 'more') { mSheetClose(); return; }
@@ -13747,7 +13749,7 @@ function mOpenMore() {
         </div>`);
 }
 // a computer screen opened from the phone (it keeps the phone's top and bottom bars)
-function mOpenDesk(tab) { cgBackNavigating = false; const was = mIsOn(); switchTab(tab); if (was) mAfterSwitch(); }
+function mOpenDesk(tab) { cgBackNavigating = false; M.deskOnce = tab; switchTab(tab); M.deskOnce = null; }
 function mOpenSearch() {
     mSheetOpen('search', `<input type="search" id="m-q" class="m-field" placeholder="دوّر على صنف أو مكتب" aria-label="بحث" oninput="mSearchRun(this.value)"><div id="m-q-res" class="m-list"></div>`);
     setTimeout(() => { const i = document.getElementById('m-q'); if (i) i.focus(); }, 150);
@@ -14177,4 +14179,165 @@ function mDeptAddSave() {
     deptLayout.push({ id, floor: sd.floor, name, kind: 'office', group: '', offices: sd.offices, notes: '', staff: null, items: [], updatedAt: new Date().toISOString() });
     mSheetClose(); persistState(); showToast(`اتضاف «${name}»، ضيف أصنافه`, 'success');
     mOpenDept(id);
+}
+
+// ---------- HQ (مقر الإدارة العليا) ----------
+const M_HQ_STATUS = ['ممتاز', 'جيد جداً', 'يحتاج صيانة'];
+function mHqCats() {
+    const sel = document.getElementById('new-hq-cat');
+    const fromModal = sel ? Array.from(sel.options).map(o => o.value) : [];
+    return [...new Set(hqInventory.map(i => i.cat).filter(Boolean).concat(fromModal))];
+}
+function mRenderHq() {
+    const pane = document.getElementById('pane-m-hq');
+    if (!pane) return;
+    M.hqCat = M.hqCat || 'الكل';
+    const cats = [...new Set(hqInventory.map(i => i.cat).filter(Boolean))];
+    const list = hqInventory.filter(i => M.hqCat === 'الكل' || (M.hqCat === 'صيانة' ? i.status === 'يحتاج صيانة' : i.cat === M.hqCat));
+    const total = hqInventory.reduce((a, i) => a + (Number(i.qty) || 0), 0);
+    const maint = hqInventory.filter(i => i.status === 'يحتاج صيانة').length;
+    const groups = [...new Set(list.map(i => i.cat || 'بدون مجموعة'))];
+    pane.innerHTML = `<div class="m-stack">
+        <div class="m-grid3 m-card"><div><b>${mNum(total)}</b><small>قطعة</small></div><div><b>${hqInventory.length}</b><small>صنف</small></div><div><b class="${maint ? 'm-bad' : ''}">${maint}</b><small>محتاج صيانة</small></div></div>
+        <div class="m-chips">${['الكل'].concat(maint ? ['صيانة'] : [], cats).map(c => `<button type="button" class="m-chip${M.hqCat === c ? ' on' : ''}" data-c="${escHtml(c)}" onclick="M.hqCat=this.dataset.c; mRenderHq()">${c === 'صيانة' ? 'محتاج صيانة' : escHtml(c.replace(/^[\d.]+\s*/, ''))}</button>`).join('')}</div>
+        ${groups.map(g => `<div class="m-card m-group"><div class="m-group-h" style="cursor:default;"><b>${escHtml(g)}</b><small>${mNum(list.filter(i => (i.cat || 'بدون مجموعة') === g).reduce((a, i) => a + (Number(i.qty) || 0), 0))} قطعة</small></div>
+            ${list.filter(i => (i.cat || 'بدون مجموعة') === g).map(i => `<div class="m-step-row m-dept-row"><button type="button" class="m-grow m-plain" onclick="mHqSheet(${i.id})"><b>${escHtml(i.name)}</b><small>${escHtml(i.size || 'بدون مقاس')}${i.status && i.status !== 'ممتاز' ? ` · <span class="${i.status === 'يحتاج صيانة' ? 'm-bad' : ''}">${escHtml(i.status)}</span>` : ''}</small></button>
+                <button type="button" class="m-step admin-only" onclick="mHqStep(${i.id},-1)">${mIco('minus', 18)}</button><span class="m-n">${mNum(i.qty)}</span>
+                <button type="button" class="m-step admin-only" onclick="mHqStep(${i.id},1)">${mIco('plus', 18)}</button></div>`).join('')}
+            <button type="button" class="m-add-here admin-only" data-c="${escHtml(g)}" onclick="mHqSheet(null, this.dataset.c)">${mIco('plus', 16)}إضافة بند في ${escHtml(g.replace(/^[\d.]+\s*/, ''))}</button></div>`).join('') || '<div class="m-card m-empty">مفيش بنود هنا</div>'}
+    </div>`;
+    mIcons(pane);
+}
+function mHqStep(id, d) {
+    if (!mCanEdit()) return;
+    const it = hqInventory.find(x => x.id === id); if (!it) return;
+    it.qty = Math.max(0, (Number(it.qty) || 0) + d); it.updatedAt = new Date().toISOString();
+    persistState();
+}
+function mHqSheet(id, presetCat) {
+    if (currentUserRole === 'viewer' && id === null) { showToast('الإضافة من وضع المسؤول بس', 'warning'); return; }
+    const it = id === null ? null : hqInventory.find(x => x.id === id);
+    const data = { id, qty: it ? Number(it.qty) || 0 : 1, status: it ? (it.status || 'ممتاز') : 'ممتاز' };
+    const cat = it ? it.cat : (presetCat || mHqCats()[0] || '');
+    mSheetOpen('hq', `<div class="m-title">${it ? 'تعديل البند' : 'بند جديد في مقر الإدارة العليا'}</div>
+        <div class="m-grid-2-1"><label class="m-lbl-col">الاسم<input class="m-field" id="m-h-name" value="${escHtml(it ? it.name : '')}" placeholder="مثال: ثلاجة"></label><label class="m-lbl-col">المقاس<input class="m-field" id="m-h-size" value="${escHtml(it ? it.size || '' : '')}"></label></div>
+        <label class="m-lbl-col" style="margin-top:8px;">المجموعة<select class="m-field" id="m-h-cat">${mHqCats().map(c => `<option${c === cat ? ' selected' : ''}>${escHtml(c)}</option>`).join('')}</select></label>
+        <div class="m-card m-step-row" style="margin-top:12px;"><span class="m-grow"><b>العدد</b></span><button type="button" class="m-step" onclick="mDStep('qty',-1)">${mIco('minus', 18)}</button><span class="m-n" id="m-d-qty">${data.qty}</span><button type="button" class="m-step" onclick="mDStep('qty',1)">${mIco('plus', 18)}</button></div>
+        <div class="m-lbl" style="margin-top:10px;">الحالة</div>
+        <div class="m-chips" id="m-h-st">${M_HQ_STATUS.map(s => `<button type="button" class="m-chip${data.status === s ? ' on' : ''}" data-s="${s}" onclick="M.sheetData.status=this.dataset.s; this.parentNode.querySelectorAll('.m-chip').forEach(b=>b.classList.toggle('on', b===this))">${s}</button>`).join('')}</div>
+        <label class="m-lbl-col" style="margin-top:10px;">ملاحظات<input class="m-field" id="m-h-notes" value="${escHtml(it ? it.notes || '' : '')}"></label>
+        <button type="button" class="m-gold-btn" onclick="mHqSave()">${it ? 'حفظ' : 'إضافة'}</button>
+        ${it ? `<button type="button" class="m-line-btn m-full" onclick="mSheetClose(); deleteHqItem(${it.id})">حذف البند</button>` : ''}`, data);
+}
+function mHqSave() {
+    if (!mCanEdit()) return;
+    const sd = M.sheetData; if (!sd) return;
+    const name = document.getElementById('m-h-name').value.trim();
+    if (!name) { showToast('اكتب اسم البند', 'warning'); return; }
+    const vals = { name, size: document.getElementById('m-h-size').value.trim(), cat: document.getElementById('m-h-cat').value, qty: sd.qty, status: sd.status, notes: document.getElementById('m-h-notes').value.trim(), updatedAt: new Date().toISOString() };
+    if (sd.id === null) {
+        const nextId = hqInventory.length ? Math.max(...hqInventory.map(i => i.id)) + 1 : 201;
+        hqInventory.push(Object.assign({ id: nextId, code: `1.${hqInventory.length + 1}` }, vals));
+    } else {
+        const it = hqInventory.find(x => x.id === sd.id); if (it) Object.assign(it, vals);
+    }
+    mSheetClose(); persistState(); showToast(sd.id === null ? `اتضاف «${name}»` : 'اتحفظ', 'success');
+}
+
+// ---------- custody (العهدة) ----------
+function mMoney(n) { return (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function mRenderCustody() {
+    const pane = document.getElementById('pane-m-custody');
+    if (!pane) return;
+    M.cTab = M.cTab || 'ledger'; M.cFilter = M.cFilter || 'all'; M.cLimit = M.cLimit || 40;
+    const rows = recalculateCustodyBalances();
+    const bal = rows.length ? rows[rows.length - 1].balance : 0;
+    const tin = rows.reduce((a, r) => a + r.inflow, 0), tout = rows.reduce((a, r) => a + r.outflow, 0);
+    const noInv = rows.filter(r => r.outflow > 0 && !custodyInvoicesMap[r.id]).length;
+    const due = typeof getDueSupplierInstallments === 'function' ? getDueSupplierInstallments() : [];
+    const tabs = [['ledger', 'الحركات'], ['po', 'التحويلات المباشرة'], ['monthly', 'المصروفات الشهرية']];
+    let body = '';
+    if (M.cTab === 'ledger') {
+        let list = rows.slice().reverse();
+        if (M.cFilter === 'in') list = list.filter(r => r.inflow > 0);
+        if (M.cFilter === 'inv') list = list.filter(r => custodyInvoicesMap[r.id]);
+        if (M.cFilter === 'noinv') list = list.filter(r => r.outflow > 0 && !custodyInvoicesMap[r.id]);
+        const q = String(M.cQ || '').trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+        if (q) list = list.filter(r => (String(r.desc || '') + ' ' + String(r.notes || '')).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').includes(q) || String(r.serialNum) === q);
+        let lastDate = '';
+        body = `<input type="search" class="m-field" placeholder="دوّر في الحركات أو اكتب رقمها" aria-label="بحث في العهدة" value="${escHtml(M.cQ || '')}" onchange="M.cQ=this.value; M.cLimit=40; mRenderCustody()">
+            <div class="m-chips">${[['all', 'الكل'], ['in', 'التحويلات (وارد)'], ['noinv', `من غير فاتورة (${noInv})`], ['inv', 'بفاتورة']].map(([k, l]) => `<button type="button" class="m-chip${M.cFilter === k ? ' on' : ''}" onclick="M.cFilter='${k}'; M.cLimit=40; mRenderCustody()">${l}</button>`).join('')}</div>
+            <div class="m-card" style="padding:0 14px;">${list.slice(0, M.cLimit).map(r => {
+                const head = r.date !== lastDate ? `<div class="m-subh" style="padding:10px 0 2px;border:0;">${escHtml(r.date || '')}</div>` : '';
+                lastDate = r.date;
+                const inv = custodyInvoicesMap[r.id];
+                return head + `<button type="button" class="m-row m-row-btn" onclick="mCustodySheet(${r.id})"><div class="m-grow"><b>${escHtml(r.desc || '')}</b><small>#${r.serialNum} · الرصيد بعدها ${mMoney(r.balance)}${inv ? ' · 📎 فاتورة' : (r.outflow > 0 ? ' · من غير فاتورة' : '')}</small></div>
+                    <b dir="ltr" class="m-amt ${r.inflow > 0 ? 'in' : 'out'}">${r.inflow > 0 ? '+' + mMoney(r.inflow) : '−' + mMoney(r.outflow)}</b></button>`;
+            }).join('') || '<div class="m-empty">مفيش حركات</div>'}</div>
+            ${list.length > M.cLimit ? `<button type="button" class="m-line-btn" onclick="M.cLimit+=60; mRenderCustody()">اعرض أقدم (${list.length - M.cLimit} حركة)</button>` : ''}`;
+    } else if (M.cTab === 'po') {
+        const sumRem = supplierPOs.reduce((a, p) => a + (Number(p.remaining) || 0), 0);
+        body = `<div class="m-total" style="margin:0;"><span>المتبقي للموردين</span><b class="${sumRem > 0 ? 'm-bad' : ''}">${mMoney(sumRem)} ج.م</b></div>` + supplierPOs.slice().reverse().map(p => {
+            const rem = Number(p.remaining) || 0;
+            return `<button type="button" class="m-card m-item" onclick="openSupplierPOView(${p.id})"><div class="m-grow"><b>${escHtml(p.item || '')}</b><small>${escHtml(p.supplier || '')} · ${escHtml(p.date || '')} · ${escHtml(p.scheme || '')}</small>
+                <small>المدفوع ${mMoney(p.paid)}${rem ? ` · <span class="m-bad">المتبقي ${mMoney(rem)}</span>` : ' · اتدفع كله'}</small></div><div class="m-qty"><b style="font-size:17px;">${mMoney(p.total)}</b><small>ج.م</small></div></button>`;
+        }).join('');
+    } else {
+        const sum = monthlyCoreExpenses.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+        body = `<div class="m-total" style="margin:0;"><span>الإجمالي الشهري</span><b>${mMoney(sum)} ج.م</b></div>` + monthlyCoreExpenses.map(e => `<button type="button" class="m-card m-item" onclick="mMonthlySheet(${e.id})"><div class="m-grow"><b>${escHtml(e.title || '')}</b><small>${escHtml(e.notes || '')}</small></div><div class="m-qty"><b style="font-size:17px;">${mMoney(e.amount)}</b><small>ج.م</small></div></button>`).join('');
+    }
+    pane.innerHTML = `<div class="m-stack">
+        <div class="m-hero"><small>رصيد العهدة دلوقتي</small><b class="${bal < 0 ? 'neg' : ''}">${mMoney(bal)} <span>ج.م</span></b>
+            <div class="m-hero-row"><span>وارد <b>${mMoney(tin)}</b></span><span>منصرف <b>${mMoney(tout)}</b></span><span>${rows.length} حركة</span></div></div>
+        ${due.length ? `<button type="button" class="m-card m-row-btn m-due" onclick="M.cTab='po'; mRenderCustody()">${mIco('bell-ring', 20)}<span><b>${due.length} قسط مورد مستحق قريب</b><small>${escHtml(due[0].po.supplier || due[0].po.item || '')} · ${escHtml(due[0].inst.date)}</small></span></button>` : ''}
+        <div class="m-seg">${tabs.map(([k, l]) => `<button type="button" class="${M.cTab === k ? 'on' : ''}" onclick="M.cTab='${k}'; mRenderCustody(); mRenderNav()">${l}</button>`).join('')}</div>
+        ${body}
+    </div>`;
+    mIcons(pane);
+}
+function mCustodySheet(id) {
+    const r = recalculateCustodyBalances().find(x => x.id === id); if (!r) return;
+    const inv = custodyInvoicesMap[r.id];
+    const act = (fn, ic, label, cls) => `<button type="button" class="m-more-btn${cls ? ' ' + cls : ''}" onclick="mSheetClose(); ${fn}(${r.id})">${mIco(ic, 24)}<span>${label}</span></button>`;
+    mSheetOpen('custody', `<div class="m-sub">حركة رقم #${r.serialNum} · ${escHtml(r.date || '')}</div><div class="m-title">${escHtml(r.desc || '')}</div>
+        <div class="m-grid3"><div><small>وارد</small><b>${mMoney(r.inflow)}</b></div><div><small>منصرف</small><b>${mMoney(r.outflow)}</b></div><div><small>الرصيد بعدها</small><b class="${r.balance < 0 ? 'm-bad' : ''}">${mMoney(r.balance)}</b></div></div>
+        ${r.notes ? `<div class="m-hint" style="margin-top:8px;">${escHtml(r.notes)}</div>` : ''}
+        <div class="m-gold-line"></div><div class="m-lbl" style="margin-bottom:8px;">الفاتورة ${inv ? '(متشالة ✓)' : '(لسه مافيش)'}</div>
+        <div class="m-more-grid">
+            ${inv ? act('openCustodyInvoiceModal', 'eye', 'عرض الفاتورة') : ''}
+            ${act('openRowMobileScannerAction', 'camera', 'صوّر الفاتورة', 'admin-only')}
+            ${act('triggerDirectRowFileAttach', 'paperclip', 'إرفاق ملف', 'admin-only')}
+            ${act('shareSingleCustodyRowByIdWhatsApp', 'message-circle', 'واتساب')}
+            ${act('shareSingleCustodyRowByIdEmail', 'mail', 'إيميل')}
+        </div>
+        <div class="m-acts admin-only"><button type="button" class="m-gold-btn" onclick="mSheetClose(); openEditCustodyModal(${r.id})">تعديل الحركة</button><button type="button" class="m-line-btn" onclick="mSheetClose(); deleteCustodyRow(${r.id})">حذف</button></div>`);
+}
+function mMonthlySheet(id) {
+    const e = monthlyCoreExpenses.find(x => x.id === id); if (!e) return;
+    mSheetOpen('monthly', `<div class="m-title">بند مصروفات شهرية</div>
+        <label class="m-lbl-col">البيان<input class="m-field" id="m-mo-title" value="${escHtml(e.title || '')}"></label>
+        <label class="m-lbl-col" style="margin-top:8px;">المبلغ الشهري (ج.م)<input class="m-field" id="m-mo-amt" type="number" inputmode="decimal" value="${Number(e.amount) || 0}"></label>
+        <label class="m-lbl-col" style="margin-top:8px;">ملاحظات<input class="m-field" id="m-mo-notes" value="${escHtml(e.notes || '')}"></label>
+        <div class="m-acts admin-only"><button type="button" class="m-gold-btn" onclick="mMonthlySave(${e.id})">حفظ</button><button type="button" class="m-line-btn" onclick="if(confirm('حذف البند ده؟')){mSheetClose(); deleteMonthlyCoreRow(${e.id});}">حذف</button></div>`);
+}
+function mMonthlySave(id) {
+    if (!mCanEdit()) return;
+    const e = monthlyCoreExpenses.find(x => x.id === id); if (!e) return;
+    e.title = document.getElementById('m-mo-title').value.trim() || e.title;
+    e.amount = Number(document.getElementById('m-mo-amt').value) || 0;
+    e.notes = document.getElementById('m-mo-notes').value.trim();
+    e.updatedAt = new Date().toISOString();
+    mSheetClose(); persistState(); showToast('اتحفظ', 'success');
+}
+function mCustodyAdd() {
+    if (!mCanEdit()) return;
+    if (activeTab !== 'm-custody') switchTab('m-custody');
+    if (M.cTab === 'po') return openAddSupplierPOModal();
+    if (M.cTab === 'monthly') {
+        addMonthlyCoreExpenseRow();
+        const e = monthlyCoreExpenses[monthlyCoreExpenses.length - 1];
+        if (e) mMonthlySheet(e.id);
+        return;
+    }
+    openAddCustodyModal();
 }
