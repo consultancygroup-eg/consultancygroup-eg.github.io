@@ -12793,7 +12793,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 6';
+const APP_BUILD = '2026-11-30 · 7';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -12887,6 +12887,9 @@ function cgOpenWatcher() {
             cgWatcher = null;
             if (cgBackStep()) return cgOpenWatcher();
             cgShowExitHint();
+            // the safety history steps (below) go too, so the next Back really closes the program
+            const d = cgGuardIndex();
+            if (d > 0) { cgIgnorePop++; try { history.go(-d); } catch (_) { cgIgnorePop--; } }
             clearTimeout(cgWatcherTimer);
             cgWatcherTimer = setTimeout(() => { cgExitArmedUntil = 0; cgOpenWatcher(); }, 2500);
         };
@@ -12904,7 +12907,7 @@ function cgTopUpBackGuards(e) {
         if (CG_USE_CLOSEWATCHER) {
             // A real touch also lets a watcher be opened again if the browser refused one before
             if (!cgWatcher && !(Date.now() < cgExitArmedUntil && cgAtHomeOrLock())) { cgExitArmedUntil = 0; cgOpenWatcher(); }
-            return;
+            // and keeps the history steps too: if the phone's Back skips the watcher (seen on 30 Nov), popstate below still does one step
         }
         if (Date.now() < cgExitArmedUntil && cgAtHomeOrLock()) return;
         cgExitArmedUntil = 0;
@@ -12913,7 +12916,6 @@ function cgTopUpBackGuards(e) {
     }, 0);
 }
 window.addEventListener('popstate', () => {
-    if (CG_USE_CLOSEWATCHER) return;
     if (cgIgnorePop > 0) { cgIgnorePop--; return; }
     if (Date.now() < cgExitArmedUntil) return; // a second Back that still landed here: let it be
     if (cgBackStep()) return;
