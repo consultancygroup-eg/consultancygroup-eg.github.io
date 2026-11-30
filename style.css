@@ -3670,3 +3670,9 @@ body[data-active-module="clean"] .header-group-custody { display: none !importan
 .m-nav-btn.m-nav-lbl { width: auto; flex: 1; height: 54px; flex-direction: column; gap: 2px; }
 .m-nav-btn.m-nav-lbl small { font-size: 0.68rem; font-weight: 700; }
 .m-nav-n { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800; line-height: 17px; text-align: center; }
+.cl-rot details summary, .sa-push summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.cl-steps { margin: 6px 0; padding-inline-start: 20px; font-size: 0.88rem; }
+.cl-steps li { margin-bottom: 3px; }
+.cl-rot a.cl-btn, .sa-push a.cl-btn { text-decoration: none; }
+.cl-rot + .cl-rot { margin-top: 10px; }
+.sa-push .cl-col { margin-top: 6px; }

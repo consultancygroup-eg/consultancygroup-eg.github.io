@@ -3731,6 +3731,12 @@ body[data-active-module="clean"] .header-group-custody { display: none !importan
 .m-nav-btn.m-nav-lbl { width: auto; flex: 1; height: 54px; flex-direction: column; gap: 2px; }
 .m-nav-btn.m-nav-lbl small { font-size: 0.68rem; font-weight: 700; }
 .m-nav-n { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 0.68rem; font-weight: 800; line-height: 17px; text-align: center; }
+.cl-rot details summary, .sa-push summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.cl-steps { margin: 6px 0; padding-inline-start: 20px; font-size: 0.88rem; }
+.cl-steps li { margin-bottom: 3px; }
+.cl-rot a.cl-btn, .sa-push a.cl-btn { text-decoration: none; }
+.cl-rot + .cl-rot { margin-top: 10px; }
+.sa-push .cl-col { margin-top: 6px; }
 
 </style>
 
@@ -19537,7 +19543,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-01 · 1';
+const APP_BUILD = '2026-12-01 · 2';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -19753,7 +19759,8 @@ function staffViewFor(s) {
         staffId: s.id, name: s.name, ownFloor: s.floor, onLeave: !!s.leave, until: s.until || '', floors,
         items: inventory.map(i => ({ id: i.id, name: i.name, unit: i.unit || '' })),
         logs,
-        cl: clViewFor(s)
+        cl: clViewFor(s),
+        push: { me: s.ntfy || '', mgr: cleanCfg.ntfyMgr || '' }
     };
 }
 function staffPublishViews() {
@@ -19899,8 +19906,10 @@ function staffDecide(id, approve, overrideItems) {
             if (r.staffName && !recipientsList.includes(r.staffName)) recipientsList.push(r.staffName);
             persistState();
             showToast(`اتسجّل على ${r.floor} واتخصم من المخزن`, 'success');
+            cgPushStaff(r.staffId, 'طلب الصرف اتوافق عليه', `${items.length} صنف على ${r.floor}${edited ? ' (اتعدّل)' : ''}`);
         } else {
             showToast('الطلب اترفض', 'info');
+            cgPushStaff(r.staffId, 'طلب الصرف اترفض', `طلب ${r.floor || ''}. كلّم مدير المرافق.`);
         }
         staffPending = staffPending.filter(x => x.id !== id);
         staffUpdateBadges();
@@ -20190,6 +20199,7 @@ function saFlush() {
     })).then(ids => {
         const done = new Set(ids.filter(Boolean));
         if (done.size) {
+            box.filter(r => done.has(r.id)).forEach(r => cgPush(saPushMgr(), 'طلب صرف جديد', `${r.staffName || ''} (${r.floor || ''}) طالب ${(r.items || []).length} صنف`, PUBLIC_WEB_URL));
             saSetOutbox(saOutbox().filter(r => !done.has(r.id)));
             if (SA.msg && SA.msg.kind === 'queued') SA.msg = { kind: 'wait', text: 'اتبعت. مستني موافقة مدير المرافق.' };
         }
@@ -22016,6 +22026,7 @@ function clNoteSend() {
     nr.doc(n.id).set(n).catch(err => { console.warn('clean note:', err); showToast('الملاحظة مااتبعتتش، اتأكد إن النت شغال', 'danger'); });
     if (mr) mr.doc(CL.date.slice(0, 7)).set({ authKey: EXPECTED_PASSWORD_HASH, n: { [CL.date]: { [x.sid]: firebase.firestore.FieldValue.increment(1) } } }, { merge: true }).catch(() => {});
     clSheetClose();
+    cgPushStaff(x.sid, 'ملاحظة من مدير المرافق', `${n.taskName} · ${n.floor}: ${text}`);
     showToast('اتبعتت الملاحظة. الموظف هيوصله تنبيه.', 'success');
     clRender();
 }
@@ -22076,6 +22087,7 @@ function clExtSend() {
     er.doc(e.id).set(e).catch(err => { console.warn('clean ext:', err); showToast('المهمة مااتبعتتش، اتأكد إن النت شغال', 'danger'); });
     clSheetClose();
     CL.sub = 'ext';
+    cgPushStaff(s.id, e.kind === 'trip' ? 'مشوار مطلوب منك' : 'مهمة مطلوبة منك', text);
     showToast('اتبعتت. الموظف هيوصله تنبيه.', 'success');
     clRender();
 }
@@ -22172,21 +22184,41 @@ function clYearDesk() {
         return `<tr><td class="cl-nm">${clE(s.name)}<small>${clE(s.floor)}</small></td>${months.map(m => `<td>${m.a ? `<span class="cl-score ${clCls(m.a)}">${clPct(m.a)}%</span>` : '<span class="cl-na">—</span>'}</td>`).join('')}<td><b>${clLbl(y)}</b>${y ? ' ' + clPct(y) + '%' : ''}</td><td><button type="button" class="cl-btn" onclick="clPrintYear('${s.id}')">${mIco('printer', 15)} تقرير التجديد</button></td></tr>`;
     }).join('')}</tbody></table></div><p class="cl-hint">تقييم السنة = متوسط الشهور اللي فيها تقييم. «تقرير التجديد» بيطبع شهور السنة كلها للموظف.</p>`;
 }
+// Print: a # column first (the house print style), the name on one line, the other columns narrow and centred
+function clPrintTable(title, sub, head, rows, widths, foot) {
+    const area = document.getElementById('official-print-viewport');
+    if (!area) return;
+    const cols = ['5%'].concat(widths);
+    const css = `<style>
+        @page { size: A4 portrait; margin: 10mm; }
+        table.cl-pt { width: 100% !important; table-layout: fixed !important; }
+        table.cl-pt th, table.cl-pt td { text-align: center !important; white-space: nowrap !important; padding: 0.42rem 0.5rem !important; font-size: 0.9rem !important; overflow: hidden; text-overflow: ellipsis; }
+        table.cl-pt th:first-child, table.cl-pt td:first-child { width: auto !important; min-width: 0 !important; }
+        table.cl-pt td.nm { text-align: right !important; font-weight: 700; }
+        table.cl-pt tfoot th { background: #f1ebdb !important; }
+    </style>`;
+    area.innerHTML = `${css}<div class="voucher-print-container" dir="rtl">
+        <table class="print-table cl-pt"><colgroup>${cols.map(w => `<col style="width:${w}">`).join('')}</colgroup>
+            <thead><tr><th colspan="${cols.length}" style="background:white !important; border:none !important; border-bottom:1.5px solid #2a2722 !important; padding:0 0 0.55rem 0 !important;">${buildCenteredPrintHeader(title, sub)}</th></tr>
+            <tr><th>م</th>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+            <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td>${r.map((c, j) => `<td${j === 0 ? ' class="nm"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+            ${foot ? `<tfoot><tr><th></th>${foot.map(c => `<th>${c}</th>`).join('')}</tr></tfoot>` : ''}
+        </table>
+        <div class="voucher-signatures"><div class="sig-line">مدير المرافق</div></div></div>`;
+    safeWindowPrint();
+}
 function clPrintMonth() {
     const rows = clMonthRows();
-    const ttl = `تقييم النظافة — ${CL_MN[+CL.month.slice(5) - 1]} ${CL.month.slice(0, 4)}`;
-    printCgTable(ttl, 'موظفين البوفيه', 5,
-        `<tr><th>الموظف</th><th>الدور</th><th>التقدير</th><th>النسبة</th><th>عدد الملاحظات</th></tr>`,
-        rows.map(({ s, a, n }) => `<tr><td>${clE(s.name)}</td><td>${clE(s.floor)}</td><td>${clLbl(a)}</td><td>${a ? clPct(a) + '%' : '—'}</td><td>${n}</td></tr>`).join(''));
+    clPrintTable(`تقييم النظافة — ${CL_MN[+CL.month.slice(5) - 1]} ${CL.month.slice(0, 4)}`, 'موظفين البوفيه', ['الموظف', 'الدور', 'التقدير', 'النسبة', 'الملاحظات'],
+        rows.map(({ s, a, n }) => [clE(s.name), clE(clFs(s.floor)), clLbl(a), a ? clPct(a) + '%' : '—', n]), ['37%', '13%', '17%', '13%', '15%']);
 }
 function clPrintYear(sid) {
     const s = staffById(sid); if (!s) return;
     const year = localTodayStr().slice(0, 4);
     const { months, y } = clYearOf(sid, year);
-    printCgTable(`تقرير التجديد — ${s.name}`, `تقييم النظافة لسنة ${year} · ${s.floor}`, 4,
-        `<tr><th>الشهر</th><th>التقدير</th><th>النسبة</th><th>عدد الملاحظات</th></tr>`,
-        months.map(m => `<tr><td>${CL_MN[+m.ym.slice(5) - 1]}</td><td>${clLbl(m.a)}</td><td>${m.a ? clPct(m.a) + '%' : '—'}</td><td>${m.n}</td></tr>`).join(''),
-        `<tr><th>السنة</th><th>${clLbl(y)}</th><th>${y ? clPct(y) + '%' : '—'}</th><th>${months.reduce((a, m) => a + m.n, 0)}</th></tr>`);
+    clPrintTable(`تقرير التجديد — ${s.name}`, `تقييم النظافة لسنة ${year} · ${s.floor}`, ['الشهر', 'التقدير', 'النسبة', 'الملاحظات'],
+        months.map(m => [CL_MN[+m.ym.slice(5) - 1], clLbl(m.a), m.a ? clPct(m.a) + '%' : '—', m.n]), ['30%', '25%', '20%', '20%'],
+        ['السنة', clLbl(y), y ? clPct(y) + '%' : '—', months.reduce((a, m) => a + m.n, 0)]);
 }
 
 // ---------- tasks and who does what ----------
@@ -22205,7 +22237,7 @@ function clCfgPane() {
             <small class="cl-sm">مساعدة: ${clE(wcT ? wcT.n : 'الحمام')} بس في:</small><div>${STAFF_FLOORS.filter(f => f !== s.floor).map(f => `<button type="button" class="cl-tg gold${clWc(s).includes(f) ? ' on' : ''}" onclick="clToggleWc('${s.id}','${f}')">${clFs(f)}</button>`).join('')}</div></div>`;
     }).join('');
     const tasks = cleanCfg.tasks.map(t => `<div class="cl-mrow"><span>${clE(t.n)}${t.x ? `<br><small class="cl-sm">${clE(t.x)}</small>` : ''}</span><span><span class="cl-tag">${t.d ? 'ميعادها ' + t.d.map(i => CL_DN[i]).join(' و') : 'كل يوم شغل'}</span>${t.s === 'extra' ? `<button type="button" class="cl-x" title="حذف المهمة" onclick="clDelTask('${t.id}')">×</button>` : ''}</span></div>`).join('');
-    return `<div class="cl-cfg"><div>${clRotCard()}<h3 class="cl-h3">توزيع المهام</h3><p class="cl-hint">دوس على المهمة علشان تديها للموظف أو تشيلها منه (الغامق = معاه). البنت بتساعد في الأدوار التانية في حمام السيدات بس. ولو حد في إجازة اختار البديل، ومهامه هتظهر في كارت البديل.</p>${staffCards}</div>
+    return `<div class="cl-cfg"><div>${clRotCard()}${clPushCard()}<h3 class="cl-h3">توزيع المهام</h3><p class="cl-hint">دوس على المهمة علشان تديها للموظف أو تشيلها منه (الغامق = معاه). البنت بتساعد في الأدوار التانية في حمام السيدات بس. ولو حد في إجازة اختار البديل، ومهامه هتظهر في كارت البديل.</p>${staffCards}</div>
         <div><h3 class="cl-h3">المهام</h3><div class="cl-card">${tasks}
             <div class="cl-add"><b>إضافة مهمة</b><div class="cl-two"><input id="cl-newtask" class="form-control" placeholder="مثلاً: مدخل العمارة" value="${clE(CL.newName)}" oninput="CL.newName=this.value" onkeydown="if(event.key==='Enter')clAddTask()"><button type="button" class="cl-btn gold" onclick="clAddTask()">إضافة</button></div>
             <small class="cl-sm">ميعادها (من غير اختيار = كل يوم):</small><div>${(cleanCfg.workDays || []).map(i => `<button type="button" class="cl-tg${CL.newDays.includes(i) ? ' on' : ''}" onclick="clNewDay(${i})">${CL_DN[i]}</button>`).join('')}</div>
@@ -22389,8 +22421,13 @@ function saClFlush() {
     saClFlushing = true;
     Promise.all(box.map(o => staffRef(o.col).doc(o.id).update(Object.assign({ authKey: EXPECTED_PASSWORD_HASH }, o.patch))
         .then(() => o).catch(err => (err && err.code === 'not-found') ? o : null)))
-        .then(done => { const ok = new Set(done.filter(Boolean).map(o => o.col + o.id)); if (ok.size) saClSetOutbox(saClOutbox().filter(o => !ok.has(o.col + o.id))); })
+        .then(done => { const ok = new Set(done.filter(Boolean).map(o => o.col + o.id)); done.filter(Boolean).forEach(o => saClPushMgr(o.col, o.id)); if (ok.size) saClSetOutbox(saClOutbox().filter(o => !ok.has(o.col + o.id))); })
         .finally(() => { saClFlushing = false; saRender(true); });
+}
+function saClPushMgr(col, id) {
+    const v = SA.view || {};
+    if (col === 'clean_notes') { const n = SA.cnotes.find(x => x.id === id); cgPush(saPushMgr(), `${v.name || ''} صلّح الملاحظة`, n ? `${n.taskName} · ${n.floor}: ${n.text}` : '', PUBLIC_WEB_URL); }
+    else { const e = SA.cext.find(x => x.id === id); cgPush(saPushMgr(), `${v.name || ''} خلّص ${e && e.kind === 'trip' ? 'المشوار' : 'المهمة'}`, e ? e.text : '', PUBLIC_WEB_URL); }
 }
 function saClFix(id) { const p = SA.fixPhoto[id]; saClDo('clean_notes', id, Object.assign({ status: 'fixed', fixedBy: 'staff', fixedAt: new Date().toISOString() }, p ? { fixPhoto: p } : {})); delete SA.fixPhoto[id]; }
 function saClDone(id) { saClDo('clean_ext', id, { status: 'done', doneBy: 'staff', doneAt: new Date().toISOString() }); }
@@ -22408,6 +22445,7 @@ function saEvalHtml() {
     const { notes, ext } = saClOpen();
     let h = '';
     if ('Notification' in window && Notification.permission === 'default') h += `<button type="button" class="sa-perm" onclick="saClPerm()">${saIco('bell')} فعّل التنبيهات علشان توصلك ملاحظات مدير المرافق</button>`;
+    h += saPushCard();
     h += notes.map(n => `<div class="sa-alert"><div class="sa-alert-h">${saIco('bell')} ملاحظة من مدير المرافق</div><small>${clE(n.taskName)} · ${clE(n.floor)} · ${clDayLbl(n.date)}</small><div class="sa-alert-t">${clE(n.text)}</div>${clPhoto(n.photo)}
         ${SA.fixPhoto[n.id] ? `<div class="sa-sm">صورة بعد التنضيف:</div>${clPhoto(SA.fixPhoto[n.id], 'after')}` : ''}
         <div class="sa-two"><label class="sa-btn">${saIco('camera')} صورة بعد التنضيف<input type="file" accept="image/*" capture="environment" hidden onchange="saClFixPhoto('${clE(n.id)}', this)"></label><button type="button" class="sa-btn ok" onclick="saClFix('${clE(n.id)}')">تم الإصلاح</button></div></div>`).join('');
@@ -22450,6 +22488,63 @@ function saEvalHtml() {
         h += `<div class="sa-card">${rows.join('') || '<div class="sa-empty">مفيش شهور قبل كده السنة دي.</div>'}</div>`;
     }
     return h;
+}
+
+// ==========================================================================
+// PUSH NOTIFICATIONS THAT ARRIVE WITH THE PROGRAM CLOSED (1 Dec 2026), through the free ntfy app (ntfy.sh).
+// The program has no server of its own, so a real phone notification (like WhatsApp) goes like this: the sender's
+// browser posts the message to ntfy.sh/<topic>, and the ntfy app on the phone, subscribed to that topic, shows it.
+// Topics are random names made once by the manager («شغّل الإشعارات» in «التوزيع والروتيشن»):
+//   cleanCfg.ntfyMgr = the manager's topic; buffetStaff[].ntfy = each staff member's topic.
+// Sent: notes / outside tasks / request decisions → staff; «تم الإصلاح» / «خلّصتها» / new requests → manager.
+// The text passes through ntfy.sh (a public service); photos are never sent.
+// ==========================================================================
+const CG_NTFY = 'https://ntfy.sh';
+function cgTopicNew() { const abc = 'abcdefghijkmnpqrstuvwxyz23456789'; const r = new Uint32Array(18); crypto.getRandomValues(r); let t = 'cg-'; r.forEach(n => t += abc[n % abc.length]); return t; }
+function cgPush(topic, title, message, click) {
+    if (!topic) return;
+    try {
+        fetch(CG_NTFY + '/', { method: 'POST', body: JSON.stringify({ topic, title: String(title || '').slice(0, 120), message: String(message || '').slice(0, 400) || ' ', click: click || PUBLIC_WEB_URL, tags: ['bell'], priority: 4 }) }).catch(() => {});
+    } catch (e) {}
+}
+function cgPushStaff(sid, title, message) { const s = staffById(sid); if (s && s.ntfy) cgPush(s.ntfy, title, message, STAFF_APP_URL); }
+function saPushMgr() { return ((SA.view || {}).push || {}).mgr || ''; }
+function cgSubLinks(topic) {
+    return `<a class="cl-btn big gold" href="ntfy://ntfy.sh/${topic}">اشترك من تطبيق ntfy</a>
+        <a class="cl-btn big" href="${CG_NTFY}/${topic}" target="_blank" rel="noopener">لو الزرار اللي فوق مااشتغلش: افتح الصفحة دي</a>
+        <span class="cl-hint" style="margin:0">أو افتح تطبيق ntfy ← «+» ← اكتب الاسم ده: <b dir="ltr" style="user-select:all">${topic}</b></span>`;
+}
+const CG_NTFY_STEPS = `<ol class="cl-steps"><li>نزّل تطبيق <b>ntfy</b> من Google Play أو App Store (مجاني).</li><li>افتحه مرة واحدة واسمحله بالإشعارات.</li><li>ارجع هنا ودوس «اشترك من تطبيق ntfy».</li><li>دوس «ابعت إشعار تجربة»، ولازم يوصلك حتى لو قفلت البرنامج.</li></ol>`;
+function clPushCard() {
+    if (!cleanCfg.ntfyMgr) return `<div class="cl-rot"><b>إشعارات زي الواتساب</b><span class="cl-hint" style="margin:0">علشان توصلك إنت والموظفين إشعارات على الموبايل حتى والبرنامج مقفول (ملاحظة جديدة، مهمة، «تم الإصلاح»، طلب صرف…). بتشتغل من خلال تطبيق مجاني اسمه ntfy.</span>
+        <button type="button" class="cl-btn gold" onclick="clPushEnable()">${mIco('bell-ring', 16)} شغّل الإشعارات</button></div>`;
+    return `<div class="cl-rot"><b>إشعارات زي الواتساب ✓</b><details${CL.pushOpen ? ' open' : ''} ontoggle="CL.pushOpen=this.open"><summary>إشعاراتي أنا (مدير المرافق)</summary>${CG_NTFY_STEPS}<div class="cl-col">${cgSubLinks(cleanCfg.ntfyMgr)}
+        <button type="button" class="cl-btn big" onclick="cgPush(cleanCfg.ntfyMgr,'تجربة إشعارات إدارة المرافق','لو شايف ده يبقى الإشعارات شغالة ✓'); showToast('اتبعت إشعار التجربة','success');">ابعت إشعار تجربة</button></div></details>
+        <span class="cl-hint" style="margin:0">الموظفين: كل واحد يفتح تطبيقه ← «تقييمي» ← «إشعارات زي الواتساب» ويعمل نفس الخطوات. أو ابعتله رسالة الخطوات:</span>
+        <div>${buffetStaff.map(s => `<button type="button" class="cl-tg" onclick="clPushSendSteps('${s.id}')">${clE(s.name)}</button>`).join('')}</div></div>`;
+}
+function clPushEnable() {
+    if (!clCanEdit()) return;
+    if (!cleanCfg.ntfyMgr) cleanCfg.ntfyMgr = cgTopicNew();
+    buffetStaff.forEach(s => { if (!s.ntfy) s.ntfy = cgTopicNew(); });
+    CL.pushOpen = true;
+    staffSave(); clCfgSave();
+}
+function clPushSendSteps(id) {
+    const s = staffById(id); if (!s) return;
+    if (!s.ntfy) { s.ntfy = cgTopicNew(); staffSave(); }
+    const msg = `علشان توصلك إشعارات البوفيه زي الواتساب:\n1. نزّل تطبيق ntfy من Google Play أو App Store.\n2. افتحه واسمحله بالإشعارات.\n3. افتح الرابط ده واشترك:\nhttps://ntfy.sh/${s.ntfy}\n(أو من تطبيق ntfy دوس + واكتب: ${s.ntfy})`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+// staff phone: the same steps inside «تقييمي»
+function saPushCard() {
+    const me = ((SA.view || {}).push || {}).me;
+    if (!me) return '';
+    let done = false; try { done = localStorage.getItem('buffet_v9_ntfy_ok') === me; } catch (e) {}
+    return `<details class="sa-card sa-push"${done ? '' : ' open'}><summary>${saIco('bell')} إشعارات زي الواتساب${done ? ' ✓' : ''}</summary>
+        <p class="sa-sm">علشان توصلك ملاحظات مدير المرافق والمهام حتى والتطبيق مقفول.</p>${CG_NTFY_STEPS}<div class="cl-col">${cgSubLinks(me)}
+        <button type="button" class="sa-btn wide" onclick="cgPush('${me}','تجربة إشعارات البوفيه','لو شايف ده يبقى الإشعارات شغالة ✓', STAFF_APP_URL)">ابعت إشعار تجربة</button>
+        <button type="button" class="sa-btn ok wide" onclick="try{localStorage.setItem('buffet_v9_ntfy_ok','${me}')}catch(e){} saRender();">وصلني ✓</button></div></details>`;
 }
 
 </script>
