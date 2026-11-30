@@ -31,3 +31,12 @@ self.addEventListener('fetch', (e) => {
                 .then(hit => hit || Response.error()))
     );
 });
+
+// A tap on a notification opens the program (or brings its open window to the front)
+self.addEventListener('notificationclick', (e) => {
+    e.notification.close();
+    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+        const w = list.find(c => c.url.startsWith(self.registration.scope));
+        return w ? w.focus() : self.clients.openWindow('./');
+    }));
+});

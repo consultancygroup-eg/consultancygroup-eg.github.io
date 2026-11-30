@@ -3476,6 +3476,11 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
 .m-due { display: flex; align-items: center; gap: 10px; border-color: var(--primary-fill); background: var(--primary-light); color: var(--primary); }
 .m-due span { display: flex; flex-direction: column; color: var(--text-primary); }
 .m-due small { font-size: 12px; color: var(--text-muted); }
+.m-po-line { font-size: 15px; font-weight: 800; color: var(--primary); white-space: nowrap; }
+.m-details summary { cursor: pointer; font-size: 14px; font-weight: 800; color: var(--primary); margin-top: 10px; }
+.m-grid3 .m-field { padding: 0 8px; }
+.m-big-num { height: 58px; font-size: 26px; font-weight: 800; text-align: center; }
+.m-photo { margin-top: 10px; min-height: 54px; border: 1px dashed var(--primary-fill); border-radius: 10px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 800; cursor: pointer; padding: 6px 10px; text-align: center; }
 
 </style>
 
@@ -4026,6 +4031,10 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
                 <section id="pane-m-dept" class="tab-pane m-pane"></section>
                 <section id="pane-m-hq" class="tab-pane m-pane"></section>
                 <section id="pane-m-custody" class="tab-pane m-pane"></section>
+                <section id="pane-m-history" class="tab-pane m-pane"></section>
+                <section id="pane-m-po" class="tab-pane m-pane"></section>
+                <section id="pane-m-elec" class="tab-pane m-pane"></section>
+                <section id="pane-m-preq" class="tab-pane m-pane"></section>
 
                 <!-- ==================== 1. DASHBOARD VIEW ==================== -->
                 <section id="pane-dash" class="tab-pane active">
@@ -13478,7 +13487,8 @@ const TAB_RENDERERS = {
     custody: () => { if (typeof renderCustodyModule === 'function') renderCustodyModule(); },
     'm-home': () => mRenderHome(), 'm-inv': () => mRenderInv(), 'm-quick': () => mRenderQuick(), 'm-req': () => mRenderReq(),
     'm-supply': () => mRenderSupply(), 'm-assets': () => mRenderAssets(), 'm-depts': () => mRenderDepts(), 'm-dept': () => mRenderDept(),
-    'm-hq': () => mRenderHq(), 'm-custody': () => mRenderCustody()
+    'm-hq': () => mRenderHq(), 'm-custody': () => mRenderCustody(),
+    'm-history': () => mRenderHistory(), 'm-po': () => mRenderPO(), 'm-elec': () => mRenderElec(), 'm-preq': () => mRenderPreq()
 };
 function renderTab(tabId) {
     const fn = TAB_RENDERERS[tabId];
@@ -13504,7 +13514,7 @@ function switchTab(tabId) {
         applyModuleIsolation('furniture');
     } else if (tabId === 'hq' || tabId === 'm-hq') {
         applyModuleIsolation('hq');
-    } else if (tabId === 'custody' || tabId === 'elec' || tabId === 'preq' || tabId === 'm-custody') {
+    } else if (tabId === 'custody' || tabId === 'elec' || tabId === 'preq' || tabId === 'm-custody' || tabId === 'm-elec' || tabId === 'm-preq') {
         applyModuleIsolation('custody');
     } else {
         applyModuleIsolation('buffet');
@@ -19142,7 +19152,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 4';
+const APP_BUILD = '2026-11-30 · 5';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -19412,6 +19422,7 @@ function staffStartRequests() {
             const fresh = staffPending.filter(r => !staffSeenReq.has(r.id));
             if (fresh.length) {
                 staffPlayChime();
+                fresh.forEach(r => mNotify('طلب صرف جديد', `${r.staffName || ''} (${r.floor || ''}) طالب ${(r.items || []).length} صنف`, 'cg-req-' + r.id));
                 fresh.forEach(r => showToast(`طلب صرف جديد: ${staffEsc(r.staffName)} (${staffEsc(r.floor)}) ضاف ${(r.items || []).length} صنف`, 'warning'));
             }
         }
@@ -19924,9 +19935,9 @@ function saLogout() {
 // ==========================================================================
 const M_QUERY = '(max-width: 760px)';
 const M = { invCat: 'الكل', qFloor: 'الدور الرابع', qWho: '', qQty: {}, qDate: '', sup: {}, supDate: '', aFloor: 'all', aOpen: {}, deptId: null, sheet: null, sheetData: null };
-const M_TO_DESK = { 'm-hq': 'hq', 'm-custody': 'custody', 'm-home': 'dash', 'm-inv': 'inventory', 'm-quick': 'terminal', 'm-req': 'staff', 'm-supply': 'inventory', 'm-assets': 'furniture', 'm-depts': 'furniture-depts', 'm-dept': 'furniture-depts' };
-const DESK_TO_M = { hq: 'm-hq', custody: 'm-custody', dash: 'm-home', inventory: 'm-inv', terminal: 'm-quick', furniture: 'm-assets', 'furniture-depts': 'm-depts' };
-const M_TITLES = { 'm-hq': 'مقر الإدارة العليا', 'm-custody': 'العهدة', 'm-home': 'لوحة التحكم', 'm-inv': 'المخزن', 'm-quick': 'صرف سريع', 'm-req': 'طلبات الصرف', 'm-supply': 'توريد جديد', 'm-assets': 'جرد أصول الشركة', 'm-depts': 'المكاتب والأقسام', 'm-dept': 'المكتب / القسم' };
+const M_TO_DESK = { 'm-history': 'history', 'm-po': 'po', 'm-elec': 'elec', 'm-preq': 'preq', 'm-hq': 'hq', 'm-custody': 'custody', 'm-home': 'dash', 'm-inv': 'inventory', 'm-quick': 'terminal', 'm-req': 'staff', 'm-supply': 'inventory', 'm-assets': 'furniture', 'm-depts': 'furniture-depts', 'm-dept': 'furniture-depts' };
+const DESK_TO_M = { history: 'm-history', po: 'm-po', elec: 'm-elec', preq: 'm-preq', hq: 'm-hq', custody: 'm-custody', dash: 'm-home', inventory: 'm-inv', terminal: 'm-quick', furniture: 'm-assets', 'furniture-depts': 'm-depts' };
+const M_TITLES = { 'm-history': 'سجل الحركات', 'm-po': 'أمر شراء للمورد', 'm-elec': 'شحن الكهرباء', 'm-preq': 'طلبات الشراء', 'm-hq': 'مقر الإدارة العليا', 'm-custody': 'العهدة', 'm-home': 'لوحة التحكم', 'm-inv': 'المخزن', 'm-quick': 'صرف سريع', 'm-req': 'طلبات الصرف', 'm-supply': 'توريد جديد', 'm-assets': 'جرد أصول الشركة', 'm-depts': 'المكاتب والأقسام', 'm-dept': 'المكتب / القسم' };
 const M_SHORT_TITLES = { floors: 'تحليل الأدوار', history: 'سجل الحركات', po: 'أمر شراء للمورد', compare: 'المتعاقد عليه والاحتياج', staff: 'المستخدمين', 'furniture-matrix': 'تحليل الطوابق للأصول', hq: 'مقر الإدارة العليا', custody: 'العهدة', elec: 'شحن الكهرباء', preq: 'طلبات الشراء' };
 function mIsOn() { return document.body.classList.contains('cg-m'); }
 function mRoute(tabId) {
@@ -19948,6 +19959,7 @@ function mInit() {
     if (logo && typeof COMPANY_LOGO_DARK_URI === 'string') logo.src = COMPANY_LOGO_DARK_URI;
     mInitPull();
     mInitSheetDrag();
+    setTimeout(mDailyReminders, 8000); // after the cloud data has arrived
 }
 function mIco(name, size) { return `<i data-lucide="${name}"${size ? ` style="width:${size}px;height:${size}px;"` : ''}></i>`; }
 function mIcons(root) { if (window.lucide) { try { window.lucide.createIcons(root ? { root } : undefined); } catch (e) { window.lucide.createIcons(); } } }
@@ -19985,7 +19997,7 @@ const M_NAVS = {
     buffet: [['m-home', 'layout-grid', 'لوحة التحكم'], ['m-inv', 'package', 'المخزن'], ['m-quick', 'zap', 'صرف سريع', 'fab'], ['m-req', 'clipboard-check', 'طلبات الصرف'], ['more', 'menu', 'المزيد']],
     furniture: [['m-assets', 'armchair', 'الجرد'], ['furniture-matrix', 'table-properties', 'تحليل الطوابق للأصول'], ['add-asset', 'plus', 'إضافة صنف', 'fab'], ['m-depts', 'building-2', 'المكاتب والأقسام'], ['more', 'menu', 'المزيد']],
     hq: [['m-hq', 'landmark', 'مقر الإدارة العليا'], ['x:printHqReport', 'printer', 'طباعة الجرد'], ['add-hq', 'plus', 'إضافة بند', 'fab'], ['home', 'layout-grid', 'الأقسام الرئيسية'], ['more', 'menu', 'المزيد']],
-    custody: [['m-custody', 'wallet', 'العهدة'], ['elec', 'zap', 'شحن الكهرباء'], ['add-custody', 'plus', 'إضافة', 'fab'], ['preq', 'shopping-cart', 'طلبات الشراء'], ['more', 'menu', 'المزيد']]
+    custody: [['m-custody', 'wallet', 'العهدة'], ['m-elec', 'zap', 'شحن الكهرباء'], ['add-custody', 'plus', 'إضافة', 'fab'], ['m-preq', 'shopping-cart', 'طلبات الشراء'], ['more', 'menu', 'المزيد']]
 };
 function mRenderNav() {
     const nav = document.getElementById('m-nav');
@@ -20079,16 +20091,16 @@ function mRenderActive() {
 
 // ---------- «المزيد» and search ----------
 const M_MORE = {
-    buffet: [['floors', 'bar-chart-3', 'تحليل الأدوار'], ['history', 'history', 'السجل'], ['po', 'shopping-cart', 'أمر شراء'], ['compare', 'scale', 'المقارنة'], ['staff', 'users', 'المستخدمين'], ['x:exportBuffetAllExcel', 'download', 'إكسل']],
+    buffet: [['floors', 'bar-chart-3', 'تحليل الأدوار'], ['m-history', 'history', 'السجل'], ['m-po', 'shopping-cart', 'أمر شراء'], ['compare', 'scale', 'المقارنة'], ['staff', 'users', 'المستخدمين'], ['x:exportBuffetAllExcel', 'download', 'إكسل']],
     furniture: [['furniture', 'table', 'الجدول الكامل'], ['furniture-matrix', 'table-properties', 'تحليل الطوابق'], ['furniture-depts', 'building', 'الأقسام (جدول)'], ['x:exportAssetsAllExcel', 'download', 'إكسل']],
     hq: [['hq', 'table', 'الجدول الكامل'], ['x:printHqReport', 'printer', 'طباعة الجرد'], ['x:exportHqToCSV', 'download', 'إكسل']],
-    custody: [['custody', 'table', 'الجدول الكامل'], ['elec', 'zap', 'شحن الكهرباء'], ['preq', 'shopping-cart', 'طلبات الشراء'], ['x:exportCustodyAllExcel', 'download', 'إكسل']]
+    custody: [['custody', 'table', 'جدول العهدة الكامل'], ['m-elec', 'zap', 'شحن الكهرباء'], ['m-preq', 'shopping-cart', 'طلبات الشراء'], ['x:exportCustodyAllExcel', 'download', 'إكسل']]
 };
 function mOpenMore() {
     if (M.sheet === 'more') { mSheetClose(); return; }
     const list = M_MORE[activeModule] || M_MORE.buffet;
     const btn = ([id, ic, label]) => {
-        const act = id.startsWith('x:') ? `mSheetClose(); ${id.slice(2)}()` : `mSheetClose(); mOpenDesk('${id}')`;
+        const act = id.startsWith('x:') ? `mSheetClose(); ${id.slice(2)}()` : id.startsWith('m-') ? `mSheetClose(); switchTab('${id}')` : `mSheetClose(); mOpenDesk('${id}')`;
         return `<button type="button" class="m-more-btn" onclick="${act}">${mIco(ic, 26)}<span>${label}</span></button>`;
     };
     mSheetOpen('more', `<div class="m-more-grid">${list.map(btn).join('')}</div>
@@ -20096,7 +20108,8 @@ function mOpenMore() {
         <div class="m-two">
             <button type="button" class="m-line-btn" onclick="toggleThemeMode()">${mIco('moon', 18)}المظهر</button>
             <button type="button" class="m-line-btn" onclick="mSheetClose(); openShareModal()">${mIco('share-2', 18)}مشاركة الرابط</button>
-        </div>`);
+        </div>
+        <button type="button" class="m-line-btn m-full" onclick="mTestNotify()">${mIco('bell-ring', 18)}تجربة الإشعارات</button>`);
 }
 // a computer screen opened from the phone (it keeps the phone's top and bottom bars)
 function mOpenDesk(tab) { cgBackNavigating = false; M.deskOnce = tab; switchTab(tab); M.deskOnce = null; }
@@ -20689,7 +20702,227 @@ function mCustodyAdd() {
         if (e) mMonthlySheet(e.id);
         return;
     }
-    openAddCustodyModal();
+    mCustodyAddSheet();
+}
+
+// ---------- buffet: history (سجل الحركات) ----------
+function mRenderHistory() {
+    const pane = document.getElementById('pane-m-history');
+    if (!pane) return;
+    M.hFloor = M.hFloor || 'الكل'; M.hLimit = M.hLimit || 60;
+    let logs = getCycleTransactions().slice();
+    if (M.hFloor !== 'الكل') logs = logs.filter(l => l.floor === M.hFloor);
+    const q = String(M.hQ || '').trim();
+    if (q) logs = logs.filter(l => { const it = inventory.find(i => i.id === l.itemId); return (it && it.name.includes(q)) || String(l.recipient || '').includes(q); });
+    logs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.id - a.id));
+    const total = logs.reduce((a, l) => a + (Number(l.qty) || 0), 0);
+    let last = '';
+    pane.innerHTML = `<div class="m-stack">
+        ${mCycleSelect()}
+        <div class="m-floors7"><button type="button" class="m-chip${M.hFloor === 'الكل' ? ' on' : ''}" onclick="M.hFloor='الكل'; mRenderHistory()">الكل</button>${FURN_FLOORS.map((f, i) => `<button type="button" class="m-chip${M.hFloor === f ? ' on' : ''}" onclick="M.hFloor='${f}'; mRenderHistory()">${i + 4}</button>`).join('')}</div>
+        <input type="search" class="m-field" placeholder="دوّر بالصنف أو اسم المستلم" aria-label="بحث في السجل" value="${escHtml(q)}" onchange="M.hQ=this.value; mRenderHistory()">
+        <div class="m-total" style="margin:0;"><span>${logs.length} حركة صرف</span><b>${mNum(total)} قطعة</b></div>
+        <div class="m-card" style="padding:0 14px;">${logs.slice(0, M.hLimit).map(l => {
+            const it = inventory.find(i => i.id === l.itemId);
+            const head = l.date !== last ? `<div class="m-subh" style="padding:10px 0 2px;border:0;">${escHtml(l.date || '')}</div>` : '';
+            last = l.date;
+            return head + `<button type="button" class="m-row m-row-btn" onclick="mHistSheet(${l.id})"><div class="m-grow"><b>${escHtml(it ? it.name : 'صنف غير معروف')}</b><small>${escHtml(l.floor || '')} · ${escHtml(l.recipient || '')}</small></div><div class="m-qty"><b style="font-size:19px;">${mNum(l.qty)}</b><small>${escHtml(it ? it.unit : '')}</small></div></button>`;
+        }).join('') || '<div class="m-empty">مفيش حركات في الدورة دي</div>'}</div>
+        ${logs.length > M.hLimit ? `<button type="button" class="m-line-btn" onclick="M.hLimit+=80; mRenderHistory()">اعرض أقدم (${logs.length - M.hLimit})</button>` : ''}
+    </div>`;
+    const sel = pane.querySelector('.m-cycle select'); if (sel) sel.value = activeCycleKey;
+    mIcons(pane);
+}
+function mHistSheet(id) {
+    const l = transactions.find(x => x.id === id); if (!l) return;
+    const it = inventory.find(i => i.id === l.itemId);
+    mSheetOpen('hist', `<div class="m-sub">${escHtml(l.date || '')} · ${escHtml(l.floor || '')}</div><div class="m-title">${escHtml(it ? it.name : '')} × ${mNum(l.qty)} ${escHtml(it ? it.unit : '')}</div>
+        <div class="m-row" style="border:0;"><span class="m-lbl">المستلم</span><b>${escHtml(l.recipient || '—')}</b></div>
+        ${l.notes ? `<div class="m-hint">${escHtml(l.notes)}</div>` : ''}
+        <div class="m-more-grid" style="margin-top:12px;">
+            <button type="button" class="m-more-btn" onclick="mSheetClose(); printSingleVoucher(${l.id})">${mIco('printer', 24)}<span>إذن صرف PDF</span></button>
+            <button type="button" class="m-more-btn admin-only" onclick="mSheetClose(); openEditTransactionModal(${l.id})">${mIco('pencil', 24)}<span>تعديل</span></button>
+            <button type="button" class="m-more-btn admin-only" onclick="mSheetClose(); deleteSingleTransaction(${l.id})">${mIco('trash-2', 24)}<span>حذف</span></button>
+        </div>`);
+}
+
+// ---------- buffet: purchase order for the supplier (أمر شراء) ----------
+function mRenderPO() {
+    const pane = document.getElementById('pane-m-po');
+    if (!pane) return;
+    const stock = getStockBalances();
+    let grand = 0;
+    const cards = inventory.map(item => {
+        const sb = stockOf(stock, item), saved = poPricingMap[item.id] || {};
+        const qty = poEntryQty(saved, sb.issued), price = poEntryPrice(item.id), line = +(qty * price).toFixed(2);
+        grand += line;
+        return `<div class="m-card"><div class="m-row" style="border:0;padding:0 0 8px;"><div class="m-grow"><b>${escHtml(item.name)}</b><small>متاح ${mNum(sb.available)} · منصرف ${mNum(sb.issued)} ${escHtml(item.unit)}</small></div><b class="m-po-line">${line ? mMoney(line) + ' ج.م' : '—'}</b></div>
+            <div class="m-grid2"><label class="m-lbl-col">الكمية المطلوبة<input class="m-field" type="number" inputmode="decimal" min="0" value="${qty}" onchange="updatePoPricingField(${item.id}, 'qty', this.value); mRenderPO()"></label>
+            <label class="m-lbl-col">سعر الوحدة<input class="m-field" type="number" inputmode="decimal" min="0" value="${price > 0 ? price : ''}" placeholder="0" onchange="updatePoPricingField(${item.id}, 'unitPrice', this.value); mRenderPO()"></label></div></div>`;
+    }).join('');
+    pane.innerHTML = `<div class="m-stack">
+        ${mCycleSelect()}
+        <div class="m-hero"><small>إجمالي أمر الشراء للدورة دي</small><b>${mMoney(grand)} <span>ج.م</span></b></div>
+        <div class="m-more-grid">
+            <button type="button" class="m-more-btn" onclick="sharePurchaseOrderWhatsApp()">${mIco('message-circle', 24)}<span>واتساب</span></button>
+            <button type="button" class="m-more-btn" onclick="printPurchaseOrder()">${mIco('printer', 24)}<span>طباعة</span></button>
+            <button type="button" class="m-more-btn" onclick="exportPurchaseOrderToCSV()">${mIco('download', 24)}<span>إكسل</span></button>
+        </div>
+        <div class="m-hint">الكمية المطلوبة بتبدأ بالمنصرف في الدورة، وتقدر تغيّرها.</div>
+        ${cards}
+    </div>`;
+    const sel = pane.querySelector('.m-cycle select'); if (sel) sel.value = activeCycleKey;
+    mIcons(pane);
+}
+
+// ---------- custody: electricity charging (شحن الكهرباء) ----------
+function mRenderElec() {
+    const pane = document.getElementById('pane-m-elec');
+    if (!pane) return;
+    if (!elecData.draft) elecData.draft = { id: null, date: elecToday(), target: 12000, feePct: 1.5, feeFixed: null, rows: [] };
+    const d = elecData.draft, c = computeElec(d), due = getElecDueInfo();
+    const ro = currentUserRole === 'viewer' ? 'readonly' : '';
+    const hist = (elecData.history || []).slice().reverse();
+    pane.innerHTML = `<div class="m-stack">
+        ${due ? `<div class="m-card m-due">${mIco('calendar-clock', 20)}<span><b>${due.left > 0 ? `الشحنة الجاية بعد ${due.left} يوم` : (due.left === 0 ? 'الشحنة الجاية النهارده' : `الشحنة متأخرة ${-due.left} يوم`)}</b><small>آخر شحنة ${escHtml(due.last)} · الجاية ${escHtml(due.next)}</small></span></div>` : ''}
+        ${d.id ? '<div class="m-hint">بتعدّل شحنة محفوظة.</div>' : ''}
+        <div class="m-grid2"><label class="m-lbl-col">تاريخ الشحن<input class="m-field" type="date" value="${escHtml(d.date || '')}" ${ro} onchange="elecData.draft.date=this.value; saveElecLocal(); mRenderElec()"></label>
+            <label class="m-lbl-col">الرصيد المستهدف لكل عداد<input class="m-field" type="number" inputmode="decimal" value="${elecNum(d.target)}" ${ro} onchange="elecData.draft.target=elecNum(this.value); saveElecLocal(); mRenderElec()"></label></div>
+        ${c.rows.map(r => `<div class="m-card"><div class="m-row" style="border:0;padding:0 0 8px;"><div class="m-grow"><b>${escHtml(r.floor)}</b><small>عداد ${escHtml(r.meter)}</small></div><div class="m-qty"><b style="font-size:19px;">${mMoney(r.newBal)}</b><small>${r.manual ? 'شحن (اتكتب باليد)' : 'شحن'}</small></div></div>
+            <div class="m-grid3" style="text-align:right;"><label class="m-lbl-col">الرصيد الحالي<input class="m-field" type="number" inputmode="decimal" value="${r.current === 0 && d.rows[r.idx].current === '' ? '' : r.current}" ${ro} onchange="updateElecRow(${r.idx}, 'current', this.value); mRenderElec()"></label>
+            <label class="m-lbl-col">الشحن<input class="m-field" type="number" inputmode="decimal" value="${r.manual ? r.newBal : ''}" placeholder="${mMoney(r.auto)}" ${ro} onchange="updateElecRow(${r.idx}, 'manualNew', this.value); mRenderElec()"></label>
+            <label class="m-lbl-col">المديونية<input class="m-field" type="number" inputmode="decimal" value="${r.debt}" ${ro} onchange="updateElecRow(${r.idx}, 'debt', this.value); mRenderElec()"></label></div></div>`).join('')}
+        <div class="m-card"><div class="m-row"><span class="m-lbl">إجمالي الشحن</span><b>${mMoney(c.totalCharge)}</b></div><div class="m-row"><span class="m-lbl">المديونيات</span><b>${mMoney(c.totalDebt)}</b></div><div class="m-row"><span class="m-lbl">الرسوم${c.feeFixed ? '' : ` (${c.feePct}%)`}</span><b>${mMoney(c.fee)}</b></div></div>
+        <div class="m-hero"><small>المطلوب تحويله</small><b>${mMoney(c.final)} <span>ج.م</span></b></div>
+        <div class="m-acts admin-only" style="grid-template-columns:2fr 1fr;"><button type="button" class="m-gold-btn" onclick="saveElecCharge(); mRenderElec()">${d.id ? 'حفظ التعديل' : 'حفظ الشحنة'}</button><button type="button" class="m-line-btn" onclick="newElecCharge(); mRenderElec()">شحنة جديدة</button></div>
+        <div class="m-lbl">الشحنات السابقة</div>
+        <div class="m-card" style="padding:0 14px;">${hist.map(h => { const hc = computeElec(h, elecData.meters); return `<div class="m-row"><button type="button" class="m-grow m-plain" onclick="openElecCharge(${h.id}); mRenderElec(); document.querySelector('.content-body').scrollTop=0;"><b>${escHtml(h.date || '')}</b><small>${mMoney(hc.final)} ج.م · اضغط للفتح</small></button><button type="button" class="m-small-btn" onclick="printElecCharge(${h.id})">طباعة</button></div>`; }).join('') || '<div class="m-empty">مفيش شحنات محفوظة لسه</div>'}</div>
+    </div>`;
+    mIcons(pane);
+}
+
+// ---------- custody: purchase requests (طلبات الشراء) ----------
+function mRenderPreq() {
+    const pane = document.getElementById('pane-m-preq');
+    if (!pane) return;
+    M.pTab = M.pTab || 'cur';
+    const d = preqDraft(), ro = currentUserRole === 'viewer' ? 'readonly' : '';
+    const f = (label, field, type) => `<label class="m-lbl-col">${label}<input class="m-field" type="${type || 'text'}" value="${escHtml(d[field] == null ? '' : d[field])}" ${ro} onchange="onPreqField('${field}', this.value)"></label>`;
+    let body;
+    if (M.pTab === 'cur') {
+        body = `${d.id ? `<div class="m-hint">بتعدّل أمر رقم ${escHtml(d.no)}.</div>` : ''}
+            <div class="m-card"><div class="m-grid2">${f('رقم الأمر', 'no', 'number')}${f('التاريخ', 'date', 'date')}${f('ميعاد التسليم', 'delivery')}${f('مكان التسليم', 'place')}</div>
+            <details class="m-details"><summary>مِن / إلى والتوقيعات</summary><div class="m-grid2" style="margin-top:8px;">${f('مِن (الاسم)', 'fromName')}${f('الوظيفة', 'fromPos')}${f('إلى (الاسم)', 'toName')}${f('الوظيفة', 'toPos')}${f('توقيع 1', 'sig1')}${f('توقيع 2', 'sig2')}</div></details></div>
+            ${d.items.map((it, i) => `<div class="m-card"><div class="m-row" style="border:0;padding:0 0 6px;"><b>بند ${i + 1}</b><span><b id="m-preq-line-${i}">${preqLineTotal(it) ? mMoney(preqLineTotal(it)) + ' ج.م' : '—'}</b>
+                <button type="button" class="m-small-btn admin-only" style="margin-inline-start:8px;" onclick="removePreqItem(${i}); mRenderPreq()" aria-label="حذف البند">${mIco('x', 16)}</button></span></div>
+                <label class="m-lbl-col">البيان<input class="m-field" value="${escHtml(it.desc)}" ${ro} oninput="onPreqItem(${i}, 'desc', this.value)"></label>
+                <div class="m-grid3" style="text-align:right;margin-top:6px;"><label class="m-lbl-col">العدد<input class="m-field" type="number" inputmode="decimal" value="${it.qty === '' || it.qty == null ? '' : it.qty}" ${ro} oninput="onPreqItem(${i}, 'qty', this.value); mPreqTotals()"></label>
+                <label class="m-lbl-col">السعر<input class="m-field" type="number" inputmode="decimal" value="${it.price === '' || it.price == null ? '' : it.price}" ${ro} oninput="onPreqItem(${i}, 'price', this.value); mPreqTotals()"></label>
+                <label class="m-lbl-col">السبب<input class="m-field" value="${escHtml(it.reason)}" ${ro} oninput="onPreqItem(${i}, 'reason', this.value)"></label></div></div>`).join('')}
+            <button type="button" class="m-dash-btn admin-only" onclick="addPreqItem(); mRenderPreq()">+ إضافة بند</button>
+            <div class="m-hero"><small>إجمالي الأمر</small><b><span id="m-preq-grand">${mMoney(preqGrand(d))}</span> <span>ج.م</span></b></div>
+            <div class="m-acts admin-only" style="grid-template-columns:2fr 1fr;"><button type="button" class="m-gold-btn" onclick="savePurchaseReq(); mRenderPreq()">${d.id ? 'حفظ التعديل' : 'حفظ الأمر'}</button><button type="button" class="m-line-btn" onclick="newPurchaseReq(); mRenderPreq()">أمر جديد</button></div>`;
+    } else {
+        body = (purchaseReqs.history || []).map(h => `<div class="m-card"><div class="m-row" style="border:0;padding:0;"><div class="m-grow"><b>أمر رقم ${escHtml(h.no)}</b><small>${escHtml(h.date || '')} · ${(h.items || []).length} بند</small></div><b>${mMoney(h.total)} ج.م</b></div>
+            <div class="m-chips" style="margin-top:8px;"><button type="button" class="m-chip" onclick="openPurchaseReq(${h.id}); M.pTab='cur'; mRenderPreq()">فتح وتعديل</button><button type="button" class="m-chip" onclick="printPurchaseReq(${h.id})">طباعة</button><button type="button" class="m-chip" onclick="exportPurchaseReqExcel(${h.id})">إكسل</button><button type="button" class="m-chip admin-only" onclick="deletePurchaseReq(${h.id}); mRenderPreq()">حذف</button></div></div>`).join('') || '<div class="m-card m-empty">مفيش أوامر محفوظة لسه</div>';
+    }
+    pane.innerHTML = `<div class="m-stack"><div class="m-seg" style="grid-template-columns:repeat(2,minmax(0,1fr));"><button type="button" class="${M.pTab === 'cur' ? 'on' : ''}" onclick="M.pTab='cur'; mRenderPreq()">الأمر الحالي</button><button type="button" class="${M.pTab === 'hist' ? 'on' : ''}" onclick="M.pTab='hist'; mRenderPreq()">الأوامر السابقة (${(purchaseReqs.history || []).length})</button></div>${body}</div>`;
+    mIcons(pane);
+}
+function mPreqTotals() {
+    const d = preqDraft();
+    d.items.forEach((it, i) => { const el = document.getElementById('m-preq-line-' + i); if (el) el.textContent = preqLineTotal(it) ? mMoney(preqLineTotal(it)) + ' ج.م' : '—'; });
+    const g = document.getElementById('m-preq-grand'); if (g) g.textContent = mMoney(preqGrand(d));
+}
+
+// ---------- phone notifications ----------
+// Shown by the phone itself (through the service worker) while the program is open or in the background:
+// a new staff request, a supplier installment due within the week, the electricity charge due.
+// When the program is fully closed nothing can arrive yet: that needs a push server (not set up).
+function mNotify(title, body, tag) {
+    try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const opts = { body, tag: tag || 'cg', icon: 'assets/pwa_icon_192.png', badge: 'assets/pwa_icon_192.png', lang: 'ar', dir: 'rtl', renotify: true };
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+            navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.showNotification(title, opts); else new Notification(title, opts); }).catch(() => { try { new Notification(title, opts); } catch (e) {} });
+        } else new Notification(title, opts);
+    } catch (e) {}
+}
+function mTestNotify() {
+    if (!('Notification' in window)) { showToast('المتصفح ده مابيدعمش الإشعارات. ثبّت البرنامج من Chrome وجرّب تاني.', 'warning'); return; }
+    const go = () => mNotify('تجربة إشعارات إدارة المرافق', 'لو شايف الرسالة دي يبقى الإشعارات شغالة ✓', 'cg-test');
+    if (Notification.permission === 'granted') { go(); showToast('اتبعت إشعار تجربة', 'success'); return; }
+    if (Notification.permission === 'denied') { showToast('الإشعارات مقفولة للبرنامج ده. افتحها من إعدادات الموبايل ← التطبيقات ← إدارة المرافق ← الإشعارات.', 'warning'); return; }
+    Notification.requestPermission().then(p => { if (p === 'granted') { go(); showToast('الإشعارات اتفعّلت', 'success'); } else showToast('الإشعارات ماتفعّلتش', 'warning'); });
+}
+// once a day: supplier installments due within the week and the electricity charge
+function mDailyReminders() {
+    try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const today = localTodayStr(), key = 'buffet_v9_notified_' + today;
+        if (localStorage.getItem(key)) return;
+        const due = typeof getDueSupplierInstallments === 'function' ? getDueSupplierInstallments() : [];
+        if (due.length) mNotify(`${due.length} قسط مورد مستحق قريب`, due.slice(0, 3).map(x => `${x.po.supplier || x.po.item} · ${x.inst.date}`).join('\n'), 'cg-due');
+        const e = typeof getElecDueInfo === 'function' ? getElecDueInfo() : null;
+        if (e && e.left <= 1) mNotify('شحن الكهرباء', e.left < 0 ? `الشحنة متأخرة ${-e.left} يوم` : (e.left === 0 ? 'ميعاد الشحن النهارده' : 'ميعاد الشحن بكرة'), 'cg-elec');
+        localStorage.setItem(key, '1');
+    } catch (e) {}
+}
+
+// ---------- custody: new movement from the phone (one sheet: type, amount, description, invoice photo) ----------
+// A movement never closes the old ones: «منصرف» is money paid from the custody, «وارد» is a transfer that adds to it.
+function mCustodyAddSheet() {
+    if (!mCanEdit()) return;
+    const recent = [...new Set(custodyTransactions.slice().reverse().filter(r => Number(r.outflow) > 0).map(r => String(r.desc || '').trim()).filter(Boolean))].slice(0, 8);
+    mSheetOpen('custody-add', `<div class="m-title">حركة عهدة جديدة</div>
+        <div class="m-seg" style="grid-template-columns:repeat(2,minmax(0,1fr));" id="m-ca-type"><button type="button" class="on" data-t="outflow" onclick="mCaType(this)">منصرف (دفعت)</button><button type="button" data-t="inflow" onclick="mCaType(this)">وارد (تحويل جالي)</button></div>
+        <label class="m-lbl-col" style="margin-top:10px;">المبلغ (ج.م)<input class="m-field m-big-num" id="m-ca-amt" type="number" inputmode="decimal" min="0" placeholder="0"></label>
+        <label class="m-lbl-col" style="margin-top:8px;">البيان<input class="m-field" id="m-ca-desc" placeholder="مثال: صيانة حمامات الدور الثامن"></label>
+        <div class="m-chips" id="m-ca-sugg" style="margin-top:8px;">${recent.map(d => `<button type="button" class="m-chip" data-d="${escHtml(d)}" onclick="document.getElementById('m-ca-desc').value=this.dataset.d" style="font-size:12px;">${escHtml(d.length > 28 ? d.slice(0, 28) + '…' : d)}</button>`).join('')}</div>
+        <label class="m-lbl-col" id="m-ca-plan-w" style="margin-top:8px;display:none;">التحويل ده علشان إيه؟ (اختياري، افصل بـ +)<input class="m-field" id="m-ca-plan" placeholder="مثال: كهرباء + صيانة أسانسير"></label>
+        <div class="m-grid2" style="margin-top:8px;"><label class="m-lbl-col">التاريخ<input class="m-field" id="m-ca-date" type="date" value="${localTodayStr()}"></label><label class="m-lbl-col">ملاحظات<input class="m-field" id="m-ca-notes"></label></div>
+        <label class="m-photo" id="m-ca-photo-w">${mIco('camera', 22)}<span id="m-ca-photo-l">صوّر الفاتورة أو اختار ملف (اختياري)</span><input type="file" id="m-ca-file" accept="image/*,application/pdf" capture="environment" hidden onchange="document.getElementById('m-ca-photo-l').textContent = this.files[0] ? '✓ ' + this.files[0].name : 'صوّر الفاتورة أو اختار ملف (اختياري)'"></label>
+        <button type="button" class="m-gold-btn" onclick="mCustodyAddSave()">حفظ الحركة</button>`, { type: 'outflow' });
+    setTimeout(() => { const i = document.getElementById('m-ca-amt'); if (i) i.focus(); }, 200);
+}
+function mCaType(btn) {
+    M.sheetData.type = btn.dataset.t;
+    btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+    const inflow = btn.dataset.t === 'inflow';
+    document.getElementById('m-ca-plan-w').style.display = inflow ? '' : 'none';
+    document.getElementById('m-ca-sugg').style.display = inflow ? 'none' : '';
+    document.getElementById('m-ca-photo-w').style.display = inflow ? 'none' : '';
+}
+function mCustodyAddSave() {
+    if (!mCanEdit()) return;
+    const sd = M.sheetData; if (!sd) return;
+    const amt = Number(document.getElementById('m-ca-amt').value) || 0;
+    const desc = document.getElementById('m-ca-desc').value.trim();
+    if (!amt) { showToast('اكتب المبلغ', 'warning'); return; }
+    if (!desc) { showToast('اكتب البيان', 'warning'); return; }
+    const date = document.getElementById('m-ca-date').value || localTodayStr();
+    const notes = document.getElementById('m-ca-notes').value.trim();
+    const plan = (document.getElementById('m-ca-plan').value || '').trim();
+    const id = Math.max(Date.now(), (custodyTransactions.length ? Math.max(...custodyTransactions.map(r => Number(r.id) || 0)) : 0) + 1);
+    const row = { id, date, desc, inflow: sd.type === 'inflow' ? amt : 0, outflow: sd.type === 'outflow' ? amt : 0, notes, savedAt: new Date().toISOString() };
+    if (sd.type === 'inflow' && plan) row.plannedItems = plan.split(/\s*(?:\+|،|,|-)\s*/).map(s => s.trim()).filter(Boolean);
+    const file = (document.getElementById('m-ca-file').files || [])[0];
+    custodyTransactions.push(row);
+    const finish = () => {
+        if (typeof populateCustodyFilterDropdowns === 'function') populateCustodyFilterDropdowns(recalculateCustodyBalances());
+        mSheetClose(); M.cTab = 'ledger'; M.cFilter = 'all';
+        persistState();
+        showToast(`اتسجّلت الحركة${file && sd.type === 'outflow' ? ' بالفاتورة' : ''} والرصيد اتحدّث`, 'success');
+    };
+    if (file && sd.type === 'outflow') {
+        const reader = new FileReader();
+        reader.onload = ev => {
+            custodyInvoicesMap[id] = { name: `فاتورة_عهدة_رقم_${custodyTransactions.findIndex(r => r.id === id) + 1}`, originalName: file.name, mimeType: file.type || 'image/jpeg', dataUrl: ev.target.result, savedAt: new Date().toISOString() };
+            finish();
+        };
+        reader.onerror = finish;
+        reader.readAsDataURL(file);
+    } else finish();
 }
 
 </script>

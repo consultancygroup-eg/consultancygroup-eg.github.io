@@ -3415,3 +3415,8 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
 .m-due { display: flex; align-items: center; gap: 10px; border-color: var(--primary-fill); background: var(--primary-light); color: var(--primary); }
 .m-due span { display: flex; flex-direction: column; color: var(--text-primary); }
 .m-due small { font-size: 12px; color: var(--text-muted); }
+.m-po-line { font-size: 15px; font-weight: 800; color: var(--primary); white-space: nowrap; }
+.m-details summary { cursor: pointer; font-size: 14px; font-weight: 800; color: var(--primary); margin-top: 10px; }
+.m-grid3 .m-field { padding: 0 8px; }
+.m-big-num { height: 58px; font-size: 26px; font-weight: 800; text-align: center; }
+.m-photo { margin-top: 10px; min-height: 54px; border: 1px dashed var(--primary-fill); border-radius: 10px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 800; cursor: pointer; padding: 6px 10px; text-align: center; }
