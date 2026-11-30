@@ -3434,3 +3434,22 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
 #cg-update-bar { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 100000; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 20px; border: 0; border-radius: 10px; background: var(--primary-fill); color: #1b1a17; font-family: inherit; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); cursor: pointer; max-width: calc(100% - 24px); }
 #cg-update-bar b { font-size: 15px; font-weight: 800; }
 #cg-update-bar span { font-size: 12px; font-weight: 700; }
+/* phone home screen: wide cards with the company star in the background */
+body.cg-m #app-home-portal { align-items: flex-start !important; padding: 16px !important; background: #14130f !important; }
+body.cg-m #app-home-portal > div { padding: 0 !important; }
+body.cg-m #app-home-portal .portal-cards-grid,
+body.cg-m #app-home-portal p,
+body.cg-m #app-home-portal .portal-lang-btn { display: none !important; }
+body.cg-m #app-home-portal img { max-height: 54px; width: auto; }
+body.cg-m #app-home-portal > div > div:first-child { margin-bottom: 14px !important; }
+body.cg-m #m-portal-cards { flex-direction: column; gap: 12px; }
+.m-pc { position: relative; overflow: hidden; min-height: 128px; border-radius: 12px; border: 1px solid #3a352b; background: linear-gradient(135deg, #2a261e 0%, #1b1915 100%); display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: #f4efe3; font-family: inherit; text-align: right; width: 100%; cursor: pointer; }
+.m-pc:active { border-color: #d9aa28; }
+.m-pc-star { position: absolute; left: -30px; top: -20px; width: 170px; height: 170px; opacity: 0.10; pointer-events: none; }
+.m-pc-ic { width: 56px; height: 56px; border-radius: 14px; background: var(--primary-fill); color: #1b1a17; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+.m-pc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; position: relative; }
+.m-pc-tx b { font-size: 19px; font-weight: 800; line-height: 1.3; }
+.m-pc-tx small { font-size: 12px; color: #a8a396; line-height: 1.4; }
+.m-pc-tx span { font-size: 13px; font-weight: 800; color: #d9aa28; line-height: 1.4; }
+.m-pc > svg:last-child { color: #a8a396; position: relative; flex-shrink: 0; }
+body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13px; }

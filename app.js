@@ -2478,6 +2478,7 @@ function renderAllNow() {
         if (fn) fn();
         if (!String(activeTab).startsWith('m-')) { const pane = document.getElementById(`pane-${activeTab}`); if (window.lucide && pane) window.lucide.createIcons({ root: pane }); }
         mAfterSwitch();
+        mRenderPortal();
         return;
     }
     updateCycleDropdown();
@@ -4762,6 +4763,7 @@ function printIssueVoucherBatch(batchItems, floor, date, recipient, notes) {
 
 function openHomePortal() {
     const portal = document.getElementById('app-home-portal');
+    if (typeof mRenderPortal === 'function') mRenderPortal();
     if (portal) {
         portal.style.display = 'flex';
         translateDOMNodes(currentLang);
@@ -12807,7 +12809,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 9';
+const APP_BUILD = '2026-11-30 · 10';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13618,6 +13620,7 @@ function mInit() {
     if (logo && typeof COMPANY_LOGO_DARK_URI === 'string') logo.src = COMPANY_LOGO_DARK_URI;
     mInitPull();
     mInitSheetDrag();
+    mRenderPortal();
     setTimeout(mDailyReminders, 8000); // after the cloud data has arrived
 }
 function mIco(name, size) { return `<i data-lucide="${name}"${size ? ` style="width:${size}px;height:${size}px;"` : ''}></i>`; }
@@ -14715,4 +14718,32 @@ if ('serviceWorker' in navigator) {
         bar.onclick = () => location.reload();
         document.body.appendChild(bar);
     });
+}
+
+// ---------- phone home screen: wide cards (idea 3, chosen 30 Nov 2026) ----------
+const M_STAR_SVG = '<svg class="m-pc-star" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="#d9aa28" stroke-width="0.8"></circle><polygon points="16.0,3.5 20.3,27.7 8.0,6.4 26.8,22.2 3.7,13.8 28.3,13.8 5.2,22.2 24.0,6.4 11.7,27.7" fill="none" stroke="#d9aa28" stroke-width="0.7"></polygon></svg>';
+function mRenderPortal() {
+    const box = document.getElementById('m-portal-cards');
+    if (!box || !mIsOn()) return;
+    let buffet = '', custody = '', assets = '', hq = '';
+    try {
+        const stock = getStockBalances('CURRENT');
+        const low = inventory.filter(it => stockOf(stock, it).available <= (Number(it.minLimit) || 0)).length;
+        const pend = typeof staffPending !== 'undefined' ? staffPending.length : 0;
+        buffet = [pend ? `${pend} طلبات مستنية` : 'مفيش طلبات مستنية', low ? `${low} نواقص` : ''].filter(Boolean).join(' · ');
+    } catch (e) {}
+    try {
+        const rows = recalculateCustodyBalances();
+        const bal = rows.length ? rows[rows.length - 1].balance : 0;
+        const due = typeof getDueSupplierInstallments === 'function' ? getDueSupplierInstallments().length : 0;
+        custody = `رصيد ${mMoney(bal)} ج.م${due ? ` · ${due} قسط مستحق` : ''}`;
+    } catch (e) {}
+    try { assets = `${mNum(furnitureInventory.reduce((a, it) => a + FURN_FLOORS.reduce((b, f) => b + (Number((it.floors || {})[f]) || 0), 0), 0))} قطعة · ${deptLayout.length} مكتب وقسم`; } catch (e) {}
+    try { const m = hqInventory.filter(i => i.status === 'يحتاج صيانة').length; hq = `${hqInventory.length} صنف${m ? ` · ${m} محتاج صيانة` : ''}`; } catch (e) {}
+    const card = (sec, ic, title, sub, live) => `<button type="button" class="m-pc" onclick="enterPortalSection('${sec}')">${M_STAR_SVG}<span class="m-pc-ic">${mIco(ic, 26)}</span><span class="m-pc-tx"><b>${title}</b><small>${sub}</small><span>${escHtml(live)}</span></span>${mIco('chevron-left', 20)}</button>`;
+    box.innerHTML = card('buffet', 'coffee', 'مصروفات البوفيه', 'مخزن وصرف وطلبات الموظفين', buffet)
+        + card('custody', 'wallet', 'العهدة', 'حركات وفواتير وتحويلات الموردين', custody)
+        + card('furniture', 'armchair', 'جرد أصول الشركة', 'الأدوار 4 لـ 9 والمكاتب والأقسام', assets)
+        + card('hq', 'landmark', 'مقر الإدارة العليا', 'تجهيزات خاصة', hq);
+    mIcons(box);
 }

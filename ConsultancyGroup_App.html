@@ -3495,6 +3495,25 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
 #cg-update-bar { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 100000; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 20px; border: 0; border-radius: 10px; background: var(--primary-fill); color: #1b1a17; font-family: inherit; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); cursor: pointer; max-width: calc(100% - 24px); }
 #cg-update-bar b { font-size: 15px; font-weight: 800; }
 #cg-update-bar span { font-size: 12px; font-weight: 700; }
+/* phone home screen: wide cards with the company star in the background */
+body.cg-m #app-home-portal { align-items: flex-start !important; padding: 16px !important; background: #14130f !important; }
+body.cg-m #app-home-portal > div { padding: 0 !important; }
+body.cg-m #app-home-portal .portal-cards-grid,
+body.cg-m #app-home-portal p,
+body.cg-m #app-home-portal .portal-lang-btn { display: none !important; }
+body.cg-m #app-home-portal img { max-height: 54px; width: auto; }
+body.cg-m #app-home-portal > div > div:first-child { margin-bottom: 14px !important; }
+body.cg-m #m-portal-cards { flex-direction: column; gap: 12px; }
+.m-pc { position: relative; overflow: hidden; min-height: 128px; border-radius: 12px; border: 1px solid #3a352b; background: linear-gradient(135deg, #2a261e 0%, #1b1915 100%); display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: #f4efe3; font-family: inherit; text-align: right; width: 100%; cursor: pointer; }
+.m-pc:active { border-color: #d9aa28; }
+.m-pc-star { position: absolute; left: -30px; top: -20px; width: 170px; height: 170px; opacity: 0.10; pointer-events: none; }
+.m-pc-ic { width: 56px; height: 56px; border-radius: 14px; background: var(--primary-fill); color: #1b1a17; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+.m-pc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; position: relative; }
+.m-pc-tx b { font-size: 19px; font-weight: 800; line-height: 1.3; }
+.m-pc-tx small { font-size: 12px; color: #a8a396; line-height: 1.4; }
+.m-pc-tx span { font-size: 13px; font-weight: 800; color: #d9aa28; line-height: 1.4; }
+.m-pc > svg:last-child { color: #a8a396; position: relative; flex-shrink: 0; }
+body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13px; }
 
 </style>
 
@@ -3670,9 +3689,12 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
                 </div>
             </div>
 
+            <!-- Phone: the 4 sections as wide cards with their live numbers (mRenderPortal in app.js) -->
+            <div id="m-portal-cards" class="m-only"></div>
+
             <!-- Language & Share Bar -->
             <div style="margin-top:1.75rem; display:flex; align-items:center; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
-                <button onclick="toggleLanguage()" class="btn btn-secondary portal-footer-btn">
+                <button onclick="toggleLanguage()" class="btn btn-secondary portal-footer-btn portal-lang-btn">
                     <span>🌐 English / عربي</span>
                 </button>
                 <button onclick="openShareModal()" class="btn btn-secondary portal-footer-btn">
@@ -8851,6 +8873,7 @@ function renderAllNow() {
         if (fn) fn();
         if (!String(activeTab).startsWith('m-')) { const pane = document.getElementById(`pane-${activeTab}`); if (window.lucide && pane) window.lucide.createIcons({ root: pane }); }
         mAfterSwitch();
+        mRenderPortal();
         return;
     }
     updateCycleDropdown();
@@ -11135,6 +11158,7 @@ function printIssueVoucherBatch(batchItems, floor, date, recipient, notes) {
 
 function openHomePortal() {
     const portal = document.getElementById('app-home-portal');
+    if (typeof mRenderPortal === 'function') mRenderPortal();
     if (portal) {
         portal.style.display = 'flex';
         translateDOMNodes(currentLang);
@@ -19180,7 +19204,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 9';
+const APP_BUILD = '2026-11-30 · 10';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -19991,6 +20015,7 @@ function mInit() {
     if (logo && typeof COMPANY_LOGO_DARK_URI === 'string') logo.src = COMPANY_LOGO_DARK_URI;
     mInitPull();
     mInitSheetDrag();
+    mRenderPortal();
     setTimeout(mDailyReminders, 8000); // after the cloud data has arrived
 }
 function mIco(name, size) { return `<i data-lucide="${name}"${size ? ` style="width:${size}px;height:${size}px;"` : ''}></i>`; }
@@ -21088,6 +21113,34 @@ if ('serviceWorker' in navigator) {
         bar.onclick = () => location.reload();
         document.body.appendChild(bar);
     });
+}
+
+// ---------- phone home screen: wide cards (idea 3, chosen 30 Nov 2026) ----------
+const M_STAR_SVG = '<svg class="m-pc-star" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="#d9aa28" stroke-width="0.8"></circle><polygon points="16.0,3.5 20.3,27.7 8.0,6.4 26.8,22.2 3.7,13.8 28.3,13.8 5.2,22.2 24.0,6.4 11.7,27.7" fill="none" stroke="#d9aa28" stroke-width="0.7"></polygon></svg>';
+function mRenderPortal() {
+    const box = document.getElementById('m-portal-cards');
+    if (!box || !mIsOn()) return;
+    let buffet = '', custody = '', assets = '', hq = '';
+    try {
+        const stock = getStockBalances('CURRENT');
+        const low = inventory.filter(it => stockOf(stock, it).available <= (Number(it.minLimit) || 0)).length;
+        const pend = typeof staffPending !== 'undefined' ? staffPending.length : 0;
+        buffet = [pend ? `${pend} طلبات مستنية` : 'مفيش طلبات مستنية', low ? `${low} نواقص` : ''].filter(Boolean).join(' · ');
+    } catch (e) {}
+    try {
+        const rows = recalculateCustodyBalances();
+        const bal = rows.length ? rows[rows.length - 1].balance : 0;
+        const due = typeof getDueSupplierInstallments === 'function' ? getDueSupplierInstallments().length : 0;
+        custody = `رصيد ${mMoney(bal)} ج.م${due ? ` · ${due} قسط مستحق` : ''}`;
+    } catch (e) {}
+    try { assets = `${mNum(furnitureInventory.reduce((a, it) => a + FURN_FLOORS.reduce((b, f) => b + (Number((it.floors || {})[f]) || 0), 0), 0))} قطعة · ${deptLayout.length} مكتب وقسم`; } catch (e) {}
+    try { const m = hqInventory.filter(i => i.status === 'يحتاج صيانة').length; hq = `${hqInventory.length} صنف${m ? ` · ${m} محتاج صيانة` : ''}`; } catch (e) {}
+    const card = (sec, ic, title, sub, live) => `<button type="button" class="m-pc" onclick="enterPortalSection('${sec}')">${M_STAR_SVG}<span class="m-pc-ic">${mIco(ic, 26)}</span><span class="m-pc-tx"><b>${title}</b><small>${sub}</small><span>${escHtml(live)}</span></span>${mIco('chevron-left', 20)}</button>`;
+    box.innerHTML = card('buffet', 'coffee', 'مصروفات البوفيه', 'مخزن وصرف وطلبات الموظفين', buffet)
+        + card('custody', 'wallet', 'العهدة', 'حركات وفواتير وتحويلات الموردين', custody)
+        + card('furniture', 'armchair', 'جرد أصول الشركة', 'الأدوار 4 لـ 9 والمكاتب والأقسام', assets)
+        + card('hq', 'landmark', 'مقر الإدارة العليا', 'تجهيزات خاصة', hq);
+    mIcons(box);
 }
 
 </script>
