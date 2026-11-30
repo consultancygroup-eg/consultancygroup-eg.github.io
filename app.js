@@ -2875,12 +2875,12 @@ function renderSmartTerminal() {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="color: var(--text-muted);">${idx + 1}</td>
+            <td style="color: var(--text-muted); text-align: center;">${idx + 1}</td>
             <td>
-                <input type="text" class="table-input" value="${trText(item.name)}" onchange="updateItemField(${item.id}, 'name', this.value)" style="font-weight: 700; min-width: 150px;">
+                <input type="text" class="table-input" value="${trText(item.name)}" onchange="updateItemField(${item.id}, 'name', this.value)" style="font-weight: 700; width: 100%; min-width: 0;">
             </td>
             <td style="text-align: center;">
-                <div class="stepper-control">
+                <div class="stepper-control" style="margin: 0 auto;">
                     <button type="button" class="stepper-btn" onclick="stepTerminalQty(${item.id}, -1)">−</button>
                     <input type="number" min="0" max="${Math.max(0, available)}" placeholder="0" data-item-id="${item.id}" data-max="${available}" class="stepper-input terminal-qty-field" oninput="calculateTerminalSummary()">
                     <button type="button" class="stepper-btn" onclick="stepTerminalQty(${item.id}, 1)">+</button>
@@ -2888,7 +2888,7 @@ function renderSmartTerminal() {
             </td>
             <td style="text-align: center; font-weight: 800; color: ${available <= 0 ? 'var(--danger)' : 'var(--primary)'};">${available}</td>
             <td style="text-align: center; color: var(--text-muted);">${trText(item.unit)}</td>
-            <td><span class="badge badge-secondary">${trText(item.cat)}</span></td>
+            <td style="text-align: center;"><span class="badge badge-secondary">${trText(item.cat)}</span></td>
         `;
         tbody.appendChild(tr);
     });
@@ -12810,7 +12810,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 11';
+const APP_BUILD = '2026-11-30 · 12';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;

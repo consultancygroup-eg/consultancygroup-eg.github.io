@@ -3514,6 +3514,12 @@ body.cg-m #m-portal-cards { flex-direction: column; gap: 12px; }
 .m-pc-tx span { font-size: 13px; font-weight: 800; color: #d9aa28; line-height: 1.4; }
 .m-pc > svg:last-child { color: #a8a396; position: relative; flex-shrink: 0; }
 body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13px; }
+/* issuing table (computer): fixed, even column widths (30 Nov 2026) */
+.terminal-table { table-layout: fixed; width: 100%; }
+.terminal-table td, .terminal-table th { overflow: hidden; text-overflow: ellipsis; }
+/* issuing table (computer): fixed, even column widths (30 Nov 2026) */
+.terminal-table { table-layout: fixed; width: 100%; }
+.terminal-table td, .terminal-table th { overflow: hidden; text-overflow: ellipsis; }
 
 </style>
 
@@ -4321,15 +4327,15 @@ body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13
                             </div>
 
                             <div class="table-responsive" style="max-height: 440px; overflow-y: auto;">
-                                <table class="data-table">
+                                <table class="data-table terminal-table">
                                     <thead>
                                         <tr>
-                                            <th style="width: 40px;">#</th>
-                                            <th data-i18n="thItemName" style="width: 230px;">اسم الصنف</th>
-                                            <th style="text-align: center; width: 170px;">الكمية المنصرفة</th>
-                                            <th style="text-align: center;" data-i18n="thRemaining">الرصيد المتاح</th>
-                                            <th style="text-align: center;" data-i18n="thUnit">الوحدة</th>
-                                            <th data-i18n="thCategory">الفئة</th>
+                                            <th style="width: 5%; text-align: center;">#</th>
+                                            <th data-i18n="thItemName" style="width: 27%;">اسم الصنف</th>
+                                            <th style="text-align: center; width: 20%;">الكمية المنصرفة</th>
+                                            <th style="text-align: center; width: 15%;" data-i18n="thRemaining">الرصيد المتاح</th>
+                                            <th style="text-align: center; width: 13%;" data-i18n="thUnit">الوحدة</th>
+                                            <th style="text-align: center; width: 20%;" data-i18n="thCategory">الفئة</th>
                                         </tr>
                                     </thead>
                                     <tbody id="terminal-items-body"></tbody>
@@ -9270,12 +9276,12 @@ function renderSmartTerminal() {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td style="color: var(--text-muted);">${idx + 1}</td>
+            <td style="color: var(--text-muted); text-align: center;">${idx + 1}</td>
             <td>
-                <input type="text" class="table-input" value="${trText(item.name)}" onchange="updateItemField(${item.id}, 'name', this.value)" style="font-weight: 700; min-width: 150px;">
+                <input type="text" class="table-input" value="${trText(item.name)}" onchange="updateItemField(${item.id}, 'name', this.value)" style="font-weight: 700; width: 100%; min-width: 0;">
             </td>
             <td style="text-align: center;">
-                <div class="stepper-control">
+                <div class="stepper-control" style="margin: 0 auto;">
                     <button type="button" class="stepper-btn" onclick="stepTerminalQty(${item.id}, -1)">−</button>
                     <input type="number" min="0" max="${Math.max(0, available)}" placeholder="0" data-item-id="${item.id}" data-max="${available}" class="stepper-input terminal-qty-field" oninput="calculateTerminalSummary()">
                     <button type="button" class="stepper-btn" onclick="stepTerminalQty(${item.id}, 1)">+</button>
@@ -9283,7 +9289,7 @@ function renderSmartTerminal() {
             </td>
             <td style="text-align: center; font-weight: 800; color: ${available <= 0 ? 'var(--danger)' : 'var(--primary)'};">${available}</td>
             <td style="text-align: center; color: var(--text-muted);">${trText(item.unit)}</td>
-            <td><span class="badge badge-secondary">${trText(item.cat)}</span></td>
+            <td style="text-align: center;"><span class="badge badge-secondary">${trText(item.cat)}</span></td>
         `;
         tbody.appendChild(tr);
     });
@@ -19205,7 +19211,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 11';
+const APP_BUILD = '2026-11-30 · 12';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
