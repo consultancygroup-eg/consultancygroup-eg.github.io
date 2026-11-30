@@ -18902,7 +18902,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-29 · 4';
+const APP_BUILD = '2026-11-30 · 1';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -19286,6 +19286,7 @@ function renderStaffView() {
                 <div class="staff-nm">${staffEsc(p.name)}${st}</div>
                 <div class="staff-ctl admin-only">
                     <select class="form-control" onchange="staffSet('${p.id}','floor',this.value)" aria-label="دور ${staffEsc(p.name)}">${floorOpts(f)}</select>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="staffSendLink('${p.id}')" title="بيفتح واتساب ويبعت له رابط التطبيق باسمه">إرسال رابط</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="staffToggleLeave('${p.id}')">${p.leave ? 'رجع' : 'إجازة'}</button>
                     ${staffPwSet.has(p.id) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="staffResetPw('${p.id}')" title="لو نسي الباسورد: يختار واحد جديد أول ما يفتح">مسح الباسورد</button>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm staff-del" onclick="staffDelete('${p.id}')" title="حذف">×</button>
@@ -19363,6 +19364,13 @@ function staffShareApp(how) {
     }
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
 }
+// One person's link: short, and WhatsApp shows a card titled «طلب صرف مرسل من إدارة المرافق» (from t/index.html).
+// It only picks the name on the login screen; the password is still asked (never the code, which skips it).
+function staffPersonLink(s) { return `${PUBLIC_WEB_URL}t/?${encodeURIComponent(s.id)}`; }
+function staffSendLink(id) {
+    const s = staffById(id); if (!s) return;
+    window.open('https://wa.me/?text=' + encodeURIComponent(staffPersonLink(s)), '_blank');
+}
 function staffResetPw(id) {
     const s = staffById(id); const ref = staffRef('staff_pw');
     if (!s || !ref) return;
@@ -19406,10 +19414,16 @@ function cgStaffLoginStart() {
     root.id = 'staff-app'; root.setAttribute('dir', 'rtl');
     document.body.appendChild(root);
     try { SL.dir = JSON.parse(localStorage.getItem('buffet_v9_staff_dir') || 'null'); } catch (e) {}
+    // Opened from a person's link (/t/?ID → ?app=staff&me=ID): their name is already picked
+    try {
+        const meId = new URLSearchParams(location.search).get('me') || '';
+        if (/^[A-Za-z0-9_-]{1,40}$/.test(meId)) { SL.pick = meId; history.replaceState(null, '', location.pathname + '?app=staff'); }
+    } catch (e) {}
     slRender();
     try {
         if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
         cloudDb = firebase.firestore(); cloudWorkspaceId = SECURE_WORKSPACE_ID;
+        if (SL.pick) slPick(SL.pick);
         staffRef('staff_view').doc('_directory').onSnapshot(doc => {
             if (!doc.exists) return;
             SL.dir = (doc.data() || {}).list || [];
