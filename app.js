@@ -2468,6 +2468,18 @@ function handleCycleChange(val) {
 // --- RENDERING PIPELINE ---
 function renderAll() { withDeptCalcMemo(renderAllNow); }
 function renderAllNow() {
+    // On the phone only the screen that is open is drawn (each screen is drawn again when it is opened anyway).
+    // Drawing all ~20 screens took about a second on a phone, on every change and every cloud update.
+    if (typeof mIsOn === 'function' && mIsOn()) {
+        updateCycleDropdown();
+        renderAlertCenter();
+        updateRecipientsDatalist();
+        const fn = TAB_RENDERERS[activeTab];
+        if (fn) fn();
+        if (!String(activeTab).startsWith('m-')) { const pane = document.getElementById(`pane-${activeTab}`); if (window.lucide && pane) window.lucide.createIcons({ root: pane }); }
+        mAfterSwitch();
+        return;
+    }
     updateCycleDropdown();
     renderKPIs();
     renderCharts();
@@ -12795,7 +12807,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 8';
+const APP_BUILD = '2026-11-30 · 9';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -14692,3 +14704,15 @@ function mPrintNow() {
     setTimeout(() => { document.title = prev; }, 500);
 }
 function mPrintClose() { const ov = document.getElementById('m-print'); if (ov) ov.classList.remove('open'); }
+
+// ---------- «فيه نسخة أحدث»: the service worker opens the saved copy at once and tells us when a newer one arrived ----------
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', ev => {
+        if (!ev.data || ev.data.type !== 'cg-updated' || document.getElementById('cg-update-bar')) return;
+        const bar = document.createElement('button');
+        bar.id = 'cg-update-bar'; bar.type = 'button'; bar.className = 'no-print';
+        bar.innerHTML = '<b>فيه نسخة أحدث من البرنامج</b><span>اضغط هنا للتحديث</span>';
+        bar.onclick = () => location.reload();
+        document.body.appendChild(bar);
+    });
+}

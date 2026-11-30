@@ -1,6 +1,7 @@
 // Service worker for the installed phone/laptop app (PWA).
-// Network first: when online the app always gets the newest version from the site, so nothing changes in
-// how updates work. The saved copy is only used when there is no internet, so the app still opens.
+// Fast open (30 Nov 2026): the saved copy opens at once, even with no internet, and the newest version is
+// downloaded in the background at the same time. When something changed, the open page is told and shows
+// «فيه نسخة أحدث» (one tap reloads it), so updates still arrive without sending files.
 // The data itself is not handled here: it stays in the browser storage and syncs through Firestore as before.
 const CACHE = 'cg-facility-v1';
 const CACHE_HOSTS = [self.location.host, 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -12,27 +13,42 @@ self.addEventListener('activate', (e) => {
         .then(() => self.clients.claim()));
 });
 
+function sameStamp(a, b) {
+    if (!a || !b) return false;
+    const k = r => (r.headers.get('etag') || '') + '|' + (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || '');
+    const ka = k(a), kb = k(b);
+    return ka !== '||' && ka === kb;
+}
+let notifyTimer = null;
+function tellUpdated() {
+    clearTimeout(notifyTimer);
+    // wait a moment so the page, script and styles are all new before offering the reload
+    notifyTimer = setTimeout(() => self.clients.matchAll({ type: 'window' }).then(list => list.forEach(c => c.postMessage({ type: 'cg-updated' }))), 2500);
+}
+
 self.addEventListener('fetch', (e) => {
     const req = e.request;
     if (req.method !== 'GET') return;
     const url = new URL(req.url);
     if (!CACHE_HOSTS.includes(url.host)) return; // Firestore and other live traffic go straight to the network
-    e.respondWith(
-        fetch(req, { cache: 'no-store' })
-            .then(res => {
-                if (res && (res.ok || res.type === 'opaque')) {
-                    const copy = res.clone();
-                    caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-                }
-                return res;
-            })
-            .catch(() => caches.match(req, { ignoreSearch: url.host === self.location.host })
-                .then(hit => hit || (req.mode === 'navigate' ? caches.match('./') : undefined))
-                .then(hit => hit || Response.error()))
-    );
+    const own = url.host === self.location.host;
+    e.respondWith(caches.open(CACHE).then(async cache => {
+        const key = own ? (req.mode === 'navigate' ? new Request(url.origin + url.pathname) : req) : req;
+        const cached = await cache.match(key, { ignoreSearch: own });
+        const fromNet = fetch(req, { cache: 'no-store' }).then(res => {
+            if (res && (res.ok || res.type === 'opaque')) {
+                if (own && cached && res.ok && !sameStamp(cached, res)) tellUpdated();
+                cache.put(key, res.clone()).catch(() => {});
+            }
+            return res;
+        });
+        if (cached) {
+            e.waitUntil(fromNet.catch(() => {})); // refresh in the background
+            return cached;
+        }
+        return fromNet.catch(() => Promise.resolve(req.mode === 'navigate' ? cache.match('./', { ignoreSearch: true }) : undefined).then(hit => hit || Response.error()));
+    }));
 });
-
-// A tap on a notification opens the program (or brings its open window to the front)
 self.addEventListener('notificationclick', (e) => {
     e.notification.close();
     e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {

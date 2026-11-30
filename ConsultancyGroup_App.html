@@ -3491,6 +3491,10 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
 .m-print-sizer { position: relative; margin: 0 auto; }
 .m-print-sizer iframe { position: absolute; top: 0; right: 0; width: 794px; height: 1123px; border: 0; background: #fff; transform-origin: top right; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
 .m-print-hint { flex-shrink: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); font-size: 12px; color: #d6ccb2; background: var(--brand-rail); text-align: center; line-height: 1.5; }
+/* «فيه نسخة أحدث» bar (from the service worker) */
+#cg-update-bar { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 100000; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 20px; border: 0; border-radius: 10px; background: var(--primary-fill); color: #1b1a17; font-family: inherit; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); cursor: pointer; max-width: calc(100% - 24px); }
+#cg-update-bar b { font-size: 15px; font-weight: 800; }
+#cg-update-bar span { font-size: 12px; font-weight: 700; }
 
 </style>
 
@@ -8837,6 +8841,18 @@ function handleCycleChange(val) {
 // --- RENDERING PIPELINE ---
 function renderAll() { withDeptCalcMemo(renderAllNow); }
 function renderAllNow() {
+    // On the phone only the screen that is open is drawn (each screen is drawn again when it is opened anyway).
+    // Drawing all ~20 screens took about a second on a phone, on every change and every cloud update.
+    if (typeof mIsOn === 'function' && mIsOn()) {
+        updateCycleDropdown();
+        renderAlertCenter();
+        updateRecipientsDatalist();
+        const fn = TAB_RENDERERS[activeTab];
+        if (fn) fn();
+        if (!String(activeTab).startsWith('m-')) { const pane = document.getElementById(`pane-${activeTab}`); if (window.lucide && pane) window.lucide.createIcons({ root: pane }); }
+        mAfterSwitch();
+        return;
+    }
     updateCycleDropdown();
     renderKPIs();
     renderCharts();
@@ -19164,7 +19180,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 8';
+const APP_BUILD = '2026-11-30 · 9';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -21061,6 +21077,18 @@ function mPrintNow() {
     setTimeout(() => { document.title = prev; }, 500);
 }
 function mPrintClose() { const ov = document.getElementById('m-print'); if (ov) ov.classList.remove('open'); }
+
+// ---------- «فيه نسخة أحدث»: the service worker opens the saved copy at once and tells us when a newer one arrived ----------
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', ev => {
+        if (!ev.data || ev.data.type !== 'cg-updated' || document.getElementById('cg-update-bar')) return;
+        const bar = document.createElement('button');
+        bar.id = 'cg-update-bar'; bar.type = 'button'; bar.className = 'no-print';
+        bar.innerHTML = '<b>فيه نسخة أحدث من البرنامج</b><span>اضغط هنا للتحديث</span>';
+        bar.onclick = () => location.reload();
+        document.body.appendChild(bar);
+    });
+}
 
 </script>
 
