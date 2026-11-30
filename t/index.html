@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -20,12 +20,12 @@
 (function () {
     var id = (location.search || '').replace(/^\?/, '').split('&')[0].replace(/^s=/, '');
     id = /^[A-Za-z0-9_-]{1,40}$/.test(id) ? id : '';
-    location.replace('../?app=staff' + (id ? '&me=' + encodeURIComponent(id) : ''));
+    location.replace('../staff/?app=staff' + (id ? '&me=' + encodeURIComponent(id) : ''));
 })();
 </script>
 <style>body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:#1f1d19;color:#fff;display:grid;place-items:center;min-height:100vh;text-align:center}a{color:#c9a96e}</style>
 </head>
 <body>
-<p>طلب صرف مرسل من إدارة المرافق<br><a href="../?app=staff">افتح التطبيق</a></p>
+<p>طلب صرف مرسل من إدارة المرافق<br><a href="../staff/?app=staff">افتح التطبيق</a></p>
 </body>
 </html>

@@ -3,3 +3,4 @@ app_data/
 *.tmp
 .claude/
 _preview/
+tools/node_modules

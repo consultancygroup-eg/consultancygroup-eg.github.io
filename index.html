@@ -3,6 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <script>
+    // A buffet staff phone goes to the staff page (staff/), which holds only the staff code, before this page loads the program
+    (function () {
+        try {
+            if (location.protocol === 'file:') return;
+            var p = new URLSearchParams(location.search);
+            if (p.get('staff') === 'off') { localStorage.removeItem('buffet_v9_staff_code'); localStorage.removeItem('buffet_v9_staff_mode'); return; }
+            if (p.get('staff') || p.get('app') === 'staff' || localStorage.getItem('buffet_v9_staff_code') || localStorage.getItem('buffet_v9_staff_mode') === '1')
+                location.replace('staff/' + location.search);
+        } catch (e) {}
+    })();
+    </script>
+    <script>
     // Desktop copy (opened from the computer as a file, e.g. by BuffetManager): run the newest version from the
     // live site, so opening the icon or refreshing always shows the latest changes. The data stays on this
     // computer as before (same file address). No internet: the copy saved on the computer opens (?local=1).
@@ -58,7 +70,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Application Stylesheet -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.min.css">
 
     <!-- Local Offline Chart.js & Lucide Icons -->
     <script src="assets/chart.js"></script>
@@ -1219,7 +1231,7 @@
                         </div>
                         <div class="staff-share admin-only">
                             <div><b>رابط التطبيق للموظفين</b><span>رابط واحد للكل. الموظف يفتحه ويثبّت التطبيق، وبعدين يختار اسمه ويعمل الباسورد اللي يعجبه.</span>
-                                <code>consultancygroup-eg.github.io/?app=staff</code></div>
+                                <code>consultancygroup-eg.github.io/staff/</code></div>
                             <div class="staff-share-btns">
                                 <button type="button" class="btn btn-primary btn-sm" onclick="staffShareApp('wa')">إرسال على واتساب</button>
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="staffShareApp('copy')">نسخ الرابط</button>
@@ -2995,7 +3007,7 @@
     <div id="official-print-viewport" class="print-only"></div>
 
     <!-- App Engine Script -->
-    <script src="app.js"></script>
+    <script src="app.min.js"></script>
 
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Consultancy Group – Facilities Management app
+﻿# Consultancy Group – Facilities Management app
 
 The user is the facilities manager, not a developer. Reply in Egyptian Arabic, in plain language.
 
@@ -15,12 +15,18 @@ Data lives in browser `localStorage` (`buffet_v9_*` keys). After login it also s
 `HANDOVER.md` is the full functional handover (in Arabic) and has the latest status at the top.
 
 ## Build / run
-- `update_bundle.ps1` inlines css/js into `ConsultancyGroup_Web.html` and `ConsultancyGroup_App.html`, rebuilds `Desktop\ConsultancyGroup_App.zip` and recreates `Desktop\Consultancy Group.lnk`. Run it after every change to index.html/style.css/app.js, and commit the bundled HTML too.
+- **Build (since 1 Dec 2026): `python3 update_bundle.py`.** Run it after every change to index.html/style.css/app.js and commit everything it writes.
+  - It runs `tools/build.mjs`, which needs node + npm and installs its tools in `tools/node_modules` the first time.
+  - **`app.min.js` / `style.min.css`:** the whole program, obfuscated. `index.html` loads these, so build before testing.
+  - **`staff/`:** the buffet staff phone app on its own page, holding only the staff code (dependency closure from `cgStaffAppStart`/`cgStaffLoginStart`, `tools/staff_deps.mjs`). Staff links point there, and `index.html` redirects staff phones there in `<head>`.
+  - **Bundles:** it inlines the min files into `ConsultancyGroup_Web.html` and `ConsultancyGroup_App.html`.
+  - **`_config.yml`:** keeps the sources and docs (app.js, style.css, *.md, tools, scripts) off the live site.
+  - The old `update_bundle.ps1` inlines the unobfuscated sources. Don't use it.
 - `BuffetManager.exe` = `Program.cs` + `ScanServer.cs`, built with .NET Framework csc (exact command in HANDOVER.md). It opens Edge in app mode with the profile in `app_data/edge_profile` (gitignored; holds the user's real data) and runs a localhost-only WIA scan helper on 127.0.0.1:47321 (`/status`, `/scan?id=`) while the window is open.
 - **The facilities manager's program folder (work computer):** renamed on 17 Nov 2026 from `C:\Users\adm.001\BuffetManager` to **`C:\Users\adm.001\Facility Manager`** (BuffetManager.exe + `ConsultancyGroup_Web.html` + `assets`). Any file for this program that they must save on the computer goes there. This program is **not** saved in `General` (General is the Riyadh buffet's).
 - **Online copy of the program folder:** `Facility Manager.zip` in the repo root, downloadable at https://consultancygroup-eg.github.io/Facility%20Manager.zip. Rebuild it with `python3 make_facility_package.py` after changing BuffetManager.exe, assets, the .bat files or the bundled HTML, and commit it. It never contains `app_data` (the user's data).
 - **Desktop copy updates itself (since 17 Nov 2026):** when `ConsultancyGroup_Web.html` is opened as a file, a small script at the top of `<head>` fetches the live `https://consultancygroup-eg.github.io/ConsultancyGroup_Web.html` and runs it in place (same file address, so the data in that Edge profile stays). No internet → it opens the saved copy (`?local=1`). So pushing to `main` (with the bundled HTML rebuilt) updates the computer too; no need to send the file again. Keep `ConsultancyGroup_Web.html` a full bundle containing `initApp`, or the computer falls back to its old copy.
-- Testing: serve the folder over http://localhost and open it in the built-in browser. The lock screen is `#app-lock-overlay`. Do not log in from a test browser: login turns on cloud sync and would write to the real Firestore workspace.
+- Testing: build, then serve the folder over http://localhost and open it in the built-in browser (`staff/?staff=CODE` for the staff page). The lock screen is `#app-lock-overlay`. Do not log in from a test browser: login turns on cloud sync and would write to the real Firestore workspace.
 
 ## Live site
 GitHub Pages serves `main` (repo root) at https://consultancygroup-eg.github.io/. The QR/share link (`PUBLIC_WEB_URL`) points there, and that is what the user opens on their phone and home laptop.

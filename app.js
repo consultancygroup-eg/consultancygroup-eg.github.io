@@ -12865,7 +12865,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-01 · 2';
+const APP_BUILD = '2026-12-01 · 3';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13039,7 +13039,7 @@ function staffNewCode() {
 function staffRef(sub) {
     return (cloudDb && cloudWorkspaceId) ? cloudDb.collection('buffet_workspaces').doc(cloudWorkspaceId).collection(sub) : null;
 }
-function staffLink(s) { return `${PUBLIC_WEB_URL}?staff=${encodeURIComponent(s.code)}`; }
+function staffLink(s) { return `${PUBLIC_WEB_URL}staff/?staff=${encodeURIComponent(s.code)}`; }
 function staffSave() {
     try { localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff)); } catch (e) {}
     syncToCloud();
@@ -13331,7 +13331,7 @@ function staffDelete(id) {
 }
 function staffConfirm(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
 // One link for every staff member: they open it, pick their name and make their own password the first time
-const STAFF_APP_URL = PUBLIC_WEB_URL + '?app=staff';
+const STAFF_APP_URL = PUBLIC_WEB_URL + 'staff/?app=staff'; // the staff page has only the staff code (staff/, built by tools/build.mjs)
 function staffAppMessage() {
     return `ده رابط تطبيق صرف البوفيه:\n${STAFF_APP_URL}\n\n1. افتحه من الموبايل.\n2. من قايمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n3. افتح التطبيق، واختار اسمك، واعمل باسورد تفتكره.`;
 }
@@ -13466,7 +13466,7 @@ function slRender() {
         if (SL.hasPw === null) body = body.replace(err, '');
         if (SL.hasPw === null && SL.err) body += err;
     }
-    root.innerHTML = head + `<main class="sa-body">${me ? body : err + body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname;">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
+    root.innerHTML = head + `<main class="sa-body">${me ? body : err + body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname.replace(/staff\/(index\.html)?$/,'')+'?staff=off';">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
 }
 const SA = { sec: 'exp', ev: 'today', cnotes: [], cext: [], fixPhoto: {}, code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
 function saOutbox() { try { return JSON.parse(localStorage.getItem('buffet_v9_staff_outbox') || '[]') || []; } catch (e) { return []; } }

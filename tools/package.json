@@ -1,0 +1,10 @@
+{
+  "name": "cg-build",
+  "private": true,
+  "description": "Build tools for the published site (obfuscated app, separate staff page). Run: python3 update_bundle.py",
+  "dependencies": {
+    "acorn": "8.12.1",
+    "clean-css": "5.3.3",
+    "javascript-obfuscator": "4.1.1"
+  }
+}

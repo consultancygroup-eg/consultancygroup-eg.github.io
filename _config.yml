@@ -1,0 +1,24 @@
+# GitHub Pages (Jekyll): files the live site must NOT serve. They stay in the repository only.
+# The site serves the built files instead (app.min.js, style.min.css, staff/), made by: python3 update_bundle.py
+exclude:
+  - app.js
+  - style.css
+  - tools
+  - versions_archive
+  - promo
+  - README.md
+  - HANDOVER.md
+  - SESSION_HANDOVER.md
+  - PROJECT_STATUS_HANDOVER.md
+  - DEPLOY_WEB_GUIDE.md
+  - CLAUDE.md
+  - Program.cs
+  - ScanServer.cs
+  - update_bundle.ps1
+  - update_bundle.py
+  - make_facility_package.py
+  - make_icon.ps1
+  - web_server.ps1
+  - Start-WebServer.bat
+  - Start-BuffetManager.bat
+  - Create-Desktop-Shortcut.bat
