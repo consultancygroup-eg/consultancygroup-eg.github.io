@@ -3676,3 +3676,52 @@ body[data-active-module="clean"] .header-group-custody { display: none !importan
 .cl-rot a.cl-btn, .sa-push a.cl-btn { text-decoration: none; }
 .cl-rot + .cl-rot { margin-top: 10px; }
 .sa-push .cl-col { margin-top: 6px; }
+
+/* ==========================================================================
+   PHONE LOOK «أبيض بشريط عائم» (1 Dec 2026, chosen by the facilities manager instead of the black bars):
+   white top bar with a thin gold line under it, a floating white bottom bar with round corners, light cards.
+   Light mode only; dark mode keeps the dark bars. The same look for the staff app.
+   ========================================================================== */
+body.cg-m:not(.dark) { --m-nav: calc(78px + env(safe-area-inset-bottom, 0px)); }
+body.cg-m:not(.dark) #m-head { background: #fff; border-bottom: 2px solid var(--brand-gold); }
+body.cg-m:not(.dark) .m-hbtn { color: var(--text-secondary); }
+body.cg-m:not(.dark) .m-head-mid h1 { color: var(--primary); }
+body.cg-m:not(.dark) #m-nav { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 60px; padding: 0 6px; border-radius: 18px; background: #fff; border: 1px solid var(--border-color); box-shadow: 0 6px 18px rgba(37, 37, 37, 0.12); }
+body.cg-m:not(.dark) .m-nav-btn { color: var(--text-muted); height: 48px; }
+body.cg-m:not(.dark) .m-nav-btn.on { background: var(--primary-light); color: var(--primary); }
+body.cg-m:not(.dark) .m-nav-btn.on::after { display: none; }
+body.cg-m:not(.dark) .m-fab { border-color: #fff; box-shadow: 0 4px 12px rgba(37, 37, 37, 0.18); }
+body.cg-m:not(.dark) .m-hero { background: #fff; color: var(--text-primary); border: 1px solid var(--border-color); border-top: 4px solid var(--brand-gold); }
+body.cg-m:not(.dark) .m-hero small { color: var(--text-secondary); }
+body.cg-m:not(.dark) .m-hero > b { color: var(--primary); }
+body.cg-m:not(.dark) .m-hero > b.neg { color: var(--danger); }
+body.cg-m:not(.dark) .m-hero-row { color: var(--text-secondary); }
+body.cg-m:not(.dark) .m-hero-row b { color: var(--text-primary); }
+body.cg-m:not(.dark) .m-print-bar, body.cg-m:not(.dark) .m-print-hint { background: #fff; color: var(--text-secondary); border-color: var(--border-color); }
+/* phone home screen */
+body.cg-m:not(.dark) #app-home-portal { background: var(--bg-app) !important; }
+body.cg-m:not(.dark) #app-home-portal > div { color: var(--text-primary) !important; }
+body.cg-m:not(.dark) #app-home-portal .portal-pill { color: var(--primary) !important; background: #fff !important; border-color: var(--brand-gold) !important; }
+body.cg-m:not(.dark) #app-build-stamp { color: var(--text-muted) !important; }
+body.cg-m:not(.dark) #app-home-portal .portal-footer-btn { background: #fff !important; color: var(--text-primary) !important; border-color: var(--border-color) !important; }
+body.cg-m:not(.dark) .m-pc { background: #fff; border-color: var(--border-color); color: var(--text-primary); box-shadow: 0 1px 2px rgba(37, 37, 37, 0.05); }
+body.cg-m:not(.dark) .m-pc:active { border-color: var(--brand-gold); }
+body.cg-m:not(.dark) .m-pc-star { opacity: 0.07; }
+body.cg-m:not(.dark) .m-pc-tx small { color: var(--text-secondary); }
+body.cg-m:not(.dark) .m-pc-tx span { color: var(--primary); }
+body.cg-m:not(.dark) .m-pc > svg:last-child { color: var(--text-muted); }
+/* staff app */
+body.staff-mode:not(.dark) .sa-bar { background: #fff; color: var(--text-primary); border-bottom: 2px solid var(--brand-gold); }
+body.staff-mode:not(.dark) .sa-bar b { color: var(--text-primary); }
+body.staff-mode:not(.dark) .sa-bar small { color: var(--primary); }
+body.staff-mode:not(.dark) .sa-net.on { background: var(--success-light); color: var(--success); }
+body.staff-mode:not(.dark) .sa-net.off { background: var(--danger-light); color: var(--danger); }
+body.staff-mode:not(.dark) .sa-tabs { top: calc(env(safe-area-inset-top, 0px) + 64px); }
+body.staff-mode:not(.dark) .sa-has-nav { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+body.staff-mode:not(.dark) .sa-has-nav .sa-send { bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); }
+body.staff-mode:not(.dark) .sa-nav { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: 616px; padding: 6px; border-radius: 18px; background: #fff; border: 1px solid var(--border-color); box-shadow: 0 6px 18px rgba(37, 37, 37, 0.12); }
+body.staff-mode:not(.dark) .sa-nav button { color: var(--text-muted); border-radius: 12px; }
+body.staff-mode:not(.dark) .sa-nav button.on { color: var(--primary); background: var(--primary-light); }
+body.staff-mode:not(.dark) .sa-dot { border-color: #fff; }
+body.cg-m:not(.dark) .cl-f6 button.on { background: var(--primary-fill); border-color: var(--primary-fill); color: #1b1a17; }
+body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }

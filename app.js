@@ -6963,6 +6963,7 @@ function toggleThemeMode() {
     currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('buffet_v9_theme', currentTheme);
     applyTheme(currentTheme);
+    if (typeof mBrandLogos === 'function') mBrandLogos();
 }
 
 function applyTheme(theme) {
@@ -12865,7 +12866,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-01 · 3';
+const APP_BUILD = '2026-12-01 · 4';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13682,15 +13683,27 @@ function mInit() {
         if (on === mIsOn()) return;
         document.body.classList.toggle('cg-m', on);
         if (activeTab) switchTab(mRoute(activeTab));
+        mBrandLogos();
     };
     document.body.classList.toggle('cg-m', !!(mq && mq.matches));
     if (mq) { if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply); }
     const logo = document.getElementById('m-head-logo');
-    if (logo && typeof COMPANY_LOGO_DARK_URI === 'string') logo.src = COMPANY_LOGO_DARK_URI;
+    mBrandLogos();
     mInitPull();
     mInitSheetDrag();
     mRenderPortal();
     setTimeout(mDailyReminders, 8000); // after the cloud data has arrived
+}
+// Phone look (1 Dec 2026, idea 5 «أبيض بشريط عائم»): white bars, so the logos with dark writing go on them.
+// In dark mode the bars stay dark with the light logos.
+function mBrandLogos() {
+    const light = !document.body.classList.contains('dark') && mIsOn();
+    const head = document.getElementById('m-head-logo');
+    if (head && typeof COMPANY_LOGO_DARK_URI === 'string') head.src = light ? COMPANY_LOGO_LIGHT_URI : COMPANY_LOGO_DARK_URI;
+    document.querySelectorAll('#app-home-portal img.cg-logo-dark').forEach(img => {
+        if (!img.dataset.dark) img.dataset.dark = img.src;
+        img.src = light ? COMPANY_LOGO_LIGHT_URI : img.dataset.dark;
+    });
 }
 function mIco(name, size) { return `<i data-lucide="${name}"${size ? ` style="width:${size}px;height:${size}px;"` : ''}></i>`; }
 function mIcons(root) { if (window.lucide) { try { window.lucide.createIcons(root ? { root } : undefined); } catch (e) { window.lucide.createIcons(); } } }
