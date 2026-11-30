@@ -2142,7 +2142,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const staffCode = cgStaffCode();
     if (staffCode) { cgStaffAppStart(staffCode); return; }
     if (cgStaffMode()) { cgStaffLoginStart(); return; }
+    let cgSavedScreen = null; // read before initApp, whose first draw would overwrite it
+    try { cgSavedScreen = JSON.parse(sessionStorage.getItem('cg_last_tab') || 'null'); } catch (e) {}
     initApp();
+    cgRestoreScreen(cgSavedScreen);
 });
 
 function initApp() {
@@ -4764,6 +4767,7 @@ function printIssueVoucherBatch(batchItems, floor, date, recipient, notes) {
 // ==========================================================================
 
 function openHomePortal() {
+    try { sessionStorage.removeItem('cg_last_tab'); } catch (e) {}
     const portal = document.getElementById('app-home-portal');
     if (typeof mRenderPortal === 'function') mRenderPortal();
     if (portal) {
@@ -7199,6 +7203,7 @@ function switchTab(tabId) {
 
     renderTab(tabId);
     mAfterSwitch();
+    try { sessionStorage.setItem('cg_last_tab', JSON.stringify({ tab: activeTab, dept: (typeof M !== 'undefined' ? M.deptId : null) })); } catch (e) {}
 }
 
 function filterFurnitureCategory(cat) {
@@ -9461,6 +9466,7 @@ function onCustodyTypeToggle() {
     const plannedGroup = document.getElementById('cust-group-planned-items');
 
     if (outGroup) outGroup.style.display = isInflow ? 'none' : 'block';
+    if (typeof custVatPreview === 'function') custVatPreview();
     if (inGroup) inGroup.style.display = isInflow ? 'block' : 'none';
     if (plannedGroup) plannedGroup.style.display = isInflow ? 'block' : 'none';
 }
@@ -9488,8 +9494,9 @@ function openAddCustodyModal() {
     if (inEl) inEl.value = '';
     if (notesEl) notesEl.value = '';
     if (fileEl) fileEl.value = '';
-
+    cgVatSet('cust-vat', 0);
     onCustodyTypeToggle();
+    custVatPreview();
     openModal('modal-custody-add');
 }
 
@@ -9515,11 +9522,12 @@ function openEditCustodyModal(rowId) {
     if (typeEl) typeEl.value = isInflow ? 'inflow' : 'outflow';
     if (itemEl) itemEl.value = row.desc || '';
     if (plannedEl) plannedEl.value = Array.isArray(row.plannedItems) ? row.plannedItems.join(' + ') : '';
-    if (outEl) outEl.value = row.outflow || '';
+    if (outEl) outEl.value = (Number(row.vatPct) > 0 && row.vatBase != null) ? row.vatBase : (row.outflow || '');
     if (inEl) inEl.value = row.inflow || '';
     if (notesEl) notesEl.value = row.notes || '';
-
+    cgVatSet('cust-vat', Number(row.vatPct) || 0);
     onCustodyTypeToggle();
+    custVatPreview();
     openModal('modal-custody-add');
 }
 
@@ -9530,7 +9538,10 @@ function saveCustodyTransaction() {
     const type = document.getElementById('cust-input-type')?.value || 'outflow';
     const desc = (document.getElementById('cust-input-item')?.value || '').trim();
     const plannedStr = (document.getElementById('cust-input-planned-items')?.value || '').trim();
-    const outflow = type === 'outflow' ? (Number(document.getElementById('cust-input-outflow')?.value) || 0) : 0;
+    // VAT (اختياري): the amount typed is before tax; with «عليها ضريبة» the movement is saved with the tax added
+    const outBase = type === 'outflow' ? (Number(document.getElementById('cust-input-outflow')?.value) || 0) : 0;
+    const custVat = type === 'outflow' ? cgVatGet('cust-vat') : { on: false, pct: 0 };
+    const outflow = custVat.on ? cgVatTotal(outBase, custVat.pct) : outBase;
     const inflow = type === 'inflow' ? (Number(document.getElementById('cust-input-inflow')?.value) || 0) : 0;
     const notes = (document.getElementById('cust-input-notes')?.value || '').trim();
     const fileInput = document.getElementById('cust-input-invoice-file');
@@ -9553,6 +9564,7 @@ function saveCustodyTransaction() {
             existing.inflow = inflow;
             existing.outflow = outflow;
             existing.notes = notes;
+            cgVatStore(existing, custVat, outBase);
             existing.updatedAt = new Date().toISOString();
             if (plannedItems.length > 0) existing.plannedItems = plannedItems;
         }
@@ -9560,6 +9572,7 @@ function saveCustodyTransaction() {
         // unique id even when the phone and the computer add a row at the same time (was max+1, which could clash)
         targetId = Math.max(Date.now(), (custodyTransactions.length > 0 ? Math.max(...custodyTransactions.map(r => Number(r.id) || 0)) : 0) + 1);
         const newObj = { id: targetId, date, desc, inflow, outflow, notes, savedAt: new Date().toISOString() };
+        cgVatStore(newObj, custVat, outBase);
         if (plannedItems.length > 0) newObj.plannedItems = plannedItems;
         custodyTransactions.push(newObj);
     }
@@ -10296,6 +10309,7 @@ function openAddSupplierPOModal() {
     document.getElementById('sup-po-paid').value = '0';
     document.getElementById('sup-po-remaining').value = '0';
     document.getElementById('sup-po-notes').value = '';
+    cgVatSet('sup-po-vat', 0); cgVatNote('sup-po-vat', 0);
     document.getElementById('modal-supplier-po-title').textContent = 'تسجيل أمر شراء / تحويل مباشر لمورد (دفعات 50% / 70% / 100%)';
     supPoInstDraft = [];
     document.getElementById('sup-po-inst-first').value = '';
@@ -10337,7 +10351,7 @@ function openSupplierPOView(id) {
             <dt>ملاحظات / الحالة</dt><dd>${esc(po.notes || '—')}</dd>
         </dl>
         <div class="po-view-cards">
-            <div class="po-view-card"><span>إجمالي الصفقة</span><strong>${fmt(po.total)}</strong></div>
+            <div class="po-view-card"><span>إجمالي الصفقة${Number(po.vatPct) > 0 ? ` (شامل ضريبة ${po.vatPct}%)` : ''}</span><strong>${fmt(po.total)}</strong>${Number(po.vatPct) > 0 ? `<small style="display:block;color:var(--text-muted);font-weight:600;">قبل الضريبة ${fmt(po.vatBase)} + ضريبة ${fmt(po.total - po.vatBase)}</small>` : ''}</div>
             <div class="po-view-card"><span>المدفوع للمورد</span><strong>${fmt(po.paid)}</strong></div>
             <div class="po-view-card"><span>المتبقي بعد التوريد</span><strong style="color: ${rem > 0 ? 'var(--danger)' : 'var(--text-primary)'};">${fmt(rem)}</strong></div>
         </div>
@@ -10376,6 +10390,8 @@ function openEditSupplierPOModal(id) {
     document.getElementById('sup-po-paid').value = Number(po.paid) || 0;
     document.getElementById('sup-po-remaining').value = Number(po.remaining) || 0;
     document.getElementById('sup-po-notes').value = po.notes || '';
+    cgVatSet('sup-po-vat', Number(po.vatPct) || 0);
+    cgVatNote('sup-po-vat', +((Number(po.qty) || 1) * (Number(po.unitPrice) || 0)).toFixed(2));
     document.getElementById('modal-supplier-po-title').textContent = 'تعديل أمر الشراء / التحويل المباشر';
     toggleSupPoInstallmentsUI();
     openModal('modal-supplier-po-add');
@@ -10384,7 +10400,10 @@ function openEditSupplierPOModal(id) {
 function calcSupplierPOModalPreview() {
     const qty = Number(document.getElementById('sup-po-qty')?.value) || 1;
     const price = Number(document.getElementById('sup-po-price')?.value) || 0;
-    const total = +(qty * price).toFixed(2);
+    const base = +(qty * price).toFixed(2);
+    const v = cgVatGet('sup-po-vat');
+    const total = v.on ? cgVatTotal(base, v.pct) : base;
+    cgVatNote('sup-po-vat', base);
     document.getElementById('sup-po-total').value = total;
     applySupplierPOScheme(total);
 }
@@ -10393,7 +10412,10 @@ function calcSupplierPOModalPreview() {
 function onSupplierPOTotalManualInput() {
     const total = Number(document.getElementById('sup-po-total')?.value) || 0;
     const qty = Number(document.getElementById('sup-po-qty')?.value) || 1;
-    document.getElementById('sup-po-price').value = total ? +(total / qty).toFixed(2) : '';
+    const v = cgVatGet('sup-po-vat');
+    const base = v.on ? +(total / (1 + v.pct / 100)).toFixed(2) : total; // a total typed with tax: the unit price is before tax
+    document.getElementById('sup-po-price').value = total ? +(base / qty).toFixed(2) : '';
+    cgVatNote('sup-po-vat', base);
     applySupplierPOScheme(total);
 }
 
@@ -10431,7 +10453,7 @@ function saveSupplierPOItem() {
     const paid = Number(document.getElementById('sup-po-paid')?.value) || 0;
     const remaining = Number(document.getElementById('sup-po-remaining')?.value) || 0;
     const notes = (document.getElementById('sup-po-notes')?.value || '').trim();
-
+    const poVat = cgVatGet('sup-po-vat');
     if (!item) {
         showToast(currentLang === 'ar' ? 'يرجى إدخال اسم الصنف أو بيان التوريد!' : 'Enter item description!', 'warning');
         return;
@@ -10460,6 +10482,7 @@ function saveSupplierPOItem() {
         target = { id: nextId, date, item, supplier, qty, unitPrice, total, scheme, paid, remaining, notes, updatedAt };
         supplierPOs.push(target);
     }
+    if (poVat.on) { target.vatPct = poVat.pct; target.vatBase = +(qty * unitPrice).toFixed(2); } else { delete target.vatPct; delete target.vatBase; }
     if (installments) {
         target.installments = installments;
         recalcSupplierPOFromInstallments(target);
@@ -11772,6 +11795,7 @@ function renderPurchaseReqView() {
                 </table>
             </div>
             <div class="admin-only"><button type="button" class="btn btn-secondary btn-sm" onclick="addPreqItem()">${t.addItem}</button></div>
+            <div class="admin-only" style="max-width:520px;"><div class="cg-vat" id="preq-vat"><label class="cg-vat-on"><input type="checkbox" id="preq-vat-on" onchange="onPreqVat('preq-vat')" ${Number(d.vatPct) > 0 ? 'checked' : ''}> <span>عليها ضريبة قيمة مضافة</span></label><label class="cg-vat-pct"><input type="number" id="preq-vat-pct" value="${Number(d.vatPct) > 0 ? d.vatPct : 14}" min="0" max="100" step="0.5" inputmode="decimal" oninput="onPreqVat('preq-vat')" aria-label="نسبة الضريبة">%</label><div class="cg-vat-note" id="preq-vat-note"></div></div></div>
             <div class="elec-summary"><div class="elec-final"><span>${t.grand}</span><b id="preq-grand"></b></div></div>`;
     }
     refreshPreqTotals();
@@ -11781,7 +11805,18 @@ function refreshPreqTotals() {
     const d = preqDraft(), t = preqT();
     d.items.forEach((it, i) => { const c = document.getElementById(`preq-line-${i}`); if (c) c.textContent = preqLineTotal(it) ? `${elecMoney2(preqLineTotal(it))} ${t.cur}` : '—'; });
     const g = document.getElementById('preq-grand');
-    if (g) g.textContent = `${elecMoney2(preqGrand(d))} ${t.cur}`;
+    if (g) g.textContent = `${elecMoney2(preqTotal(d))} ${t.cur}`;
+    cgVatNote('preq-vat', preqGrand(d));
+}
+// purchase request total with the optional VAT (d.vatPct)
+function preqTotal(o) { return Number(o.vatPct) > 0 ? cgVatTotal(preqGrand(o), o.vatPct) : preqGrand(o); }
+function onPreqVat(id) {
+    if (currentUserRole === 'viewer') return;
+    const v = cgVatGet(id), d = preqDraft();
+    d.vatPct = v.on ? v.pct : 0;
+    preqSaveLocal();
+    refreshPreqTotals();
+    if (typeof mPreqTotals === 'function') mPreqTotals();
 }
 function onPreqField(field, val) { if (currentUserRole === 'viewer') return; preqDraft()[field] = val; preqSaveLocal(); }
 function onPreqItem(i, field, val) {
@@ -11807,7 +11842,8 @@ function savePurchaseReq() {
     if (!items.length) { showToast(t.empty, 'warning'); return; }
     const rec = JSON.parse(JSON.stringify(d));
     rec.items = items.map(it => ({ ...it, reason: String(it.reason || '').trim() || t.reasonDefault }));
-    rec.total = preqGrand(rec);
+    rec.subtotal = preqGrand(rec);
+    rec.total = preqTotal(rec);
     if (!rec.id) rec.id = Date.now();
     purchaseReqs.history = (purchaseReqs.history || []).filter(h => h.id !== rec.id);
     purchaseReqs.history.unshift(rec);
@@ -12000,7 +12036,7 @@ function printPurchaseReq(id) {
                     <th class="pc" style="width:13%; white-space:nowrap;">${t.total}</th>
                 </tr></thead>
                 <tbody>${rows}</tbody>
-                <tfoot><tr class="final"><td colspan="5">${t.grand}</td><td class="pc en">${elecMoney2(preqGrand({ items }))}</td></tr></tfoot>
+                <tfoot>${Number(o.vatPct) > 0 ? `<tr><td colspan="5">الإجمالي قبل الضريبة</td><td class="pc en">${elecMoney2(preqGrand({ items }))}</td></tr><tr><td colspan="5">ضريبة القيمة المضافة ${o.vatPct}%</td><td class="pc en">${elecMoney2(cgVatTotal(preqGrand({ items }), o.vatPct) - preqGrand({ items }))}</td></tr>` : ''}<tr class="final"><td colspan="5">${t.grand}${Number(o.vatPct) > 0 ? ' (شامل الضريبة)' : ''}</td><td class="pc en">${elecMoney2(Number(o.vatPct) > 0 ? cgVatTotal(preqGrand({ items }), o.vatPct) : preqGrand({ items }))}</td></tr></tfoot>
             </table>
             <div class="preq-sigs">${sigBox(escHtml(String(o.sig1 || "").trim()) || t.director)}${sigBox(escHtml(String(o.sig2 || "").trim()) || t.approver)}</div>
         </div>`;
@@ -12812,7 +12848,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 15';
+const APP_BUILD = '2026-11-30 · 17';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -14329,6 +14365,7 @@ function mCustodySheet(id) {
     const act = (fn, ic, label, cls) => `<button type="button" class="m-more-btn${cls ? ' ' + cls : ''}" onclick="mSheetClose(); ${fn}(${r.id})">${mIco(ic, 24)}<span>${label}</span></button>`;
     mSheetOpen('custody', `<div class="m-sub">حركة رقم #${r.serialNum} · ${escHtml(r.date || '')}</div><div class="m-title">${escHtml(r.desc || '')}</div>
         <div class="m-grid3"><div><small>وارد</small><b>${mMoney(r.inflow)}</b></div><div><small>منصرف</small><b>${mMoney(r.outflow)}</b></div><div><small>الرصيد بعدها</small><b class="${r.balance < 0 ? 'm-bad' : ''}">${mMoney(r.balance)}</b></div></div>
+        ${Number(r.vatPct) > 0 ? `<div class="m-hint" style="margin-top:8px;">شامل ضريبة ${r.vatPct}%: قبل الضريبة ${mMoney(r.vatBase)} + ضريبة ${mMoney(r.outflow - r.vatBase)}</div>` : ''}
         ${r.notes ? `<div class="m-hint" style="margin-top:8px;">${escHtml(r.notes)}</div>` : ''}
         <div class="m-gold-line"></div><div class="m-lbl" style="margin-bottom:8px;">الفاتورة ${inv ? '(متشالة ✓)' : '(لسه مافيش)'}</div>
         <div class="m-more-grid">
@@ -14485,7 +14522,8 @@ function mRenderPreq() {
                 <label class="m-lbl-col">السعر<input class="m-field" type="number" inputmode="decimal" value="${it.price === '' || it.price == null ? '' : it.price}" ${ro} oninput="onPreqItem(${i}, 'price', this.value); mPreqTotals()"></label>
                 <label class="m-lbl-col">السبب<input class="m-field" value="${escHtml(it.reason)}" ${ro} oninput="onPreqItem(${i}, 'reason', this.value)"></label></div></div>`).join('')}
             <button type="button" class="m-dash-btn admin-only" onclick="addPreqItem(); mRenderPreq()">+ إضافة بند</button>
-            <div class="m-hero"><small>إجمالي الأمر</small><b><span id="m-preq-grand">${mMoney(preqGrand(d))}</span> <span>ج.م</span></b></div>
+            <div class="admin-only"><div class="cg-vat" id="m-preq-vat"><label class="cg-vat-on"><input type="checkbox" id="m-preq-vat-on" onchange="onPreqVat('m-preq-vat')" ${Number(d.vatPct) > 0 ? 'checked' : ''}> <span>عليها ضريبة قيمة مضافة</span></label><label class="cg-vat-pct"><input type="number" id="m-preq-vat-pct" value="${Number(d.vatPct) > 0 ? d.vatPct : 14}" min="0" max="100" step="0.5" inputmode="decimal" oninput="onPreqVat('m-preq-vat')" aria-label="نسبة الضريبة">%</label><div class="cg-vat-note" id="m-preq-vat-note"></div></div></div>
+            <div class="m-hero"><small>إجمالي الأمر<span id="m-preq-vat-lbl">${Number(d.vatPct) > 0 ? ' (شامل الضريبة)' : ''}</span></small><b><span id="m-preq-grand">${mMoney(preqTotal(d))}</span> <span>ج.م</span></b></div>
             <div class="m-acts admin-only" style="grid-template-columns:2fr 1fr;"><button type="button" class="m-gold-btn" onclick="savePurchaseReq(); mRenderPreq()">${d.id ? 'حفظ التعديل' : 'حفظ الأمر'}</button><button type="button" class="m-line-btn" onclick="newPurchaseReq(); mRenderPreq()">أمر جديد</button></div>`;
     } else {
         body = (purchaseReqs.history || []).map(h => `<div class="m-card"><div class="m-row" style="border:0;padding:0;"><div class="m-grow"><b>أمر رقم ${escHtml(h.no)}</b><small>${escHtml(h.date || '')} · ${(h.items || []).length} بند</small></div><b>${mMoney(h.total)} ج.م</b></div>
@@ -14497,7 +14535,9 @@ function mRenderPreq() {
 function mPreqTotals() {
     const d = preqDraft();
     d.items.forEach((it, i) => { const el = document.getElementById('m-preq-line-' + i); if (el) el.textContent = preqLineTotal(it) ? mMoney(preqLineTotal(it)) + ' ج.م' : '—'; });
-    const g = document.getElementById('m-preq-grand'); if (g) g.textContent = mMoney(preqGrand(d));
+    const g = document.getElementById('m-preq-grand'); if (g) g.textContent = mMoney(preqTotal(d));
+    const l = document.getElementById('m-preq-vat-lbl'); if (l) l.textContent = Number(d.vatPct) > 0 ? ' (شامل الضريبة)' : '';
+    cgVatNote('m-preq-vat', preqGrand(d));
 }
 
 // ---------- phone notifications ----------
@@ -14580,7 +14620,8 @@ function mCustodyAddSheet() {
     const recent = [...new Set(custodyTransactions.slice().reverse().filter(r => Number(r.outflow) > 0).map(r => String(r.desc || '').trim()).filter(Boolean))].slice(0, 8);
     mSheetOpen('custody-add', `<div class="m-title">حركة عهدة جديدة</div>
         <div class="m-seg" style="grid-template-columns:repeat(2,minmax(0,1fr));" id="m-ca-type"><button type="button" class="on" data-t="outflow" onclick="mCaType(this)">منصرف (دفعت)</button><button type="button" data-t="inflow" onclick="mCaType(this)">وارد (تحويل جالي)</button></div>
-        <label class="m-lbl-col" style="margin-top:10px;">المبلغ (ج.م)<input class="m-field m-big-num" id="m-ca-amt" type="number" inputmode="decimal" min="0" placeholder="0"></label>
+        <label class="m-lbl-col" style="margin-top:10px;">المبلغ (ج.م)<input class="m-field m-big-num" id="m-ca-amt" type="number" inputmode="decimal" min="0" placeholder="0" oninput="cgVatNote('m-ca-vat', Number(this.value) || 0)"></label>
+        <div class="cg-vat" id="m-ca-vat"><label class="cg-vat-on"><input type="checkbox" id="m-ca-vat-on" onchange="cgVatNote('m-ca-vat', Number(document.getElementById('m-ca-amt').value) || 0)"> <span>عليها ضريبة قيمة مضافة</span></label><label class="cg-vat-pct"><input type="number" id="m-ca-vat-pct" value="14" min="0" max="100" step="0.5" inputmode="decimal" oninput="cgVatNote('m-ca-vat', Number(document.getElementById('m-ca-amt').value) || 0)" aria-label="نسبة الضريبة">%</label><div class="cg-vat-note" id="m-ca-vat-note"></div></div>
         <label class="m-lbl-col" style="margin-top:8px;">البيان<input class="m-field" id="m-ca-desc" placeholder="مثال: صيانة حمامات الدور الثامن"></label>
         <div class="m-chips" id="m-ca-sugg" style="margin-top:8px;">${recent.map(d => `<button type="button" class="m-chip" data-d="${escHtml(d)}" onclick="document.getElementById('m-ca-desc').value=this.dataset.d" style="font-size:12px;">${escHtml(d.length > 28 ? d.slice(0, 28) + '…' : d)}</button>`).join('')}</div>
         <label class="m-lbl-col" id="m-ca-plan-w" style="margin-top:8px;display:none;">التحويل ده علشان إيه؟ (اختياري، افصل بـ +)<input class="m-field" id="m-ca-plan" placeholder="مثال: كهرباء + صيانة أسانسير"></label>
@@ -14596,6 +14637,7 @@ function mCaType(btn) {
     document.getElementById('m-ca-plan-w').style.display = inflow ? '' : 'none';
     document.getElementById('m-ca-sugg').style.display = inflow ? 'none' : '';
     document.getElementById('m-ca-photo-w').style.display = inflow ? 'none' : '';
+    document.getElementById('m-ca-vat').style.display = inflow ? 'none' : '';
 }
 function mCustodyAddSave() {
     if (!mCanEdit()) return;
@@ -14608,7 +14650,10 @@ function mCustodyAddSave() {
     const notes = document.getElementById('m-ca-notes').value.trim();
     const plan = (document.getElementById('m-ca-plan').value || '').trim();
     const id = Math.max(Date.now(), (custodyTransactions.length ? Math.max(...custodyTransactions.map(r => Number(r.id) || 0)) : 0) + 1);
-    const row = { id, date, desc, inflow: sd.type === 'inflow' ? amt : 0, outflow: sd.type === 'outflow' ? amt : 0, notes, savedAt: new Date().toISOString() };
+    const vat = sd.type === 'outflow' ? cgVatGet('m-ca-vat') : { on: false };
+    const out = vat.on ? cgVatTotal(amt, vat.pct) : amt;
+    const row = { id, date, desc, inflow: sd.type === 'inflow' ? amt : 0, outflow: sd.type === 'outflow' ? out : 0, notes, savedAt: new Date().toISOString() };
+    cgVatStore(row, vat, amt);
     if (sd.type === 'inflow' && plan) row.plannedItems = plan.split(/\s*(?:\+|،|,|-)\s*/).map(s => s.trim()).filter(Boolean);
     const file = (document.getElementById('m-ca-file').files || [])[0];
     custodyTransactions.push(row);
@@ -14757,4 +14802,46 @@ function mRenderPortal() {
         + card('furniture', 'armchair', 'جرد أصول الشركة', 'الأدوار 4 لـ 9 والمكاتب والأقسام', assets)
         + card('hq', 'landmark', 'مقر الإدارة العليا', 'تجهيزات خاصة', hq);
     mIcons(box);
+}
+
+// ---------- VAT (ضريبة القيمة المضافة، 14% by default) — optional on any purchase / payment ----------
+// The amount typed is before tax; «عليها ضريبة» adds the % and the saved amount is the total with tax.
+// The record keeps vatPct and vatBase, so editing shows the amount before tax again.
+// Example: water 65 × 163 = 10,595 → with 14% = 12,078.30
+const CG_VAT_DEFAULT = 14;
+function cgVatTotal(base, pct) { return +((Number(base) || 0) * (1 + (Number(pct) || 0) / 100)).toFixed(2); }
+function cgVatGet(id) {
+    const on = !!(document.getElementById(id + '-on') || {}).checked;
+    const pct = Number((document.getElementById(id + '-pct') || {}).value);
+    return { on: on && pct > 0, pct: isFinite(pct) && pct > 0 ? pct : CG_VAT_DEFAULT };
+}
+function cgVatSet(id, pct) {
+    const on = document.getElementById(id + '-on'), p = document.getElementById(id + '-pct');
+    if (on) on.checked = Number(pct) > 0;
+    if (p) p.value = Number(pct) > 0 ? pct : CG_VAT_DEFAULT;
+    const box = document.getElementById(id); if (box) box.classList.toggle('on', Number(pct) > 0);
+}
+function cgVatNote(id, base) {
+    const v = cgVatGet(id), el = document.getElementById(id + '-note'), box = document.getElementById(id);
+    if (box) box.classList.toggle('on', v.on);
+    if (!el) return;
+    const f = n => { n = +(Number(n) || 0).toFixed(2); return n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+    el.textContent = v.on && base > 0 ? `قبل الضريبة ${f(base)} + ضريبة ${v.pct}% (${f(cgVatTotal(base, v.pct) - base)}) = ${f(cgVatTotal(base, v.pct))} ج.م` : '';
+}
+function cgVatStore(rec, v, base) {
+    if (v && v.on) { rec.vatPct = v.pct; rec.vatBase = +(Number(base) || 0).toFixed(2); }
+    else { delete rec.vatPct; delete rec.vatBase; }
+}
+function custVatPreview() { cgVatNote('cust-vat', Number((document.getElementById('cust-input-outflow') || {}).value) || 0); }
+
+// ---------- Refresh keeps the screen (30 Nov 2026) ----------
+// The screen open is remembered for this window (sessionStorage): a refresh (F5) opens it again instead of the
+// home screen. A new window / opening the program again still starts at the home screen; Back from there → home.
+function cgRestoreScreen(saved) {
+    if (!saved || !saved.tab) { try { sessionStorage.removeItem('cg_last_tab'); } catch (e) {} return; }
+    if (saved.dept != null && typeof M !== 'undefined') M.deptId = saved.dept;
+    const portal = document.getElementById('app-home-portal');
+    if (portal) portal.style.display = 'none';
+    try { switchTab(saved.tab); } catch (e) { if (portal) portal.style.display = 'flex'; return; }
+    cgTabTrail = [];
 }
