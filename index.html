@@ -246,6 +246,17 @@
         </div>
     </div>
 
+    <!-- PHONE APP: top bar, bottom bar and the sheet that slides up (shown only on phone-sized screens, see mInit in app.js) -->
+    <header id="m-head" class="m-only no-print">
+        <button type="button" class="m-hbtn" aria-label="رجوع" onclick="mBack()"><i data-lucide="chevron-right" style="width:26px;height:26px;"></i></button>
+        <div class="m-head-mid"><img id="m-head-logo" alt="المجموعة الاستشارية Consultancy Group"><h1 id="m-head-title">لوحة التحكم</h1></div>
+        <button type="button" class="m-hbtn" aria-label="بحث" onclick="mOpenSearch()"><i data-lucide="search"></i></button>
+        <button type="button" class="m-hbtn" aria-label="طلبات الصرف" onclick="enterPortalSection('buffet'); switchTab('m-req')"><i data-lucide="bell"></i><b id="m-head-bell-n" hidden>0</b></button>
+    </header>
+    <div id="m-actbar" class="m-only no-print" hidden></div>
+    <nav id="m-nav" class="m-only no-print" aria-label="القايمة"></nav>
+    <div id="m-sheet" class="no-print"><div class="m-sheet-bg" onclick="mSheetClose()"></div><div id="m-sheet-box" class="m-sheet-box" role="dialog"></div></div>
+
     <div class="app-container">
 
         <!-- ==================== SIDEBAR ==================== -->
@@ -583,6 +594,17 @@
                     </div>
                     <div id="cycle-stock-summary" class="cycle-stock-summary"></div>
                 </div>
+
+                <!-- PHONE APP SCREENS (filled by app.js: mRenderHome, mRenderInv, ...) -->
+                <div id="m-pull" class="m-only"><i data-lucide="refresh-cw" style="width:18px;height:18px;"></i></div>
+                <section id="pane-m-home" class="tab-pane m-pane"></section>
+                <section id="pane-m-inv" class="tab-pane m-pane"></section>
+                <section id="pane-m-quick" class="tab-pane m-pane"></section>
+                <section id="pane-m-req" class="tab-pane m-pane"></section>
+                <section id="pane-m-supply" class="tab-pane m-pane"></section>
+                <section id="pane-m-assets" class="tab-pane m-pane"></section>
+                <section id="pane-m-depts" class="tab-pane m-pane"></section>
+                <section id="pane-m-dept" class="tab-pane m-pane"></section>
 
                 <!-- ==================== 1. DASHBOARD VIEW ==================== -->
                 <section id="pane-dash" class="tab-pane active">

@@ -2150,6 +2150,7 @@ function initApp() {
     applyPalette(currentPalette);
     applyLanguage(currentLang);
     applyUserRole(currentUserRole);
+    mInit(); // phone app look on phone-sized screens
 
     // Initialize Lucide icons if available
     if (window.lucide) {
@@ -2489,6 +2490,7 @@ function renderAllNow() {
     }
     renderAlertCenter();
     updateRecipientsDatalist();
+    mRenderActive();
 
     if (window.lucide) {
         window.lucide.createIcons();
@@ -7123,7 +7125,9 @@ const TAB_RENDERERS = {
     hq: () => renderHqView(),
     elec: () => renderElecView(),
     preq: () => renderPurchaseReqView(),
-    custody: () => { if (typeof renderCustodyModule === 'function') renderCustodyModule(); }
+    custody: () => { if (typeof renderCustodyModule === 'function') renderCustodyModule(); },
+    'm-home': () => mRenderHome(), 'm-inv': () => mRenderInv(), 'm-quick': () => mRenderQuick(), 'm-req': () => mRenderReq(),
+    'm-supply': () => mRenderSupply(), 'm-assets': () => mRenderAssets(), 'm-depts': () => mRenderDepts(), 'm-dept': () => mRenderDept()
 };
 function renderTab(tabId) {
     const fn = TAB_RENDERERS[tabId];
@@ -7136,6 +7140,7 @@ function renderTab(tabId) {
 }
 
 function switchTab(tabId) {
+    tabId = mRoute(tabId); // phone screens ↔ computer screens
     // Remember the screen we came from, so the phone's Back button returns to it (cgHandleBack)
     if (!cgBackNavigating && activeTab && activeTab !== tabId) {
         cgTabTrail.push(activeTab);
@@ -7144,7 +7149,7 @@ function switchTab(tabId) {
     activeTab = tabId;
 
     // Determine which module owns this tab and isolate its UI completely
-    if (tabId === 'furniture' || tabId === 'furniture-matrix' || tabId === 'furniture-depts') {
+    if (tabId === 'furniture' || tabId === 'furniture-matrix' || tabId === 'furniture-depts' || tabId === 'm-assets' || tabId === 'm-depts' || tabId === 'm-dept') {
         applyModuleIsolation('furniture');
     } else if (tabId === 'hq') {
         applyModuleIsolation('hq');
@@ -7166,13 +7171,14 @@ function switchTab(tabId) {
     // Show cycle banner only on Buffet tabs
     const cycleBanner = document.querySelector('.cycle-banner');
     if (cycleBanner) {
-        const isAssetTab = (tabId === 'furniture' || tabId === 'furniture-matrix' || tabId === 'furniture-depts' || tabId === 'hq' || tabId === 'custody' || tabId === 'elec' || tabId === 'preq');
+        const isAssetTab = (tabId === 'furniture' || tabId === 'furniture-matrix' || tabId === 'furniture-depts' || tabId === 'hq' || tabId === 'custody' || tabId === 'elec' || tabId === 'preq' || String(tabId).startsWith('m-'));
         cycleBanner.style.display = isAssetTab ? 'none' : '';
     }
 
     updateViewHeaderTitles();
 
     renderTab(tabId);
+    mAfterSwitch();
 }
 
 function filterFurnitureCategory(cat) {
@@ -12785,7 +12791,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 2';
+const APP_BUILD = '2026-11-30 · 3';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -12823,6 +12829,7 @@ function cgAtHomeOrLock() {
 
 // Close the top open window or menu. Returns true if something was closed.
 function cgCloseTopLayer() {
+    if (typeof mSheetIsOpen === 'function' && mSheetIsOpen()) { mSheetClose(); return true; }
     // Windows made on the fly (e.g. the scanner choice): their own Cancel button, or a click on the dark background
     const dyn = Array.from(document.body.children).reverse().find(el =>
         el.tagName === 'DIV' && !el.id && el.style && el.style.position === 'fixed' && cgIsShown(el));
@@ -13070,6 +13077,7 @@ function staffUpdateBadges() {
     if (bell) bell.hidden = !n;
     if (bc) bc.textContent = n;
     if (nav) { nav.hidden = !n; nav.textContent = n; }
+    if (typeof mOnStaffUpdate === 'function') mOnStaffUpdate();
 }
 function staffReqTime(r) {
     const d = r.createdAt ? new Date(r.createdAt) : null;
@@ -13101,14 +13109,17 @@ function renderStaffRequests() {
         </div>`;
     }).join('');
 }
-function staffDecide(id, approve) {
+function staffDecide(id, approve, overrideItems) {
     if (currentUserRole !== 'admin') { showToast('الموافقة من وضع المسؤول بس', 'warning'); return; }
     const r = staffPending.find(x => x.id === id);
     const ref = staffRef('staff_requests');
     if (!r || !ref) return;
     let items = (r.items || []).map(it => Object.assign({}, it));
-    const edited = staffEditingReq === id;
-    if (edited) {
+    const edited = staffEditingReq === id || Array.isArray(overrideItems);
+    if (Array.isArray(overrideItems)) { // phone screen: the edited counts come from its own editor
+        items = overrideItems.map(it => Object.assign({}, it, { qty: Math.max(0, Math.floor(Number(it.qty) || 0)) })).filter(it => it.qty > 0);
+        if (!items.length) { showToast('كل الأعداد صفر. لو مش عايز الطلب اضغط «رفض».', 'warning'); return; }
+    } else if (edited) {
         document.querySelectorAll(`.staff-req[data-req="${CSS.escape(id)}"] .staff-qty-in`).forEach(inp => {
             items[Number(inp.dataset.i)].qty = Math.max(0, Math.floor(Number(inp.value) || 0));
         });
@@ -13549,4 +13560,621 @@ function saLogout() {
     if (saOutbox().length && !staffConfirm('فيه طلب لسه مااتبعتش. لو خرجت مش هيتبعت. تخرج؟')) return;
     try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.removeItem('buffet_v9_staff_view'); localStorage.removeItem('buffet_v9_staff_outbox'); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {}
     location.href = location.pathname; // back to «اختار اسمك»
+}
+
+// ==========================================================================
+// PHONE APP (30 Nov 2026) — on a phone-sized screen the program looks and works like a phone app:
+// a dark top bar (full logo, page name, back, search, requests bell), an icon bar at the bottom per section,
+// sheets that slide up from the bottom (drag them down to close), pull down at the top of a page to refresh.
+// The home screen (الأقسام الرئيسية) stays the same as on the computer.
+// Phone-only screens are tabs named m-*; they use the same data and save the same way (persistState → cloud),
+// so whatever is done on the phone shows on the computer within seconds and the other way round.
+// Screens without a phone version yet (history, purchase order, custody, ...) open as they are on the computer.
+// ==========================================================================
+const M_QUERY = '(max-width: 760px)';
+const M = { invCat: 'الكل', qFloor: 'الدور الرابع', qWho: '', qQty: {}, qDate: '', sup: {}, supDate: '', aFloor: 'all', aOpen: {}, deptId: null, sheet: null, sheetData: null };
+const M_TO_DESK = { 'm-home': 'dash', 'm-inv': 'inventory', 'm-quick': 'terminal', 'm-req': 'staff', 'm-supply': 'inventory', 'm-assets': 'furniture', 'm-depts': 'furniture-depts', 'm-dept': 'furniture-depts' };
+const DESK_TO_M = { dash: 'm-home', inventory: 'm-inv', terminal: 'm-quick', furniture: 'm-assets', 'furniture-depts': 'm-depts' };
+const M_TITLES = { 'm-home': 'لوحة التحكم', 'm-inv': 'المخزن', 'm-quick': 'صرف سريع', 'm-req': 'طلبات الصرف', 'm-supply': 'توريد جديد', 'm-assets': 'جرد أصول الشركة', 'm-depts': 'المكاتب والأقسام', 'm-dept': 'المكتب / القسم' };
+const M_SHORT_TITLES = { floors: 'تحليل الأدوار', history: 'سجل الحركات', po: 'أمر شراء للمورد', compare: 'المتعاقد عليه والاحتياج', staff: 'المستخدمين', 'furniture-matrix': 'تحليل الطوابق للأصول', hq: 'مقر الإدارة العليا', custody: 'العهدة', elec: 'شحن الكهرباء', preq: 'طلبات الشراء' };
+function mIsOn() { return document.body.classList.contains('cg-m'); }
+function mRoute(tabId) {
+    if (mIsOn()) return DESK_TO_M[tabId] || tabId;
+    return M_TO_DESK[tabId] || tabId;
+}
+function mInit() {
+    const mq = window.matchMedia ? window.matchMedia(M_QUERY) : null;
+    const apply = () => {
+        const on = !!(mq && mq.matches);
+        if (on === mIsOn()) return;
+        document.body.classList.toggle('cg-m', on);
+        if (activeTab) switchTab(mRoute(activeTab));
+    };
+    document.body.classList.toggle('cg-m', !!(mq && mq.matches));
+    if (mq) { if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply); }
+    const logo = document.getElementById('m-head-logo');
+    if (logo && typeof COMPANY_LOGO_DARK_URI === 'string') logo.src = COMPANY_LOGO_DARK_URI;
+    mInitPull();
+    mInitSheetDrag();
+}
+function mIco(name, size) { return `<i data-lucide="${name}"${size ? ` style="width:${size}px;height:${size}px;"` : ''}></i>`; }
+function mIcons(root) { if (window.lucide) { try { window.lucide.createIcons(root ? { root } : undefined); } catch (e) { window.lucide.createIcons(); } } }
+function mCanEdit() { if (currentUserRole === 'viewer') { showToast('التعديل من وضع المسؤول بس', 'warning'); return false; } return true; }
+function mNum(n) { return (Number(n) || 0).toLocaleString('en-US'); }
+
+// ---------- top bar and bottom bar ----------
+function mAfterSwitch() {
+    if (!mIsOn()) return;
+    const t = document.getElementById('m-head-title');
+    if (t) {
+        let title = M_TITLES[activeTab] || M_SHORT_TITLES[activeTab] || (getTabTitles()[activeTab] || {}).title || '';
+        if (activeTab === 'm-dept') { const d = deptLayout.find(x => x.id === M.deptId); if (d) title = d.name; }
+        t.textContent = title;
+    }
+    mRenderNav();
+    mUpdateBell();
+    const bar = document.getElementById('m-actbar');
+    if (bar && activeTab !== 'm-quick' && activeTab !== 'm-supply') bar.hidden = true;
+    const body = document.querySelector('.content-body');
+    if (body && !cgBackNavigating) body.scrollTop = 0;
+}
+function mUpdateBell() {
+    const b = document.getElementById('m-head-bell-n');
+    if (!b) return;
+    const n = (typeof staffPending !== 'undefined' ? staffPending.length : 0);
+    b.textContent = n; b.hidden = !n;
+}
+function mOnStaffUpdate() {
+    mUpdateBell(); mRenderNav();
+    if (activeTab === 'm-req' && M.sheet !== 'req-edit') mRenderReq();
+    if (activeTab === 'm-home') mRenderHome();
+}
+const M_NAVS = {
+    buffet: [['m-home', 'layout-grid', 'لوحة التحكم'], ['m-inv', 'package', 'المخزن'], ['m-quick', 'zap', 'صرف سريع', 'fab'], ['m-req', 'clipboard-check', 'طلبات الصرف'], ['more', 'menu', 'المزيد']],
+    furniture: [['m-assets', 'armchair', 'الجرد'], ['furniture-matrix', 'table-properties', 'تحليل الطوابق للأصول'], ['add-asset', 'plus', 'إضافة صنف', 'fab'], ['m-depts', 'building-2', 'المكاتب والأقسام'], ['more', 'menu', 'المزيد']],
+    hq: [['hq', 'landmark', 'مقر الإدارة العليا'], ['home', 'layout-grid', 'الأقسام الرئيسية'], ['more', 'menu', 'المزيد']],
+    custody: [['custody', 'wallet', 'العهدة'], ['elec', 'zap', 'شحن الكهرباء'], ['preq', 'shopping-cart', 'طلبات الشراء'], ['more', 'menu', 'المزيد']]
+};
+function mRenderNav() {
+    const nav = document.getElementById('m-nav');
+    if (!nav || !mIsOn()) return;
+    const list = M_NAVS[activeModule] || M_NAVS.buffet;
+    const pend = typeof staffPending !== 'undefined' && staffPending.length;
+    nav.innerHTML = list.map(([id, ic, label, kind]) => {
+        const on = (id === activeTab || (id === 'm-depts' && activeTab === 'm-dept') || (id === 'm-inv' && activeTab === 'm-supply') || (id === 'more' && M.sheet === 'more'));
+        const act = id === 'more' ? 'mOpenMore()' : id === 'add-asset' ? 'mAssetAddSheet()' : id === 'home' ? 'openHomePortal()' : `switchTab('${id}')`;
+        if (kind === 'fab') return `<button type="button" class="m-fab" aria-label="${label}" onclick="${act}">${mIco(ic, 26)}</button>`;
+        return `<button type="button" class="m-nav-btn${on ? ' on' : ''}" aria-label="${label}" title="${label}" onclick="${act}">${mIco(ic, 22)}${id === 'm-req' && pend ? '<span class="m-dot"></span>' : ''}</button>`;
+    }).join('');
+    mIcons(nav);
+}
+function mBack() { if (!cgBackStep()) openHomePortal(); }
+
+// ---------- sheet that slides up from the bottom ----------
+function mSheetIsOpen() { const w = document.getElementById('m-sheet'); return !!w && w.classList.contains('open'); }
+function mSheetOpen(kind, html, data) {
+    const w = document.getElementById('m-sheet'), box = document.getElementById('m-sheet-box');
+    if (!w || !box) return;
+    M.sheet = kind; M.sheetData = data || null;
+    box.innerHTML = `<div class="m-grip"><span></span></div>` + html;
+    box.style.transform = ''; box.scrollTop = 0;
+    w.classList.add('open');
+    mIcons(box);
+    if (kind === 'more') mRenderNav();
+}
+function mSheetClose() {
+    const w = document.getElementById('m-sheet');
+    if (!w) return;
+    w.classList.remove('open');
+    const was = M.sheet;
+    M.sheet = null; M.sheetData = null;
+    if (was === 'more') mRenderNav();
+}
+function mInitSheetDrag() {
+    const box = document.getElementById('m-sheet-box');
+    if (!box) return;
+    let y0 = null, dy = 0;
+    const yOf = e => (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY);
+    box.addEventListener('touchstart', e => {
+        if (e.target.closest('input,select,textarea')) { y0 = null; return; }
+        y0 = box.scrollTop <= 0 ? yOf(e) : null; dy = 0;
+    }, { passive: true });
+    box.addEventListener('touchmove', e => {
+        if (y0 === null) return;
+        dy = yOf(e) - y0;
+        if (dy > 0) { box.style.transition = 'none'; box.style.transform = `translateY(${dy}px)`; }
+    }, { passive: true });
+    box.addEventListener('touchend', () => {
+        if (y0 === null) return;
+        y0 = null; box.style.transition = '';
+        if (dy > 110) mSheetClose(); else box.style.transform = '';
+        setTimeout(() => { box.style.transform = ''; }, 260);
+    });
+}
+
+// ---------- pull down at the top of a page to refresh ----------
+function mInitPull() {
+    const body = document.querySelector('.content-body'), ind = document.getElementById('m-pull');
+    if (!body || !ind) return;
+    let y0 = null, d = 0;
+    const MAX = 70;
+    body.addEventListener('touchstart', e => { if (!mIsOn()) return; y0 = body.scrollTop <= 0 ? e.touches[0].clientY : null; d = 0; }, { passive: true });
+    body.addEventListener('touchmove', e => {
+        if (y0 === null) return;
+        d = Math.min(MAX, Math.max(0, (e.touches[0].clientY - y0) * 0.5));
+        ind.style.height = d + 'px'; ind.firstElementChild.style.transform = `rotate(${d * 4}deg)`;
+    }, { passive: true });
+    body.addEventListener('touchend', () => {
+        if (y0 === null) return;
+        y0 = null;
+        if (d >= MAX - 8) {
+            ind.style.height = '54px'; ind.classList.add('spin');
+            setTimeout(() => { mRefresh(); ind.classList.remove('spin'); ind.style.height = '0px'; }, 700);
+        } else ind.style.height = '0px';
+    });
+}
+function mRefresh() {
+    renderTab(activeTab);
+    mAfterSwitch();
+    showToast(cloudDb ? 'اتحدّثت الصفحة بآخر البيانات' : 'اتحدّثت الصفحة (البرنامج مش متصل بالنت دلوقتي)', cloudDb ? 'success' : 'info');
+}
+function mRenderActive() {
+    if (!mIsOn() || !String(activeTab).startsWith('m-')) return;
+    const fn = TAB_RENDERERS[activeTab];
+    if (fn) fn();
+    mAfterSwitch();
+}
+
+// ---------- «المزيد» and search ----------
+const M_MORE = {
+    buffet: [['floors', 'bar-chart-3', 'تحليل الأدوار'], ['history', 'history', 'السجل'], ['po', 'shopping-cart', 'أمر شراء'], ['compare', 'scale', 'المقارنة'], ['staff', 'users', 'المستخدمين'], ['x:exportBuffetAllExcel', 'download', 'إكسل']],
+    furniture: [['furniture', 'table', 'الجدول الكامل'], ['furniture-matrix', 'table-properties', 'تحليل الطوابق'], ['furniture-depts', 'building', 'الأقسام (جدول)'], ['x:exportAssetsAllExcel', 'download', 'إكسل']],
+    hq: [['hq', 'landmark', 'مقر الإدارة العليا'], ['x:exportHqToCSV', 'download', 'إكسل']],
+    custody: [['custody', 'wallet', 'العهدة'], ['elec', 'zap', 'شحن الكهرباء'], ['preq', 'shopping-cart', 'طلبات الشراء'], ['x:exportCustodyAllExcel', 'download', 'إكسل']]
+};
+function mOpenMore() {
+    if (M.sheet === 'more') { mSheetClose(); return; }
+    const list = M_MORE[activeModule] || M_MORE.buffet;
+    const btn = ([id, ic, label]) => {
+        const act = id.startsWith('x:') ? `mSheetClose(); ${id.slice(2)}()` : `mSheetClose(); mOpenDesk('${id}')`;
+        return `<button type="button" class="m-more-btn" onclick="${act}">${mIco(ic, 26)}<span>${label}</span></button>`;
+    };
+    mSheetOpen('more', `<div class="m-more-grid">${list.map(btn).join('')}</div>
+        <button type="button" class="m-wide-btn" onclick="mSheetClose(); openHomePortal();">${mIco('layout-grid', 20)}الأقسام الرئيسية</button>
+        <div class="m-two">
+            <button type="button" class="m-line-btn" onclick="toggleThemeMode()">${mIco('moon', 18)}المظهر</button>
+            <button type="button" class="m-line-btn" onclick="mSheetClose(); openShareModal()">${mIco('share-2', 18)}مشاركة الرابط</button>
+        </div>`);
+}
+// a computer screen opened from the phone (it keeps the phone's top and bottom bars)
+function mOpenDesk(tab) { cgBackNavigating = false; const was = mIsOn(); switchTab(tab); if (was) mAfterSwitch(); }
+function mOpenSearch() {
+    mSheetOpen('search', `<input type="search" id="m-q" class="m-field" placeholder="دوّر على صنف أو مكتب" aria-label="بحث" oninput="mSearchRun(this.value)"><div id="m-q-res" class="m-list"></div>`);
+    setTimeout(() => { const i = document.getElementById('m-q'); if (i) i.focus(); }, 150);
+}
+function mSearchRun(q) {
+    const box = document.getElementById('m-q-res');
+    if (!box) return;
+    q = String(q || '').trim();
+    if (!q) { box.innerHTML = ''; return; }
+    const res = [];
+    inventory.forEach(it => { if (String(it.name).includes(q)) res.push([it.name, 'المخزن', `mSheetClose(); M.invCat='الكل'; switchTab('m-inv'); setTimeout(()=>mInvItemSheet(${it.id}),50)`]); });
+    furnitureInventory.forEach(it => { if (String(it.name).includes(q)) res.push([it.name, 'جرد الأصول', `mSheetClose(); switchTab('m-assets'); setTimeout(()=>mAssetEditSheet(${it.id}),50)`]); });
+    deptLayout.forEach(d => { if (String(d.name).includes(q)) res.push([d.name, d.floor, `mSheetClose(); mOpenDept(${d.id})`]); });
+    box.innerHTML = res.slice(0, 20).map(r => `<button type="button" class="m-row m-row-btn" onclick="${r[2]}"><b>${escHtml(r[0])}</b><small>${escHtml(r[1])}</small></button>`).join('') || `<div class="m-empty">مفيش نتايج</div>`;
+}
+
+// ---------- buffet: dashboard ----------
+function mLowItems(stock) { return inventory.filter(it => stockOf(stock, it).available <= (Number(it.minLimit) || 0)); }
+function mCycleSelect() {
+    const src = document.getElementById('cycle-dropdown');
+    return `<label class="m-cycle">${mIco('calendar-range', 18)}<select onchange="handleCycleChange(this.value)" aria-label="الدورة">${src ? src.innerHTML : ''}</select></label>`;
+}
+function mRenderHome() {
+    const pane = document.getElementById('pane-m-home');
+    if (!pane) return;
+    const stock = getStockBalances();
+    const avail = inventory.reduce((a, it) => a + Math.max(0, stockOf(stock, it).available), 0);
+    const issued = inventory.reduce((a, it) => a + stockOf(stock, it).issued, 0);
+    const low = mLowItems(stock);
+    const pend = typeof staffPending !== 'undefined' ? staffPending.length : 0;
+    const tr = getCycleTransactions();
+    const perFloor = FURN_FLOORS.map(f => tr.filter(t => t.floor === f).reduce((a, t) => a + (Number(t.qty) || 0), 0));
+    const mx = Math.max(1, ...perFloor);
+    pane.innerHTML = `<div class="m-stack">
+        ${mCycleSelect()}
+        <div class="m-kpis">
+            <button type="button" class="m-kpi" onclick="M.invCat='الكل'; switchTab('m-inv')"><small>الرصيد بالمخزن</small><b>${mNum(avail)}</b><span>قطعة جاهزة للصرف</span></button>
+            <button type="button" class="m-kpi" onclick="switchTab('history')"><small>المنصرف</small><b>${mNum(issued)}</b><span>في الدورة دي</span></button>
+            <button type="button" class="m-kpi" onclick="M.invCat='النواقص'; switchTab('m-inv')"><small>النواقص</small><b class="m-bad">${low.length}</b><span>صنف قرب يخلص</span></button>
+            <button type="button" class="m-kpi m-kpi-gold" onclick="switchTab('m-req')"><small>طلبات مستنية</small><b>${pend}</b><span>اضغط للمراجعة</span></button>
+        </div>
+        <button type="button" class="m-card m-card-btn" onclick="switchTab('floors')">
+            <div class="m-h2"><span>استهلاك الأدوار (4 لـ 9)</span><small>التفاصيل ←</small></div>
+            ${FURN_FLOORS.map((f, i) => `<div class="m-barrow"><span>${i + 4}</span><div class="m-bar"><div style="width:${Math.round(perFloor[i] / mx * 100)}%"></div></div><b>${mNum(perFloor[i])}</b></div>`).join('')}
+        </button>
+        <div class="m-card">
+            <div class="m-h2"><span>قرب يخلص</span><button type="button" class="m-link" onclick="switchTab('po')">اعمل أمر شراء ←</button></div>
+            ${low.length ? low.map(it => `<div class="m-row"><b>${escHtml(it.name)}</b><span class="m-bad">${mNum(stockOf(stock, it).available)} <small>${escHtml(it.unit)}</small></span></div>`).join('') : '<div class="m-empty">مفيش نواقص</div>'}
+        </div>
+    </div>`;
+    const sel = pane.querySelector('.m-cycle select'); if (sel) sel.value = activeCycleKey;
+    mIcons(pane);
+}
+
+// ---------- buffet: stock ----------
+function mRenderInv() {
+    const pane = document.getElementById('pane-m-inv');
+    if (!pane) return;
+    const stock = getStockBalances();
+    const cats = ['الكل', 'النواقص'].concat([...new Set(inventory.map(i => i.cat))]);
+    const low = new Set(mLowItems(stock).map(i => i.id));
+    const list = inventory.filter(it => M.invCat === 'الكل' || (M.invCat === 'النواقص' ? low.has(it.id) : it.cat === M.invCat));
+    pane.innerHTML = `<div class="m-stack m-pad-fab">
+        <div class="m-chips">${cats.map(c => `<button type="button" class="m-chip${M.invCat === c ? ' on' : ''}" onclick="M.invCat=this.dataset.c; mRenderInv()" data-c="${escHtml(c)}">${escHtml(c)}</button>`).join('')}</div>
+        ${list.map(it => {
+            const b = stockOf(stock, it), isLow = low.has(it.id);
+            const pct = Math.max(0, Math.min(100, Math.round(b.available / Math.max(1, b.opening) * 100)));
+            return `<button type="button" class="m-card m-item" onclick="mInvItemSheet(${it.id})">
+                <div class="m-grow"><b>${escHtml(it.name)}</b><small>${escHtml(it.cat)} · متعاقد ${mNum(itemContractQty(it))}</small>
+                <div class="m-thin"><div style="width:${pct}%" class="${isLow ? 'bad' : ''}"></div></div></div>
+                <div class="m-qty"><b class="${isLow ? 'm-bad' : ''}">${mNum(b.available)}</b><small>${escHtml(it.unit)}</small></div></button>`;
+        }).join('') || '<div class="m-empty">مفيش أصناف هنا</div>'}
+    </div>
+    <button type="button" class="m-pill-fab admin-only" onclick="switchTab('m-supply')">${mIco('plus', 20)}توريد</button>`;
+    mIcons(pane);
+}
+function mInvItemSheet(id) {
+    const it = inventory.find(x => x.id === id); if (!it) return;
+    const b = stockOf(getStockBalances(), it);
+    mSheetOpen('inv-item', `<div class="m-sub">${escHtml(it.cat)}</div><div class="m-title">${escHtml(it.name)}</div>
+        <div class="m-gold-line"></div>
+        <div class="m-grid3"><div><small>مرحّل</small><b>${mNum(b.carry)}</b></div><div><small>توريد</small><b>${mNum(b.supplied)}</b></div><div><small>منصرف</small><b>${mNum(b.issued)}</b></div></div>
+        <div class="m-total"><span>المتاح دلوقتي</span><b>${mNum(b.available)} ${escHtml(it.unit)}</b></div>
+        <button type="button" class="m-gold-btn admin-only" onclick="mSheetClose(); M.qQty={}; M.qQty[${it.id}]=1; switchTab('m-quick')">صرف من الصنف ده</button>`);
+}
+
+// ---------- buffet: quick issue (floor → recipient → items) ----------
+function mRenderQuick() {
+    const pane = document.getElementById('pane-m-quick');
+    if (!pane) return;
+    if (!M.qDate) M.qDate = localTodayStr();
+    const stock = getStockBalances('CURRENT');
+    const ppl = issueFloorStaff(M.qFloor);
+    if (!M.qWho && ppl.length === 1) M.qWho = ppl[0].name;
+    const names = ppl.map(p => p.name);
+    const chips = ppl.map(p => `<button type="button" class="m-chip${M.qWho === p.name ? ' on' : ''}" data-n="${escHtml(p.name)}" onclick="M.qWho=this.dataset.n; mRenderQuick()">${escHtml(p.name)}${p.sub ? ' <small>· بديل</small>' : ''}</button>`).join('')
+        + (M.qWho && !names.includes(M.qWho) ? `<button type="button" class="m-chip on">${escHtml(M.qWho)}</button>` : '');
+    const cats = [...new Set(inventory.map(i => i.cat))];
+    pane.innerHTML = `<div class="m-stack m-pad-bar">
+        <div class="m-lbl">الدور</div>
+        <div class="m-floors6">${FURN_FLOORS.map(f => `<button type="button" class="m-chip${M.qFloor === f ? ' on' : ''}" onclick="M.qFloor='${f}'; M.qWho=''; mRenderQuick()">${f.replace('الدور ', '').replace('الرابع', '4').replace('الخامس', '5').replace('السادس', '6').replace('السابع', '7').replace('الثامن', '8').replace('التاسع', '9')}</button>`).join('')}</div>
+        <div class="m-lbl">المستلم</div>
+        <div class="m-chips">${chips}<button type="button" class="m-chip add" onclick="mOtherNameSheet()">+ اسم تاني</button></div>
+        <label class="m-row m-date"><span class="m-lbl">تاريخ الصرف</span><input type="date" value="${M.qDate}" onchange="M.qDate=this.value"></label>
+        ${cats.map(c => `<div class="m-lbl">${escHtml(c)}</div>` + inventory.filter(it => it.cat === c).map(it => {
+            const av = stockOf(stock, it).available, q = M.qQty[it.id] || 0;
+            return `<div class="m-card m-step-row"><div class="m-grow"><b>${escHtml(it.name)}</b><small>متاح ${mNum(av)} ${escHtml(it.unit)}</small></div>
+                <button type="button" class="m-step" aria-label="أقل" onclick="mQStep(${it.id},-1)">${mIco('minus', 18)}</button><span class="m-n">${q}</span>
+                <button type="button" class="m-step" aria-label="أكتر" onclick="mQStep(${it.id},1)">${mIco('plus', 18)}</button></div>`;
+        }).join('')).join('')}
+    </div>`;
+    mIcons(pane);
+    mQuickBar();
+}
+function mQStep(id, d) {
+    const it = inventory.find(x => x.id === id); if (!it) return;
+    const av = stockOf(getStockBalances('CURRENT'), it).available;
+    const q = Math.max(0, (M.qQty[id] || 0) + d);
+    if (q > av) { showToast('الكمية أكتر من الرصيد اللي في المخزن', 'warning'); return; }
+    M.qQty[id] = q;
+    const row = document.querySelector(`#pane-m-quick [onclick="mQStep(${id},1)"]`);
+    if (row && row.previousElementSibling) row.previousElementSibling.textContent = q;
+    mQuickBar();
+}
+function mQuickBar() {
+    const bar = document.getElementById('m-actbar');
+    if (!bar) return;
+    if (activeTab !== 'm-quick') { bar.hidden = true; return; }
+    const total = Object.values(M.qQty).reduce((a, b) => a + b, 0);
+    bar.hidden = false;
+    bar.innerHTML = `<button type="button" class="m-gold-btn" onclick="mQuickSubmit()">${!M.qWho ? 'اختار المستلم' : (total ? `تسجيل الصرف باسم ${escHtml(M.qWho)} (${total})` : 'اختار الأصناف')}</button>`;
+}
+function mOtherNameSheet() {
+    const recent = recipientsList.slice(-12).reverse();
+    mSheetOpen('other-name', `<div class="m-title">اسم المستلم</div>
+        <input class="m-field" id="m-other" placeholder="اكتب الاسم" aria-label="اسم المستلم" list="recipients-datalist">
+        <div class="m-chips" style="margin-top:8px;">${recent.map(n => `<button type="button" class="m-chip" data-n="${escHtml(n)}" onclick="document.getElementById('m-other').value=this.dataset.n">${escHtml(n)}</button>`).join('')}</div>
+        <button type="button" class="m-gold-btn" onclick="const v=document.getElementById('m-other').value.trim(); if(v){M.qWho=v; mSheetClose(); mRenderQuick();}">تمام</button>`);
+}
+function mQuickSubmit() {
+    if (!mCanEdit()) return;
+    const who = M.qWho.trim();
+    const lines = Object.keys(M.qQty).map(k => [Number(k), M.qQty[k]]).filter(l => l[1] > 0);
+    if (!who) { showToast('اختار المستلم الأول', 'warning'); return; }
+    if (!lines.length) { showToast('اختار صنف واحد على الأقل', 'warning'); return; }
+    const stock = getStockBalances('CURRENT');
+    if (lines.some(([id, q]) => { const it = inventory.find(x => x.id === id); return !it || q > stockOf(stock, it).available; })) { showToast('فيه أصناف أكتر من الرصيد', 'danger'); return; }
+    const now = Date.now(), date = M.qDate || localTodayStr();
+    lines.forEach(([itemId, qty], i) => transactions.unshift({ id: now + i, itemId, qty, floor: M.qFloor, date, recipient: who, notes: '' }));
+    if (!recipientsList.includes(who)) recipientsList.push(who);
+    const floor = M.qFloor;
+    M.qQty = {}; M.qWho = '';
+    persistState();
+    showToast(`اتسجّل الصرف على ${floor} باسم ${who}`, 'success');
+}
+
+// ---------- buffet: staff requests ----------
+function mReqItemsText(r, items) {
+    return (items || r.items || []).map(it => { const inv = inventory.find(x => x.id === it.itemId); return `<span class="m-tag">${escHtml(inv ? inv.name : it.name)} × ${Number(it.qty) || 0}</span>`; }).join('');
+}
+function mRenderReq() {
+    const pane = document.getElementById('pane-m-req');
+    if (!pane) return;
+    let html;
+    if (!cloudDb) html = '<div class="m-card m-empty">الطلبات بتظهر هنا لما البرنامج يكون متصل بالنت.</div>';
+    else if (!staffPending.length) html = '<div class="m-card m-empty">مفيش طلبات مستنية موافقتك</div>';
+    else html = staffPending.map(r => `<div class="m-card">
+        <div class="m-row" style="border:0;padding-top:0;"><div><b>${escHtml(r.staffName)}</b><small>${escHtml(r.floor)} · ${escHtml(staffReqTime(r))}</small></div></div>
+        <div class="m-tags">${mReqItemsText(r)}</div>
+        <div class="m-acts admin-only"><button type="button" class="m-gold-btn" onclick="staffDecide('${escHtml(r.id)}', true)">موافق</button>
+            <button type="button" class="m-line-btn" onclick="mReqEditSheet('${escHtml(r.id)}')">تعديل</button>
+            <button type="button" class="m-line-btn" onclick="staffDecide('${escHtml(r.id)}', false)">رفض</button></div></div>`).join('');
+    pane.innerHTML = `<div class="m-stack">${html}<button type="button" class="m-link" style="align-self:center;" onclick="mOpenDesk('staff')">الموظفين وروابطهم («المستخدمين») ←</button></div>`;
+}
+function mReqEditSheet(id) {
+    const r = staffPending.find(x => x.id === id); if (!r) return;
+    const items = (r.items || []).map(it => Object.assign({}, it));
+    const draw = () => `<div class="m-title">تعديل طلب ${escHtml(r.staffName)}</div>` + items.map((it, i) => {
+        const inv = inventory.find(x => x.id === it.itemId);
+        return `<div class="m-card m-step-row"><div class="m-grow"><b>${escHtml(inv ? inv.name : it.name)}</b></div>
+            <button type="button" class="m-step" onclick="mReqStep(${i},-1)">${mIco('minus', 18)}</button><span class="m-n">${Number(it.qty) || 0}</span>
+            <button type="button" class="m-step" onclick="mReqStep(${i},1)">${mIco('plus', 18)}</button></div>`;
+    }).join('') + `<button type="button" class="m-gold-btn" onclick="mReqSaveEdit()">موافق بالتعديل</button><div class="m-hint">عدد صفر = الصنف يتشال من الطلب.</div>`;
+    mSheetOpen('req-edit', draw(), { id, items, draw });
+}
+function mReqStep(i, d) {
+    const sd = M.sheetData; if (!sd) return;
+    sd.items[i].qty = Math.max(0, (Number(sd.items[i].qty) || 0) + d);
+    const box = document.getElementById('m-sheet-box');
+    box.innerHTML = `<div class="m-grip"><span></span></div>` + sd.draw(); mIcons(box);
+}
+function mReqSaveEdit() { const sd = M.sheetData; if (!sd) return; mSheetClose(); staffDecide(sd.id, true, sd.items); }
+
+// ---------- buffet: new supply ----------
+function mRenderSupply() {
+    const pane = document.getElementById('pane-m-supply');
+    if (!pane) return;
+    if (!M.supDate) M.supDate = localTodayStr();
+    const stock = getStockBalances('CURRENT');
+    pane.innerHTML = `<div class="m-stack m-pad-bar">
+        <label class="m-card m-row m-date" style="padding:0 12px;"><span class="m-lbl">تاريخ الوصول</span><input type="date" value="${M.supDate}" onchange="M.supDate=this.value; mRenderSupply()"></label>
+        <div class="m-hint">هيتحسب على دورة ${escHtml(cycleShortLabel(getCycleKeyForDate(M.supDate)))}</div>
+        <button type="button" class="m-dash-btn" onclick="inventory.forEach(it=>{const c=itemContractQty(it); if(c>0) M.sup[it.id]=c;}); mRenderSupply()">املأ الكميات المتعاقد عليها</button>
+        ${inventory.map(it => `<div class="m-card m-step-row"><div class="m-grow"><b>${escHtml(it.name)}</b><small>متعاقد ${mNum(itemContractQty(it))} · متاح ${mNum(stockOf(stock, it).available)} ${escHtml(it.unit)}</small></div>
+            <input type="number" inputmode="decimal" min="0" class="m-num" placeholder="0" aria-label="الكمية الموردة" value="${M.sup[it.id] || ''}" oninput="M.sup[${it.id}]=Number(this.value)||0; mSupplyBar()"></div>`).join('')}
+        <button type="button" class="m-link" style="align-self:center;" onclick="mSupplyLogSheet()">التوريدات المسجلة (ممكن تلغي أي توريد)</button>
+    </div>`;
+    mSupplyBar();
+}
+function mSupplyBar() {
+    const bar = document.getElementById('m-actbar');
+    if (!bar) return;
+    if (activeTab !== 'm-supply') return;
+    const n = Object.values(M.sup).filter(v => v > 0).length;
+    bar.hidden = false;
+    bar.innerHTML = `<button type="button" class="m-gold-btn" onclick="mSupplySave()">${n ? `حفظ التوريد (${n} صنف)` : 'اكتب الكميات اللي وصلت'}</button>`;
+}
+function mSupplySave() {
+    if (!mCanEdit()) return;
+    const date = M.supDate || localTodayStr(), stamp = Date.now();
+    let n = 0;
+    Object.keys(M.sup).forEach(k => {
+        const qty = Number(M.sup[k]) || 0, item = inventory.find(i => i.id === Number(k));
+        if (qty > 0 && item) { item.supplies = item.supplies || []; item.supplies.push({ id: stamp + n, qty, date }); item.updatedAt = new Date().toISOString(); n++; }
+    });
+    if (!n) { showToast('اكتب كمية لصنف واحد على الأقل', 'warning'); return; }
+    M.sup = {};
+    persistState();
+    showToast('اتسجّل التوريد والرصيد زاد', 'success');
+    mBack();
+}
+function mSupplyLogSheet() {
+    const rows = [];
+    inventory.forEach(item => (item.supplies || []).forEach(sp => rows.push({ item, sp })));
+    rows.sort((a, b) => String(b.sp.date).localeCompare(String(a.sp.date)));
+    mSheetOpen('sup-log', `<div class="m-title">التوريدات المسجلة</div>` + (rows.slice(0, 60).map(({ item, sp }) => `<div class="m-row"><div><b>${escHtml(item.name)} × ${mNum(sp.qty)}</b><small>${escHtml(sp.date || '')}</small></div>
+        <button type="button" class="m-small-btn admin-only" onclick="cancelSupply(${item.id}, ${sp.id}); mSupplyLogSheet();">إلغاء</button></div>`).join('') || '<div class="m-empty">مفيش توريدات مسجلة لسه</div>'));
+}
+
+// ---------- assets: list ----------
+function mAssetQty(it) { return M.aFloor === 'all' ? FURN_FLOORS.reduce((a, f) => a + (Number((it.floors || {})[f]) || 0), 0) : (Number((it.floors || {})[M.aFloor]) || 0); }
+function mRenderAssets() {
+    const pane = document.getElementById('pane-m-assets');
+    if (!pane) return;
+    const all = M.aFloor === 'all';
+    const vis = furnitureInventory.filter(it => all || mAssetQty(it) > 0);
+    const groups = [];
+    vis.forEach(it => {
+        const cat = normalizeFurnitureCategory(it.cat, it.name), mg = it.mainGroup || getMainGroupForSubcat(cat);
+        let g = groups.find(x => x.name === mg); if (!g) { g = { name: mg, subs: [] }; groups.push(g); }
+        let sb = g.subs.find(x => x.name === cat); if (!sb) { sb = { name: cat, items: [] }; g.subs.push(sb); }
+        sb.items.push(it);
+    });
+    if (!Object.keys(M.aOpen).length && groups[0]) M.aOpen[groups[0].name] = true;
+    const sum = vis.reduce((a, it) => a + mAssetQty(it), 0);
+    pane.innerHTML = `<div class="m-stack">
+        <div class="m-lbl">الدور</div>
+        <div class="m-floors7"><button type="button" class="m-chip${all ? ' on' : ''}" onclick="M.aFloor='all'; mRenderAssets()">الكل</button>${FURN_FLOORS.map((f, i) => `<button type="button" class="m-chip${M.aFloor === f ? ' on' : ''}" onclick="M.aFloor='${f}'; mRenderAssets()">${i + 4}</button>`).join('')}</div>
+        <div class="m-grid3 m-card"><div><b>${mNum(sum)}</b><small>قطعة</small></div><div><b>${vis.filter(it => mAssetQty(it) > 0).length}</b><small>صنف</small></div><div><b>${groups.length}</b><small>مجموعات</small></div></div>
+        ${groups.map(g => {
+            const open = !!M.aOpen[g.name], cnt = g.subs.reduce((a, sb) => a + sb.items.reduce((b, it) => b + mAssetQty(it), 0), 0);
+            return `<div class="m-card m-group"><button type="button" class="m-group-h" data-g="${escHtml(g.name)}" onclick="M.aOpen[this.dataset.g]=!M.aOpen[this.dataset.g]; mRenderAssets()"><b>${escHtml(g.name)}</b><small>${mNum(cnt)} قطعة</small>${mIco(open ? 'chevron-up' : 'chevron-down', 18)}</button>
+            ${open ? g.subs.map(sb => `<div class="m-subh">${escHtml(sb.name)}</div>` + sb.items.map(it => `<button type="button" class="m-asset" onclick="mAssetEditSheet(${it.id})">
+                <div class="m-grow"><b>${escHtml(it.name)}</b><small>${escHtml(it.size || 'بدون مقاس')}</small>
+                ${all ? `<div class="m-pills">${FURN_FLOORS.map((f, i) => `<span>${i + 4}: ${Number((it.floors || {})[f]) || 0}</span>`).join('')}</div>` : ''}</div>
+                <div class="m-qty"><b>${mNum(mAssetQty(it))}</b></div></button>`).join('')
+                + `<button type="button" class="m-add-here admin-only" data-c="${escHtml(sb.name)}" onclick="mAssetAddSheet(this.dataset.c)">${mIco('plus', 16)}إضافة صنف في ${escHtml(sb.name.replace(/^[\d.]+\s*/, ''))}</button>`).join('') : ''}</div>`;
+        }).join('')}
+    </div>`;
+    mIcons(pane);
+}
+function mFloorSteppers(counts) {
+    return `<div class="m-grid2">${FURN_FLOORS.map((f, i) => `<div class="m-card m-step-row m-step-sm"><span class="m-grow"><b>الدور ${i + 4}</b></span>
+        <button type="button" class="m-step" onclick="mFloorStep(${i},-1)">${mIco('minus', 16)}</button><span class="m-n" id="m-fs-${i}">${Number(counts[f]) || 0}</span>
+        <button type="button" class="m-step" onclick="mFloorStep(${i},1)">${mIco('plus', 16)}</button></div>`).join('')}</div>`;
+}
+function mFloorStep(i, d) {
+    const sd = M.sheetData; if (!sd) return;
+    const f = FURN_FLOORS[i];
+    sd.floors[f] = Math.max(0, (Number(sd.floors[f]) || 0) + d);
+    const el = document.getElementById('m-fs-' + i); if (el) el.textContent = sd.floors[f];
+    const t = document.getElementById('m-fs-total'); if (t) t.textContent = mNum(FURN_FLOORS.reduce((a, x) => a + (Number(sd.floors[x]) || 0), 0));
+}
+function mAssetEditSheet(id) {
+    const it = furnitureInventory.find(x => x.id === id); if (!it) return;
+    const floors = Object.assign({}, it.floors || {});
+    const fin = getFurnitureItemFinancials(it, FURN_FLOORS.reduce((a, f) => a + (Number(floors[f]) || 0), 0)) || {};
+    mSheetOpen('asset-edit', `<div class="m-sub">${escHtml(it.mainGroup || '')} · ${escHtml(it.cat || '')}</div>
+        <div class="m-grid-2-1"><label class="m-lbl-col">اسم الصنف<input class="m-field" id="m-a-name" value="${escHtml(it.name)}"></label><label class="m-lbl-col">المقاس<input class="m-field" id="m-a-size" value="${escHtml(it.size || '')}"></label></div>
+        <div class="m-gold-line"></div><div class="m-lbl">العدد في كل دور</div>
+        ${mFloorSteppers(floors)}
+        <div class="m-total"><span>الإجمالي</span><b><span id="m-fs-total">${mNum(FURN_FLOORS.reduce((a, f) => a + (Number(floors[f]) || 0), 0))}</span> قطعة</b></div>
+        <button type="button" class="m-row m-row-btn" onclick="mSheetClose(); openEditFurnitureModal(${it.id})"><div><b>السعر وتاريخ الشراء</b><small>${escHtml(fin.priceDisplay || '—')} · ${escHtml(fin.dateDisplay || '—')}</small></div>${mIco('chevron-left', 18)}</button>
+        <div class="m-acts admin-only"><button type="button" class="m-gold-btn" onclick="mAssetSave()">حفظ</button><button type="button" class="m-line-btn" onclick="mSheetClose(); deleteFurnitureItem(${it.id})">حذف</button></div>`, { id, floors });
+}
+function mAssetSave() {
+    if (!mCanEdit()) return;
+    const sd = M.sheetData, it = sd && furnitureInventory.find(x => x.id === sd.id); if (!it) return;
+    const name = document.getElementById('m-a-name').value.trim();
+    if (!name) { showToast('اكتب اسم الصنف', 'warning'); return; }
+    it.name = name; it.size = document.getElementById('m-a-size').value.trim();
+    it.floors = Object.assign({}, it.floors, sd.floors); it.updatedAt = new Date().toISOString();
+    mSheetClose(); persistState(); showToast('اتحفظ الجرد', 'success');
+}
+function mAssetAddSheet(presetCat) {
+    if (currentUserRole === 'viewer') { showToast('الإضافة من وضع المسؤول بس', 'warning'); return; }
+    if (activeTab !== 'm-assets' && activeTab !== 'm-dept') switchTab('m-assets');
+    const cat = presetCat && CANONICAL_FURNITURE_GROUPS.includes(presetCat) ? presetCat : '1.1 المكاتب';
+    const floors = {}; FURN_FLOORS.forEach(f => { floors[f] = M.aFloor === f ? 1 : 0; });
+    mSheetOpen('asset-add', `<div class="m-title">صنف جديد</div>
+        <label class="m-lbl-col">المجموعة<select class="m-field" id="m-n-cat">${CANONICAL_FURNITURE_GROUPS.map(c => `<option${c === cat ? ' selected' : ''}>${escHtml(c)}</option>`).join('')}</select></label>
+        <div class="m-grid-2-1"><label class="m-lbl-col">اسم الصنف<input class="m-field" id="m-n-name" placeholder="مثال: دولاب"></label><label class="m-lbl-col">المقاس<input class="m-field" id="m-n-size" placeholder="اختياري"></label></div>
+        <div class="m-lbl" style="margin-top:10px;">العدد في كل دور</div>${mFloorSteppers(floors)}
+        <div class="m-total"><span>الإجمالي</span><b><span id="m-fs-total">${mNum(FURN_FLOORS.reduce((a, f) => a + floors[f], 0))}</span> قطعة</b></div>
+        <button type="button" class="m-gold-btn" onclick="mAssetAddSave()">إضافة</button>`, { floors });
+    setTimeout(() => { const i = document.getElementById('m-n-name'); if (i) i.focus(); }, 200);
+}
+function mAssetAddSave() {
+    if (!mCanEdit()) return;
+    const sd = M.sheetData; if (!sd) return;
+    const name = document.getElementById('m-n-name').value.trim();
+    if (!name) { showToast('اكتب اسم الصنف', 'warning'); return; }
+    const cat = normalizeFurnitureCategory(document.getElementById('m-n-cat').value, name);
+    const nextId = furnitureInventory.length ? Math.max(...furnitureInventory.map(i => i.id)) + 1 : 101;
+    const newItem = { id: nextId, code: '', name, size: document.getElementById('m-n-size').value.trim(), cat, mainGroup: getMainGroupForSubcat(cat), floors: Object.assign({}, sd.floors), notes: {}, updatedAt: new Date().toISOString() };
+    let last = -1;
+    furnitureInventory.forEach((x, i) => { if (normalizeFurnitureCategory(x.cat, x.name) === cat) last = i; });
+    if (last >= 0) furnitureInventory.splice(last + 1, 0, newItem); else furnitureInventory.push(newItem);
+    recalculateAllFurnitureCodes(false);
+    M.aOpen[newItem.mainGroup] = true;
+    mSheetClose(); persistState(); showToast(`اتضاف «${name}»`, 'success');
+}
+
+// ---------- assets: offices and departments ----------
+function mDeptCount(d) { return (d.items || []).reduce((a, it) => { const h = deptItemHaveInfo(d, it); return a + (h ? h.have : 0); }, 0); }
+function mRenderDepts() {
+    const pane = document.getElementById('pane-m-depts');
+    if (!pane) return;
+    pane.innerHTML = `<div class="m-stack">${FURN_FLOORS.map(fl => {
+        const list = deptLayout.filter(d => d.floor === fl);
+        return `<div class="m-card"><div class="m-subh" style="margin:-2px 0 2px;">${fl}</div>
+            ${list.map(d => `<button type="button" class="m-row m-row-btn" onclick="mOpenDept(${d.id})"><div><b>${escHtml(d.name)}</b><small>${d.kind === 'buffet' ? 'بوفيه' : `${Number(d.offices) || 0} مكتب`} · ${mNum(mDeptCount(d))} قطعة</small></div>${mIco('chevron-left', 18)}</button>`).join('') || '<div class="m-empty">مفيش مكاتب متسجلة</div>'}
+            <button type="button" class="m-add-here admin-only" onclick="mDeptAddSheet('${fl}')">${mIco('plus', 16)}إضافة مكتب أو قسم في ${fl}</button></div>`;
+    }).join('')}</div>`;
+    mIcons(pane);
+}
+function mOpenDept(id) { M.deptId = id; switchTab('m-dept'); }
+function mRenderDept() {
+    const pane = document.getElementById('pane-m-dept');
+    if (!pane) return;
+    const d = deptLayout.find(x => x.id === M.deptId);
+    if (!d) { pane.innerHTML = '<div class="m-card m-empty">المكتب ده اتحذف</div>'; return; }
+    withDeptCalcMemo(() => {
+        pane.innerHTML = `<div class="m-stack">
+            <div class="m-card m-row" style="border:0;"><div><b style="font-size:18px;">${escHtml(d.name)}</b><small>${escHtml(d.floor)}${d.kind === 'buffet' ? '' : ` · ${Number(d.offices) || 0} مكتب`}${isUncounted(d.staff) ? '' : ` · ${d.staff} موظف`}</small></div>
+                <button type="button" class="m-small-btn admin-only" onclick="openDeptModal(${d.id})">تعديل كامل</button></div>
+            <div class="m-card" style="padding:0;overflow:hidden;">
+                ${(d.items || []).map((it, i) => {
+                    const h = deptItemHaveInfo(d, it), need = deptItemNeed(d, it);
+                    return `<div class="m-step-row m-dept-row"><button type="button" class="m-grow m-plain" onclick="mDeptItemSheet(${i})"><b>${escHtml(it.name)}</b><small>المطلوب ${need}${h && h.src !== 'manual' ? ' · من الجرد' : ''}</small></button>
+                        <button type="button" class="m-step admin-only" onclick="mDeptStep(${i},-1)">${mIco('minus', 18)}</button><span class="m-n">${h ? h.have : '—'}</span>
+                        <button type="button" class="m-step admin-only" onclick="mDeptStep(${i},1)">${mIco('plus', 18)}</button></div>`;
+                }).join('') || '<div class="m-empty">مفيش أصناف لسه</div>'}
+                <button type="button" class="m-add-here admin-only" style="height:50px;" onclick="mDeptItemSheet(null)">${mIco('plus', 18)}إضافة صنف هنا</button>
+            </div></div>`;
+    });
+    mIcons(pane);
+}
+function mDeptStep(i, dlt) {
+    if (!mCanEdit()) return;
+    const d = deptLayout.find(x => x.id === M.deptId); if (!d) return;
+    const it = d.items[i]; if (!it) return;
+    const h = withDeptCalcMemo(() => deptItemHaveInfo(d, it));
+    it.have = Math.max(0, (h ? h.have : 0) + dlt);
+    d.updatedAt = new Date().toISOString();
+    persistState();
+}
+function mDeptItemSheet(i) {
+    const d = deptLayout.find(x => x.id === M.deptId); if (!d) return;
+    const it = i === null ? null : d.items[i];
+    const h = it ? withDeptCalcMemo(() => deptItemHaveInfo(d, it)) : null;
+    const data = { i, have: it ? (h ? h.have : 0) : 1, need: it ? deptItemNeed(d, it) : 1 };
+    const sugg = (typeof DEPT_ITEM_SUGGESTIONS !== 'undefined' ? DEPT_ITEM_SUGGESTIONS : ['مكتب', 'كرسي', 'دولاب', 'لوكر']);
+    mSheetOpen('dept-item', `<div class="m-title">${it ? 'تعديل الصنف' : 'صنف جديد في ' + escHtml(d.name)}</div>
+        <label class="m-lbl-col">اسم الصنف<input class="m-field" id="m-d-name" value="${escHtml(it ? it.name : '')}" placeholder="مثال: دولاب"></label>
+        ${it ? '' : `<div class="m-chips" style="margin-top:8px;">${sugg.map(n => `<button type="button" class="m-chip" data-n="${escHtml(n)}" onclick="document.getElementById('m-d-name').value=this.dataset.n">${escHtml(n)}</button>`).join('')}</div>`}
+        <div class="m-card m-step-row" style="margin-top:12px;"><span class="m-grow"><b>الموجود</b></span><button type="button" class="m-step" onclick="mDStep('have',-1)">${mIco('minus', 18)}</button><span class="m-n" id="m-d-have">${data.have}</span><button type="button" class="m-step" onclick="mDStep('have',1)">${mIco('plus', 18)}</button></div>
+        <div class="m-card m-step-row"><span class="m-grow"><b>المطلوب</b></span><button type="button" class="m-step" onclick="mDStep('need',-1)">${mIco('minus', 18)}</button><span class="m-n" id="m-d-need">${data.need}</span><button type="button" class="m-step" onclick="mDStep('need',1)">${mIco('plus', 18)}</button></div>
+        <button type="button" class="m-gold-btn" onclick="mDeptItemSave()">${it ? 'حفظ' : 'إضافة'}</button>
+        ${it ? '<button type="button" class="m-line-btn m-full" onclick="mDeptItemDelete()">حذف الصنف</button>' : ''}`, data);
+}
+function mDStep(k, dlt) { const sd = M.sheetData; if (!sd) return; sd[k] = Math.max(0, sd[k] + dlt); const el = document.getElementById('m-d-' + k); if (el) el.textContent = sd[k]; }
+function mDeptItemSave() {
+    if (!mCanEdit()) return;
+    const sd = M.sheetData, d = deptLayout.find(x => x.id === M.deptId); if (!sd || !d) return;
+    const name = document.getElementById('m-d-name').value.trim();
+    if (!name) { showToast('اكتب اسم الصنف', 'warning'); return; }
+    d.items = d.items || [];
+    if (sd.i === null) d.items.push({ name, per: 0, need: sd.need, have: sd.have });
+    else {
+        const it = d.items[sd.i];
+        it.name = name; it.have = sd.have;
+        if (sd.need !== deptItemAutoNeed(d, it) || deptItemNeedIsManual(it)) it.need = sd.need;
+    }
+    d.updatedAt = new Date().toISOString();
+    mSheetClose(); persistState(); showToast(sd.i === null ? `اتضاف «${name}»` : 'اتحفظ', 'success');
+}
+function mDeptItemDelete() {
+    const sd = M.sheetData, d = deptLayout.find(x => x.id === M.deptId); if (!sd || !d || !mCanEdit()) return;
+    if (!confirm('حذف الصنف ده من المكتب؟')) return;
+    d.items.splice(sd.i, 1); d.updatedAt = new Date().toISOString();
+    mSheetClose(); persistState(); showToast('اتحذف الصنف', 'info');
+}
+function mDeptAddSheet(floor) {
+    mSheetOpen('dept-add', `<div class="m-title">مكتب أو قسم جديد في ${escHtml(floor)}</div>
+        <input class="m-field" id="m-nd-name" placeholder="مثال: مكتب الاستقبال" aria-label="الاسم">
+        <div class="m-card m-step-row" style="margin-top:12px;"><span class="m-grow"><b>عدد المكاتب</b></span><button type="button" class="m-step" onclick="mDStep('offices',-1)">${mIco('minus', 18)}</button><span class="m-n" id="m-d-offices">1</span><button type="button" class="m-step" onclick="mDStep('offices',1)">${mIco('plus', 18)}</button></div>
+        <button type="button" class="m-gold-btn" onclick="mDeptAddSave()">إضافة</button>`, { floor, offices: 1 });
+    setTimeout(() => { const i = document.getElementById('m-nd-name'); if (i) i.focus(); }, 200);
+}
+function mDeptAddSave() {
+    if (!mCanEdit()) return;
+    const sd = M.sheetData; if (!sd) return;
+    const name = document.getElementById('m-nd-name').value.trim();
+    if (!name) { showToast('اكتب الاسم', 'warning'); return; }
+    const id = deptLayout.length ? Math.max(...deptLayout.map(x => x.id)) + 1 : 1;
+    deptLayout.push({ id, floor: sd.floor, name, kind: 'office', group: '', offices: sd.offices, notes: '', staff: null, items: [], updatedAt: new Date().toISOString() });
+    mSheetClose(); persistState(); showToast(`اتضاف «${name}»، ضيف أصنافه`, 'success');
+    mOpenDept(id);
 }
