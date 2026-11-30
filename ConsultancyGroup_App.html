@@ -3481,6 +3481,16 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
 .m-grid3 .m-field { padding: 0 8px; }
 .m-big-num { height: 58px; font-size: 26px; font-weight: 800; text-align: center; }
 .m-photo { margin-top: 10px; min-height: 54px; border: 1px dashed var(--primary-fill); border-radius: 10px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 800; cursor: pointer; padding: 6px 10px; text-align: center; }
+/* phone: print preview with zoom */
+#m-print { display: none; }
+#m-print.open { display: flex; position: fixed; inset: 0; z-index: 9500; flex-direction: column; background: #3a352b; }
+.m-print-bar { flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 8px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--brand-rail); }
+.m-print-pct { min-width: 64px; height: 40px; border: 1px solid #3a352b; border-radius: 10px; background: transparent; color: #f4efe3; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.m-print-go { margin-inline-start: auto; height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--primary-fill); color: #1b1a17; font-family: inherit; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.m-print-scroll { flex: 1; overflow: auto; padding: 8px; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
+.m-print-sizer { position: relative; margin: 0 auto; }
+.m-print-sizer iframe { position: absolute; top: 0; right: 0; width: 794px; height: 1123px; border: 0; background: #fff; transform-origin: top right; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
+.m-print-hint { flex-shrink: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); font-size: 12px; color: #d6ccb2; background: var(--brand-rail); text-align: center; line-height: 1.5; }
 
 </style>
 
@@ -10098,6 +10108,8 @@ function safeWindowPrint() {
     Promise.race([Promise.all(ready), timeout]).then(() => {
         // one more frame so the images are painted before the print snapshot
         requestAnimationFrame(() => setTimeout(() => {
+            // on the phone: a preview first, where the page can be zoomed in and out, then print / save as PDF
+            if (typeof mIsOn === 'function' && mIsOn() && typeof mPrintPreview === 'function') { document.title = prevTitle; mPrintPreview(); return; }
             window.print();
             setTimeout(() => { document.title = prevTitle; }, 500);
         }, 50));
@@ -19152,7 +19164,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 7';
+const APP_BUILD = '2026-11-30 · 8';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -19190,6 +19202,8 @@ function cgAtHomeOrLock() {
 
 // Close the top open window or menu. Returns true if something was closed.
 function cgCloseTopLayer() {
+    const mPr = document.getElementById('m-print');
+    if (mPr && mPr.classList.contains('open')) { mPrintClose(); return true; }
     if (typeof mSheetIsOpen === 'function' && mSheetIsOpen()) { mSheetClose(); return true; }
     // Windows made on the fly (e.g. the scanner choice): their own Cancel button, or a click on the dark background
     const dyn = Array.from(document.body.children).reverse().find(el =>
@@ -20965,6 +20979,88 @@ function mCustodyAddSave() {
         reader.readAsDataURL(file);
     } else finish();
 }
+
+// ---------- phone: print preview with zoom (before the phone's own print / «حفظ كـ PDF») ----------
+// The phone's print screen can't be zoomed, so the page is shown here first: pinch with two fingers or use − / +.
+function mPrintCss() {
+    let css = '';
+    try {
+        Array.from(document.styleSheets).forEach(sh => {
+            let rules; try { rules = sh.cssRules; } catch (e) { return; }
+            Array.from(rules || []).forEach(r => { if (r.media && /print/.test(r.media.mediaText) && r.cssRules) Array.from(r.cssRules).forEach(x => { if (!/^@page/.test(x.cssText)) css += x.cssText + '\n'; }); });
+        });
+    } catch (e) {}
+    return css;
+}
+function mPrintPreview() {
+    const src = document.getElementById('official-print-viewport');
+    if (!src || !src.innerHTML.trim()) { window.print(); return; }
+    let ov = document.getElementById('m-print');
+    if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'm-print'; ov.className = 'no-print'; ov.setAttribute('dir', 'rtl');
+        ov.innerHTML = `<div class="m-print-bar">
+                <button type="button" class="m-hbtn" aria-label="قفل" onclick="mPrintClose()">${mIco('x', 24)}</button>
+                <button type="button" class="m-hbtn" aria-label="تصغير" onclick="mPrintZoom(-0.15)">${mIco('zoom-out', 22)}</button>
+                <button type="button" class="m-print-pct" onclick="mPrintFit()" aria-label="ملء العرض"><span id="m-print-pct">100%</span></button>
+                <button type="button" class="m-hbtn" aria-label="تكبير" onclick="mPrintZoom(0.15)">${mIco('zoom-in', 22)}</button>
+                <button type="button" class="m-print-go" onclick="mPrintNow()">${mIco('printer', 18)}طباعة / PDF</button>
+            </div>
+            <div class="m-print-scroll" id="m-print-scroll"><div class="m-print-sizer" id="m-print-sizer"><iframe id="m-print-frame" title="معاينة الطباعة"></iframe></div></div>
+            <div class="m-print-hint">كبّر أو صغّر بصباعين، أو بـ − و+. «طباعة / PDF» بتفتح طباعة الموبايل، ومنها «حفظ كـ PDF».</div>`;
+        document.body.appendChild(ov);
+        mPrintPinch(document.getElementById('m-print-scroll'));
+    }
+    const frame = document.getElementById('m-print-frame');
+    const base = location.href.replace(/[^/]*$/, '');
+    frame.srcdoc = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="${base}">
+        <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+        <style>html{background:#fff}body{margin:0;padding:7mm;width:210mm;box-sizing:border-box;background:#fff;color:#000;font-family:Tajawal,'Segoe UI',Tahoma,sans-serif;font-size:11px;line-height:1.3}
+        ${mPrintCss()}.print-only{display:block!important}img{max-width:100%}</style></head>
+        <body><div class="print-only">${src.innerHTML}</div></body></html>`;
+    ov.classList.add('open');
+    mIcons(ov);
+    M.printZ = null;
+    frame.onload = () => { mPrintSize(); mPrintFit(); setTimeout(mPrintSize, 400); };
+}
+function mPrintSize() {
+    const f = document.getElementById('m-print-frame');
+    try { const h = f.contentDocument.documentElement.scrollHeight; f.style.height = h + 'px'; } catch (e) {}
+    mPrintApply();
+}
+function mPrintApply() {
+    const f = document.getElementById('m-print-frame'), sz = document.getElementById('m-print-sizer');
+    if (!f || !sz) return;
+    const z = M.printZ || 1;
+    f.style.transform = `scale(${z})`;
+    sz.style.width = (f.offsetWidth * z) + 'px'; sz.style.height = (f.offsetHeight * z) + 'px';
+    const p = document.getElementById('m-print-pct'); if (p) p.textContent = Math.round(z * 100) + '%';
+}
+function mPrintFit() {
+    const sc = document.getElementById('m-print-scroll'), f = document.getElementById('m-print-frame');
+    if (!sc || !f) return;
+    M.printZ = Math.max(0.2, (sc.clientWidth - 16) / (f.offsetWidth || 794));
+    mPrintApply();
+}
+function mPrintZoom(d) { M.printZ = Math.min(4, Math.max(0.2, (M.printZ || 1) + d)); mPrintApply(); }
+function mPrintPinch(el) {
+    let d0 = 0, z0 = 1;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    el.addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = M.printZ || 1; } }, { passive: true });
+    el.addEventListener('touchmove', e => {
+        if (e.touches.length !== 2 || !d0) return;
+        e.preventDefault();
+        M.printZ = Math.min(4, Math.max(0.2, z0 * dist(e.touches) / d0));
+        mPrintApply();
+    }, { passive: false });
+    el.addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; }, { passive: true });
+}
+function mPrintNow() {
+    const prev = document.title; document.title = ' ';
+    window.print();
+    setTimeout(() => { document.title = prev; }, 500);
+}
+function mPrintClose() { const ov = document.getElementById('m-print'); if (ov) ov.classList.remove('open'); }
 
 </script>
 

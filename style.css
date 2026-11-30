@@ -3420,3 +3420,13 @@ body.cg-m .tab-pane:not(.m-pane) .table-responsive { overflow-x: auto; }
 .m-grid3 .m-field { padding: 0 8px; }
 .m-big-num { height: 58px; font-size: 26px; font-weight: 800; text-align: center; }
 .m-photo { margin-top: 10px; min-height: 54px; border: 1px dashed var(--primary-fill); border-radius: 10px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 800; cursor: pointer; padding: 6px 10px; text-align: center; }
+/* phone: print preview with zoom */
+#m-print { display: none; }
+#m-print.open { display: flex; position: fixed; inset: 0; z-index: 9500; flex-direction: column; background: #3a352b; }
+.m-print-bar { flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 8px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--brand-rail); }
+.m-print-pct { min-width: 64px; height: 40px; border: 1px solid #3a352b; border-radius: 10px; background: transparent; color: #f4efe3; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.m-print-go { margin-inline-start: auto; height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--primary-fill); color: #1b1a17; font-family: inherit; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.m-print-scroll { flex: 1; overflow: auto; padding: 8px; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
+.m-print-sizer { position: relative; margin: 0 auto; }
+.m-print-sizer iframe { position: absolute; top: 0; right: 0; width: 794px; height: 1123px; border: 0; background: #fff; transform-origin: top right; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
+.m-print-hint { flex-shrink: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); font-size: 12px; color: #d6ccb2; background: var(--brand-rail); text-align: center; line-height: 1.5; }
