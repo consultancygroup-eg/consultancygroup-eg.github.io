@@ -2142,10 +2142,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const staffCode = cgStaffCode();
     if (staffCode) { cgStaffAppStart(staffCode); return; }
     if (cgStaffMode()) { cgStaffLoginStart(); return; }
-    let cgSavedScreen = null; // read before initApp, whose first draw would overwrite it
-    try { cgSavedScreen = JSON.parse(sessionStorage.getItem('cg_last_tab') || 'null'); } catch (e) {}
-    initApp();
-    cgRestoreScreen(cgSavedScreen);
+    const cgSavedScreen = cgReadSavedScreen(); // read before initApp, whose first draw would overwrite it
+    try { initApp(); } finally { cgRestoreScreen(cgSavedScreen); }
 });
 
 function initApp() {
@@ -4767,7 +4765,7 @@ function printIssueVoucherBatch(batchItems, floor, date, recipient, notes) {
 // ==========================================================================
 
 function openHomePortal() {
-    try { sessionStorage.removeItem('cg_last_tab'); } catch (e) {}
+    try { sessionStorage.removeItem('cg_last_tab'); localStorage.removeItem('cg_last_tab'); } catch (e) {}
     const portal = document.getElementById('app-home-portal');
     if (typeof mRenderPortal === 'function') mRenderPortal();
     if (portal) {
@@ -7203,7 +7201,7 @@ function switchTab(tabId) {
 
     renderTab(tabId);
     mAfterSwitch();
-    try { sessionStorage.setItem('cg_last_tab', JSON.stringify({ tab: activeTab, dept: (typeof M !== 'undefined' ? M.deptId : null) })); } catch (e) {}
+    try { const v = JSON.stringify({ tab: activeTab, dept: (typeof M !== 'undefined' ? M.deptId : null), at: Date.now() }); sessionStorage.setItem('cg_last_tab', v); localStorage.setItem('cg_last_tab', v); } catch (e) {}
 }
 
 function filterFurnitureCategory(cat) {
@@ -12848,7 +12846,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 17';
+const APP_BUILD = '2026-11-30 · 18';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -14837,8 +14835,19 @@ function custVatPreview() { cgVatNote('cust-vat', Number((document.getElementByI
 // ---------- Refresh keeps the screen (30 Nov 2026) ----------
 // The screen open is remembered for this window (sessionStorage): a refresh (F5) opens it again instead of the
 // home screen. A new window / opening the program again still starts at the home screen; Back from there → home.
+// Also after an update that reopens the window (the computer program relaunching on a new version):
+// a screen saved in the last 15 minutes is opened again; later (e.g. the next morning) the program starts at home.
+function cgReadSavedScreen() {
+    try {
+        const ss = JSON.parse(sessionStorage.getItem('cg_last_tab') || 'null');
+        if (ss && ss.tab) return ss;
+        const ls = JSON.parse(localStorage.getItem('cg_last_tab') || 'null');
+        if (ls && ls.tab && ls.at && Date.now() - ls.at < 15 * 60 * 1000) return ls;
+    } catch (e) {}
+    return null;
+}
 function cgRestoreScreen(saved) {
-    if (!saved || !saved.tab) { try { sessionStorage.removeItem('cg_last_tab'); } catch (e) {} return; }
+    if (!saved || !saved.tab) { try { sessionStorage.removeItem('cg_last_tab'); localStorage.removeItem('cg_last_tab'); } catch (e) {} return; }
     if (saved.dept != null && typeof M !== 'undefined') M.deptId = saved.dept;
     const portal = document.getElementById('app-home-portal');
     if (portal) portal.style.display = 'none';
