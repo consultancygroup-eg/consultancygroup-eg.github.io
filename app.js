@@ -3733,6 +3733,8 @@ function softenPrintInk(root) {
             if (val && isDarkInk(val)) {
                 // the line under the logo/report title becomes a thin brand-gold rule
                 const isTitleRule = el.tagName === 'TH' && el.colSpan > 1 && side === 'bottom';
+                // the header already has its gold line under the logo: a second line under it is dropped (30 Nov 2026)
+                if (isTitleRule && el.querySelector('.voucher-header')) { s.setProperty('border-bottom-style', 'none', 'important'); return; }
                 s.setProperty(prop, isTitleRule ? PRINT_INK_GOLD : PRINT_INK_RULE, s.getPropertyPriority(prop));
                 if (isTitleRule) s.setProperty('border-bottom-width', '1px', s.getPropertyPriority(prop));
             }
@@ -12810,7 +12812,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 14';
+const APP_BUILD = '2026-11-30 · 15';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;

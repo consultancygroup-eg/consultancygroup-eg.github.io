@@ -3522,6 +3522,11 @@ body.cg-m #app-home-portal .portal-footer-btn { padding: 8px 14px; font-size: 13
 .terminal-table td, .terminal-table th { overflow: hidden; text-overflow: ellipsis; }
 .history-floor-cards { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 @media (max-width: 900px) { .history-floor-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* print header: one gold line only (under the logo), and a little more room for the line under it (30 Nov 2026) */
+@media print {
+    .voucher-header { border-bottom: none !important; }
+    .voucher-header p { margin: 0.6rem 0 0.45rem !important; font-size: 0.86rem !important; line-height: 1.5 !important; }
+}
 
 </style>
 
@@ -10158,6 +10163,8 @@ function softenPrintInk(root) {
             if (val && isDarkInk(val)) {
                 // the line under the logo/report title becomes a thin brand-gold rule
                 const isTitleRule = el.tagName === 'TH' && el.colSpan > 1 && side === 'bottom';
+                // the header already has its gold line under the logo: a second line under it is dropped (30 Nov 2026)
+                if (isTitleRule && el.querySelector('.voucher-header')) { s.setProperty('border-bottom-style', 'none', 'important'); return; }
                 s.setProperty(prop, isTitleRule ? PRINT_INK_GOLD : PRINT_INK_RULE, s.getPropertyPriority(prop));
                 if (isTitleRule) s.setProperty('border-bottom-width', '1px', s.getPropertyPriority(prop));
             }
@@ -19235,7 +19242,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-11-30 · 14';
+const APP_BUILD = '2026-11-30 · 15';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
