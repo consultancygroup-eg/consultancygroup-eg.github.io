@@ -81,6 +81,7 @@ wr('staff/index.html', `<!doctype html>
 <title>تطبيق البوفيه</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1f1d19">
+<meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="البوفيه">

@@ -79,6 +79,12 @@
     --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Built-in form controls and scrollbars follow the program's own look, not the phone's */
+body { color-scheme: only light; }
+body.dark { color-scheme: dark; }
+/* Tells phone browsers (e.g. Samsung Internet) that the program handles dark mode itself, so they don't darken it */
+@media (prefers-color-scheme: dark) { :root { --cg-sys-dark: 1; } }
+
 /* ==========================================================================
    DARK MODE (brand dark: warm near-black, from the reference site)
    ========================================================================== */
