@@ -13130,6 +13130,8 @@ function staffPublishViews(force) {
     try { pub = JSON.parse(localStorage.getItem('buffet_v9_staff_pub') || '{}') || {}; } catch (e) {}
     if (force || !staffPubFresh) { staffPubFresh = true; Object.keys(pub).forEach(k => { if (buffetStaff.some(s => s.code === k) || k === '_directory') delete pub[k]; }); }
     const live = new Set();
+    // every staff member needs a code, or their phone has no page to open
+    if (buffetStaff.some(s => !s.code)) { buffetStaff.forEach(s => { if (!s.code) s.code = staffNewCode(); }); try { localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff)); } catch (e) {} syncToCloud(); }
     buffetStaff.forEach(s => {
         if (!s.code) return;
         live.add(s.code);
@@ -13147,8 +13149,8 @@ function staffPublishViews(force) {
     const dsig = JSON.stringify(dir); let dh = 0; for (let i = 0; i < dsig.length; i++) dh = (dh * 31 + dsig.charCodeAt(i)) | 0;
     live.add('_directory');
     if (pub._directory !== dh) {
-        ref.doc('_directory').set(Object.assign({ authKey: EXPECTED_PASSWORD_HASH, updated: new Date().toISOString() }, dir))
-            .then(() => { pub._directory = dh; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
+        let w; try { w = ref.doc('_directory').set(JSON.parse(JSON.stringify(Object.assign({ authKey: EXPECTED_PASSWORD_HASH, updated: new Date().toISOString() }, dir)))); } catch (e) { w = Promise.reject(e); }
+        w.then(() => { pub._directory = dh; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
             .catch(err => console.warn('staff directory publish:', err));
     }
     Object.keys(pub).forEach(code => {
