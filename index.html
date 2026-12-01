@@ -17,27 +17,48 @@
     <script>
     // Desktop copy (opened from the computer as a file, e.g. by BuffetManager): run the newest version from the
     // live site, so opening the icon or refreshing always shows the latest changes. The data stays on this
-    // computer as before (same file address). No internet: the copy saved on the computer opens (?local=1).
+    // computer as before (same file address).
+    // 1 Dec 2026: waits up to 25 s for a slow internet (was 8 s, then an old copy opened), and keeps the last version
+    // that opened (IndexedDB on this computer): with no internet that one opens, not the older file in the folder.
+    // Only when there is neither, the copy saved in the folder opens (?local=1).
     (function () {
         if (location.protocol !== 'file:' || window.__cgLive || /[?&]local=1/.test(location.search)) return;
         window.__cgLive = true;
         var here = location.href.split('#')[0].split('?')[0];
-        document.write('<div style="font-family:Tahoma,Arial,sans-serif;text-align:center;margin-top:35vh;color:#94700f;font-size:18px;">جاري فتح آخر نسخة من البرنامج…</div><plaintext style="display:none">');
+        document.write('<div id="cg-live-msg" style="font-family:Tahoma,Arial,sans-serif;text-align:center;margin-top:35vh;color:#94700f;font-size:18px;">جاري فتح آخر نسخة من البرنامج…</div><plaintext style="display:none">');
         var done = false;
-        function useLocal() { if (done) return; done = true; location.replace(here + '?local=1'); }
+        function run(html) { done = true; document.open(); document.write(html); document.close(); }
+        function db(cb) {
+            try { var rq = indexedDB.open('cg-desktop', 1); rq.onupgradeneeded = function () { rq.result.createObjectStore('html'); };
+                rq.onsuccess = function () { cb(rq.result); }; rq.onerror = function () { cb(null); }; } catch (e) { cb(null); }
+        }
+        function useSaved() {
+            if (done) return; done = true;
+            db(function (d) {
+                if (!d) return location.replace(here + '?local=1');
+                try { var g = d.transaction('html').objectStore('html').get('last');
+                    g.onsuccess = function () { var h = g.result; if (h && h.indexOf('initApp') >= 0) { document.open(); document.write(h); document.close(); } else location.replace(here + '?local=1'); };
+                    g.onerror = function () { location.replace(here + '?local=1'); };
+                } catch (e) { location.replace(here + '?local=1'); }
+            });
+        }
         var ctl = window.AbortController ? new AbortController() : null;
-        setTimeout(function () { if (!done && ctl) ctl.abort(); useLocal(); }, 8000);
+        setTimeout(function () { var m = document.getElementById('cg-live-msg'); if (!done && m) m.textContent = 'النت بطيء… لسه بيحمّل آخر نسخة'; }, 6000);
+        setTimeout(function () { if (!done && ctl) ctl.abort(); useSaved(); }, 25000);
         fetch('https://consultancygroup-eg.github.io/ConsultancyGroup_Web.html?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
             .then(function (html) {
                 if (done) return;
-                if (html.indexOf('initApp') < 0) return useLocal();
+                if (html.indexOf('initApp') < 0) return useSaved();
                 done = true;
-                document.open();
-                document.write(html);
-                document.close();
+                var go = false; function open() { if (!go) { go = true; run(html); } }
+                setTimeout(open, 2000); // never wait long for the saving
+                db(function (d) {
+                    try { if (!d) return open(); var t = d.transaction('html', 'readwrite'); t.objectStore('html').put(html, 'last');
+                        t.oncomplete = open; t.onerror = open; t.onabort = open; } catch (e) { open(); }
+                });
             })
-            .catch(useLocal);
+            .catch(useSaved);
     })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

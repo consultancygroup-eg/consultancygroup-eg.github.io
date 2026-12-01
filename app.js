@@ -4777,7 +4777,9 @@ function openHomePortal() {
     if (typeof mRenderPortal === 'function') mRenderPortal();
     if (portal) {
         portal.style.display = 'flex';
-        translateDOMNodes(currentLang);
+        // 1 Dec 2026: only the home screen, and only in English (it translated the whole program every time,
+        // which made going back to the home screen take seconds). Switching the language still does everything.
+        if (currentLang === 'en') cgTranslateNode(portal, 'en');
     }
     cgTabTrail = [];
 }
