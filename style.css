@@ -3807,3 +3807,5 @@ body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }
 #modal-share { z-index: 9200; }
 /* small pop-up messages never go into a print / PDF */
 @media print { #toast-container, #cg-bio-offer, #cg-update-bar { display: none !important; } }
+/* windows (modals) never go into a print: a print shows only the prepared page (official-print-viewport) */
+@media print { .modal-overlay, .modal-overlay.show { display: none !important; } }

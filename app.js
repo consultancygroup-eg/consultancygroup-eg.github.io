@@ -9845,14 +9845,21 @@ function removeCustodyInvoice() {
 // PDF of one custody invoice (1 Dec 2026, facilities manager): the date, what was paid for and the amount, the invoice
 // name with its number, then the invoice picture from the top of the page and as big as the page allows
 function printSingleCustodyInvoice() {
+    const r = cgCustodyInvoicePrintArea(false);
+    if (r === 'none') { showToast('مفيش فاتورة مرفقة للبند ده. ارفقها الأول.', 'warning'); return; }
+    if (r === 'pdf') { downloadCustodyInvoiceFile(); return; } // already a PDF
+    if (r) safeWindowPrint(r); // the PDF is saved as «فاتورة عهدة رقم 370»
+}
+// fills the print area with the open invoice; returns the file name, 'none', 'pdf' or '' (nothing open)
+function cgCustodyInvoicePrintArea() {
     const rowId = Number(document.getElementById('cust-inv-row-id')?.value);
     const calculated = recalculateCustodyBalances();
     const row = calculated.find(r => r.id === rowId);
     const inv = custodyInvoicesMap[rowId];
     const printArea = document.getElementById('official-print-viewport');
-    if (!row || !printArea) return;
-    if (!inv || !inv.dataUrl) { showToast('مفيش فاتورة مرفقة للبند ده. ارفقها الأول.', 'warning'); return; }
-    if (inv.mimeType && inv.mimeType.includes('pdf')) { downloadCustodyInvoiceFile(); return; } // already a PDF
+    if (!row || !printArea) return '';
+    if (!inv || !inv.dataUrl) return 'none';
+    if (inv.mimeType && inv.mimeType.includes('pdf')) return 'pdf';
     const name = inv.name || `فاتورة_عهدة_رقم_${row.serialNum}`;
     const amount = row.outflow > 0 ? row.outflow : row.inflow;
     printArea.innerHTML = `
@@ -9861,8 +9868,19 @@ function printSingleCustodyInvoice() {
             <div style="font-weight:700; font-size:12pt; margin:0 0 3mm;">${escHtml(name)}</div>
             <img src="${inv.dataUrl}" alt="${escHtml(name)}" style="display:block; margin:0 auto; width:100%; max-height:262mm; object-fit:contain;">
         </div>`;
-    safeWindowPrint(name.replace(/_/g, ' ')); // the PDF is saved as «فاتورة عهدة رقم 370»
+    return name.replace(/_/g, ' ');
 }
+// Printing with the browser's own print (Ctrl+P, menu) while an invoice window is open gives the same clean page
+let cgPrintTitleBefore = null;
+window.addEventListener('beforeprint', () => {
+    const m = document.getElementById('modal-custody-invoice');
+    if (!m || !m.classList.contains('show')) return;
+    const name = cgCustodyInvoicePrintArea();
+    if (!name || name === 'none' || name === 'pdf') return;
+    if (cgPrintTitleBefore === null) cgPrintTitleBefore = document.title;
+    document.title = name;
+});
+window.addEventListener('afterprint', () => { if (cgPrintTitleBefore !== null) { document.title = cgPrintTitleBefore; cgPrintTitleBefore = null; } });
 
 function shareSingleCustodyRowByIdWhatsApp(rowId) {
     const calculated = recalculateCustodyBalances();
