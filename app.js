@@ -13121,7 +13121,7 @@ function staffViewFor(s) {
 }
 // the first publish after the program opens rewrites every staff page, whatever this device remembers, because
 // another device (or an old list) may have deleted them on the server since. staffPublishViews(true) does the same.
-let staffPubFresh = false;
+let staffPubFresh = false, staffPubErrShown = false;
 function staffPublishViews(force) {
     const ref = staffRef('staff_view');
     if (!ref || currentUserRole !== 'admin') return;
@@ -13138,7 +13138,7 @@ function staffPublishViews(force) {
         if (pub[s.code] === h) return;
         ref.doc(s.code).set(Object.assign({ authKey: EXPECTED_PASSWORD_HASH, updated: new Date().toISOString() }, view))
             .then(() => { pub[s.code] = h; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
-            .catch(err => console.warn('staff view publish:', err));
+            .catch(err => { console.warn('staff view publish:', err); if (!staffPubErrShown) { staffPubErrShown = true; showToast(`صفحات الموظفين مااتبعتتش للسيرفر (${(err && err.code) || 'خطأ'})`, 'danger'); } });
     });
     // the list of names the login screen on the phones shows (one shared link for everyone)
     const dir = { list: buffetStaff.filter(s => s.code).map(s => ({ id: s.id, name: s.name, floor: s.floor, code: s.code })) };
@@ -13476,7 +13476,12 @@ function staffAccApprove(uid) {
     db.collection('cg_access').doc(uid).set({ role: 'staff', staffId: s.id, code: s.code, name: s.name, at: new Date().toISOString() })
         .then(() => db.collection('cg_access_requests').doc(uid).delete())
         .then(() => { staffPublishViews(true); showToast(`اتوافق على موبايل ${s.name}`, 'success'); })
-        .catch(() => showToast('مااتحفظش، اتأكد إن النت شغال', 'danger'));
+        .catch(err => {
+            console.warn('approve:', err);
+            if (err && err.code === 'permission-denied') {
+                cgAuthUser().then(u => alert(`السيرفر رفض الحفظ (permission-denied).\nالحساب اللي داخل بيه البرنامج دلوقتي: ${u ? (u.email || 'مجهول، مش حساب المدير') : 'مفيش حساب داخل'}\n\nلازم الإيميل ده يكون هو نفسه اللي مكتوب في قواعد Firestore (Rules) بالظبط، بنفس الحروف الصغيرة.`));
+            } else showToast(`مااتحفظش (${(err && err.code) || (err && err.message) || 'خطأ'})`, 'danger');
+        });
 }
 function staffAccReject(uid) {
     if (!staffConfirm('ترفض الموبايل ده؟')) return;
