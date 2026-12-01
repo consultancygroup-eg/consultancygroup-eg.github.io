@@ -15420,9 +15420,16 @@ function custVatPreview() { cgVatNote('cust-vat', Number((document.getElementByI
 // a screen saved in the last 15 minutes is opened again; later (e.g. the next morning) the program starts at home.
 function cgReadSavedScreen() {
     try {
+        // phone (1 Dec 2026, facilities manager): opening the app always starts at the home screen
+        // («الأقسام الرئيسية»); only a refresh (pull down / reload) comes back to the same screen
+        const phone = window.matchMedia && matchMedia(M_QUERY).matches;
+        if (phone) {
+            const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+            if (!nav || nav.type !== 'reload') return null;
+        }
         const ss = JSON.parse(sessionStorage.getItem('cg_last_tab') || 'null');
         if (ss && ss.tab) return ss;
-        const ls = JSON.parse(localStorage.getItem('cg_last_tab') || 'null');
+        const ls = phone ? null : JSON.parse(localStorage.getItem('cg_last_tab') || 'null');
         if (ls && ls.tab && ls.at && Date.now() - ls.at < 15 * 60 * 1000) return ls;
     } catch (e) {}
     return null;
