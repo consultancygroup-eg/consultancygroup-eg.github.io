@@ -13108,9 +13108,10 @@ function staffViewFor(s) {
     floors.forEach(f => logs[f] = []);
     transactions.forEach(t => {
         if (!t || !logs[t.floor] || !t.date || String(t.date) < `${year}-01-01`) return;
-        logs[t.floor].push([String(t.date), t.recipient || '', t.itemId, Number(t.qty) || 0]);
+        // objects, not [date, by, item, qty]: Firestore refuses a list inside a list, and the whole staff page failed to save
+        logs[t.floor].push({ d: String(t.date), b: t.recipient || '', i: t.itemId === undefined ? '' : t.itemId, q: Number(t.qty) || 0 });
     });
-    Object.values(logs).forEach(a => a.sort((x, y) => (x[0] < y[0] ? 1 : x[0] > y[0] ? -1 : 0)));
+    Object.values(logs).forEach(a => a.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : 0)));
     return {
         staffId: s.id, name: s.name, ownFloor: s.floor, onLeave: !!s.leave, until: s.until || '', floors,
         items: inventory.map(i => ({ id: i.id, name: i.name, unit: i.unit || '' })),
@@ -13136,8 +13137,9 @@ function staffPublishViews(force) {
         const sig = JSON.stringify(view);
         let h = 0; for (let i = 0; i < sig.length; i++) h = (h * 31 + sig.charCodeAt(i)) | 0;
         if (pub[s.code] === h) return;
-        ref.doc(s.code).set(Object.assign({ authKey: EXPECTED_PASSWORD_HASH, updated: new Date().toISOString() }, view))
-            .then(() => { pub[s.code] = h; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
+        let w; // JSON round trip drops undefined values, which Firestore refuses (it throws before sending)
+        try { w = ref.doc(s.code).set(JSON.parse(JSON.stringify(Object.assign({ authKey: EXPECTED_PASSWORD_HASH, updated: new Date().toISOString() }, view)))); } catch (e) { w = Promise.reject(e); }
+        w.then(() => { pub[s.code] = h; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
             .catch(err => { console.warn('staff view publish:', err); if (!staffPubErrShown) { staffPubErrShown = true; showToast(`صفحات الموظفين مااتبعتتش للسيرفر (${(err && err.code) || 'خطأ'})`, 'danger'); } });
     });
     // the list of names the login screen on the phones shows (one shared link for everyone)
@@ -13825,7 +13827,7 @@ function saRender(keepFocus) {
                 <button type="button" class="sa-send" onclick="saSend()"${picked || SV.dataUrl ? '' : ' disabled'}>${online ? 'إرسال للمراجعة' : 'حفظ، وهيتبعت لما النت يرجع'}</button>`;
         }
     } else if (SA.tab === 'hist') {
-        const logs = ((v.logs || {})[cf]) || [];
+        const logs = (((v.logs || {})[cf]) || []).map(l => Array.isArray(l) ? l : [l.d, l.b, l.i, l.q]);
         const month = localTodayStr().slice(0, 7);
         const rows = logs.filter(l => SA.range === 'all' || String(l[0]).startsWith(month));
         const nameOf = id => { const it = saItems().find(i => i.id === id); return it ? [it.name, it.unit] : ['صنف', '']; };
