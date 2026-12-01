@@ -13411,13 +13411,13 @@ function cgQrLoad() {
 }
 function cgQrMake(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q; }
 function cgQrDataUrl(text) { return cgQrMake(text).createDataURL(5, 2); }
-function staffShowQr(id) {
-    const s = staffById(id); if (!s) return;
+function staffShowQr(id) { const s = staffById(id); if (s) cgQrShow(s.name, staffPersonLink(s)); }
+function cgQrShow(title, link) {
     cgQrLoad().then(() => {
         let box = document.getElementById('cg-qr');
         if (!box) { box = document.createElement('div'); box.id = 'cg-qr'; box.className = 'no-print'; box.setAttribute('dir', 'rtl'); box.onclick = e => { if (e.target === box) box.hidden = true; }; document.body.appendChild(box); }
         box.hidden = false;
-        box.innerHTML = `<div class="cg-qr-box"><b>${staffEsc(s.name)}</b><div class="cg-qr-code">${cgQrMake(staffPersonLink(s)).createSvgTag({ cellSize: 8, margin: 2, scalable: true })}</div>
+        box.innerHTML = `<div class="cg-qr-box"><b>${staffEsc(title)}</b><div class="cg-qr-code">${cgQrMake(link).createSvgTag({ cellSize: 8, margin: 2, scalable: true })}</div>
             <p>خلّيه يفتح كاميرا موبايله ويوجّهها على الكود، ويدوس على الرابط. وبعدها وافق على طلب دخوله.</p>
             <button type="button" class="btn btn-primary" onclick="document.getElementById('cg-qr').hidden = true">قفل</button></div>`;
     }).catch(() => showToast('الكود مااتعملش، جرّب تاني', 'danger'));
