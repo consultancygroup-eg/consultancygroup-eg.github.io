@@ -12978,15 +12978,14 @@ function cgBackStep() {
     if (locked) return false;
     if (cgCloseTopLayer()) return true;
     if (cgIsShown(document.getElementById('app-home-portal'))) return false;
-    const prev = cgTabTrail.pop();
-    if (prev && prev !== activeTab) {
-        cgBackNavigating = true;
-        try { switchTab(prev); } finally { cgBackNavigating = false; }
-    } else {
-        openHomePortal();
-    }
+    // 1 Dec 2026 (facilities manager): the phone's Back (swipe from the side) goes straight to the home screen
+    // («الأقسام الرئيسية») instead of walking back through every screen opened; the arrow at the top goes to the
+    // section's own first screen (mBack)
+    openHomePortal();
     return true;
 }
+// the first screen of the section open now (its «لوحة التحكم»)
+function cgSectionHome() { return ({ buffet: 'm-home', furniture: 'm-assets', hq: 'm-hq', custody: 'm-custody', clean: 'clean' })[activeModule] || ''; }
 
 function cgShowExitHint() {
     cgExitArmedUntil = Date.now() + 2500;
@@ -14300,7 +14299,22 @@ function mRenderNav() {
     }).join('');
     mIcons(nav);
 }
-function mBack() { if (!cgBackStep()) openHomePortal(); }
+// the arrow at the top: close what is open, else the section's first screen, and from there the home screen
+function mBack() {
+    if (cgCloseTopLayer()) return;
+    if (cgIsShown(document.getElementById('app-home-portal'))) return;
+    const h = cgSectionHome();
+    if (!h) { openHomePortal(); return; }
+    if (h === 'clean') {
+        if (activeTab === 'clean' && (typeof CL === 'undefined' || !CL.sub || CL.sub === 'round')) { openHomePortal(); return; }
+        if (activeTab === 'clean' && typeof clGo === 'function') clGo('round'); else switchTab('clean');
+    } else {
+        const t = mRoute(h);
+        if (activeTab === t) { openHomePortal(); return; }
+        switchTab(t);
+    }
+    cgTabTrail = [];
+}
 
 // ---------- sheet that slides up from the bottom ----------
 function mSheetIsOpen() { const w = document.getElementById('m-sheet'); return !!w && w.classList.contains('open'); }
@@ -14641,7 +14655,7 @@ function mSupplySave() {
     M.sup = {};
     persistState();
     showToast('اتسجّل التوريد والرصيد زاد', 'success');
-    mBack();
+    switchTab('m-inv'); // back to the store after saving a supply
 }
 function mSupplyLogSheet() {
     const rows = [];
