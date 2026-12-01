@@ -3747,9 +3747,12 @@ function softenPrintInk(root) {
     });
 }
 
-function safeWindowPrint() {
+// fileName (1 Dec 2026): the name the «Save as PDF» window suggests (it takes the page title); none = blank as before
+let cgPrintFileName = '';
+function safeWindowPrint(fileName) {
     const prevTitle = document.title;
-    document.title = ' ';
+    cgPrintFileName = fileName || '';
+    document.title = cgPrintFileName || ' ';
     document.querySelectorAll('.print-only').forEach(softenPrintInk);
     // Wait until the logo (and any invoice pictures) are loaded, otherwise the print preview shows no logo
     const imgs = [...document.querySelectorAll('.print-only img')];
@@ -9858,7 +9861,7 @@ function printSingleCustodyInvoice() {
             <div style="font-weight:700; font-size:12pt; margin:0 0 3mm;">${escHtml(name)}</div>
             <img src="${inv.dataUrl}" alt="${escHtml(name)}" style="display:block; margin:0 auto; width:100%; max-height:262mm; object-fit:contain;">
         </div>`;
-    safeWindowPrint();
+    safeWindowPrint(name.replace(/_/g, ' ')); // the PDF is saved as «فاتورة عهدة رقم 370»
 }
 
 function shareSingleCustodyRowByIdWhatsApp(rowId) {
@@ -15339,7 +15342,7 @@ function mPrintPinch(el) {
     el.addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; }, { passive: true });
 }
 function mPrintNow() {
-    const prev = document.title; document.title = ' ';
+    const prev = document.title; document.title = cgPrintFileName || ' ';
     window.print();
     setTimeout(() => { document.title = prev; }, 500);
 }
