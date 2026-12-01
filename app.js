@@ -7454,6 +7454,8 @@ function handleUnlockSubmit(e) {
             console.warn('Firebase connect error ignored:', fbErr);
         }
 
+        try { sessionStorage.setItem('buffet_v9_bio_ok', '1'); } catch (e) {}
+        cgMgrBioOffer(isUserPass ? 'viewer' : 'admin');
         showToast(
             isUserPass 
                 ? (currentLang === 'ar' ? '👁️ تم فتح النظام في وضع المستخدم (للاطلاع فقط 🔒)' : '👁️ Opened in User Mode (Read-Only 🔒)')
@@ -7485,8 +7487,10 @@ function lockAppNow() {
     if (cloudUnsubscribe) cloudUnsubscribe();
     const overlay = document.getElementById('app-lock-overlay');
     if (overlay) overlay.style.display = 'flex';
+    try { sessionStorage.removeItem('buffet_v9_bio_ok'); } catch (e) {}
+    cgLockBioUi();
     const input = document.getElementById('lock-password-input');
-    if (input) setTimeout(() => input.focus(), 100);
+    if (input && !cgBioId('mgr')) setTimeout(() => input.focus(), 100);
 }
 
 function initCloudSync() {
@@ -7497,9 +7501,18 @@ function initCloudSync() {
     cloudWorkspaceId = SECURE_WORKSPACE_ID;
     localStorage.setItem('buffet_v9_cloud_ws', SECURE_WORKSPACE_ID);
 
+    cgLockBioUi();
     if (savedToken !== EXPECTED_PASSWORD_HASH) {
         if (overlay) overlay.style.display = 'flex';
         updateCloudStatusBadge('offline', 'Offline');
+        return;
+    }
+    // fingerprint turned on for this device: ask for it each time the program is opened
+    let bioOk = ''; try { bioOk = sessionStorage.getItem('buffet_v9_bio_ok'); } catch (e) {}
+    if (cgBioId('mgr') && !bioOk) {
+        if (overlay) overlay.style.display = 'flex';
+        updateCloudStatusBadge('offline', 'Offline');
+        setTimeout(() => cgMgrBioUnlock(true), 300);
         return;
     }
 
@@ -12879,7 +12892,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-01 · 5';
+const APP_BUILD = '2026-12-01 · 6';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13030,6 +13043,7 @@ if (CG_USE_CLOSEWATCHER) cgOpenWatcher();
 // ==========================================================================
 let buffetStaff = (() => { try { const v = JSON.parse(localStorage.getItem('buffet_v9_staff') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
 let staffPending = [];          // pending requests (manager side)
+const staffEditDraft = {};      // request id → items while «تعديل» is open (counts typed + items added)
 let staffSeenReq = null;        // ids already announced (null = first load)
 let staffReqUnsub = null;
 let staffEditingReq = null;     // request id being edited
@@ -13188,30 +13202,50 @@ function renderStaffRequests() {
     const stock = getStockBalances('CURRENT');
     box.innerHTML = staffPending.map(r => {
         const editing = staffEditingReq === r.id;
-        const rows = (r.items || []).map((it, i) => {
+        if (editing && !staffEditDraft[r.id]) staffEditDraft[r.id] = (r.items || []).map(it => Object.assign({}, it));
+        const list = editing ? staffEditDraft[r.id] : (r.items || []);
+        const rows = list.map((it, i) => {
             const inv = inventory.find(x => x.id === it.itemId);
             const avail = inv ? stockOf(stock, inv).available : 0;
             const over = Number(it.qty) > avail;
             return `<tr><td>${staffEsc(inv ? inv.name : it.name)}</td>
-                <td style="text-align:center;">${editing ? `<input type="number" min="0" class="form-control staff-qty-in" data-i="${i}" value="${Number(it.qty) || 0}">` : `<b>${Number(it.qty) || 0}</b>`} <small>${staffEsc(inv ? inv.unit : it.unit)}</small></td>
+                <td style="text-align:center;">${editing ? `<input type="number" min="0" class="form-control staff-qty-in" data-i="${i}" value="${Number(it.qty) || 0}" onchange="staffEditDraft['${staffEsc(r.id)}'][${i}].qty = Math.max(0, Math.floor(Number(this.value) || 0))">` : `<b>${Number(it.qty) || 0}</b>`} <small>${staffEsc(inv ? inv.unit : it.unit)}</small></td>
                 <td style="text-align:center;" class="${over ? 'staff-over' : ''}">${avail}${over ? ' · مش كفاية' : ''}</td></tr>`;
         }).join('');
         return `<div class="staff-req" data-req="${staffEsc(r.id)}">
-            <div class="staff-req-h"><div><b>${staffEsc(r.floor)} · ${staffEsc(r.staffName)}</b><span>يرغب في تسجيل مصروفات بوفيه</span></div><time>${staffReqTime(r)}</time></div>
-            <div class="table-responsive"><table class="data-table"><thead><tr><th>الصنف</th><th style="text-align:center;">العدد</th><th style="text-align:center;">الرصيد في المخزن</th></tr></thead><tbody>${rows}</tbody></table></div>
+            <div class="staff-req-h"><div><b>${staffEsc(r.floor)} · ${staffEsc(r.staffName)}</b><span>يرغب في تسجيل مصروفات بوفيه${r.bio ? ' · <em class="cg-bio-tag">🔒 مؤكد بالبصمة</em>' : ''}</span></div><time>${staffReqTime(r)}</time></div>
+            ${cgVoiceHtml(r)}
+            ${list.length ? `<div class="table-responsive"><table class="data-table"><thead><tr><th>الصنف</th><th style="text-align:center;">العدد</th><th style="text-align:center;">الرصيد في المخزن</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="staff-empty">مفيش أصناف في الطلب. اسمع الرسالة، واضغط «تعديل» وضيف الأصناف.</div>`}
+            ${editing ? `<div class="staff-req-add"><select class="form-control" id="staff-add-${staffEsc(r.id)}"><option value="">+ ضيف صنف للطلب…</option>${staffInvOptions()}</select><button type="button" class="btn btn-secondary" onclick="staffReqAddItem('${staffEsc(r.id)}')">إضافة</button></div>` : ''}
             <div class="staff-req-acts admin-only">${editing
-                ? `<button type="button" class="btn btn-primary" onclick="staffDecide('${staffEsc(r.id)}', true)">حفظ وموافقة</button><button type="button" class="btn btn-secondary" onclick="staffEditingReq=null; renderStaffRequests();">إلغاء التعديل</button><span class="staff-hint">عدد صفر = الصنف يتشال من الطلب.</span>`
+                ? `<button type="button" class="btn btn-primary" onclick="staffDecide('${staffEsc(r.id)}', true)">حفظ وموافقة</button><button type="button" class="btn btn-secondary" onclick="delete staffEditDraft['${staffEsc(r.id)}']; staffEditingReq=null; renderStaffRequests();">إلغاء التعديل</button><span class="staff-hint">عدد صفر = الصنف يتشال من الطلب.</span>`
                 : `<button type="button" class="btn staff-ok" onclick="staffDecide('${staffEsc(r.id)}', true)">موافق</button><button type="button" class="btn btn-secondary" onclick="staffEditingReq='${staffEsc(r.id)}'; renderStaffRequests();">تعديل</button><button type="button" class="btn staff-no" onclick="staffDecide('${staffEsc(r.id)}', false)">رفض</button>`}</div>
         </div>`;
     }).join('');
+}
+function staffInvOptions() {
+    return inventory.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'))
+        .map(it => `<option value="${staffEsc(String(it.id))}">${staffEsc(it.name)}${it.unit ? ' (' + staffEsc(it.unit) + ')' : ''}</option>`).join('');
+}
+function staffInvById(val) { return inventory.find(x => String(x.id) === String(val)); }
+function staffReqAddItem(id) {
+    const sel = document.getElementById('staff-add-' + id);
+    const inv = sel && staffInvById(sel.value);
+    const draft = staffEditDraft[id];
+    if (!inv || !draft) return;
+    const have = draft.find(it => it.itemId === inv.id);
+    if (have) have.qty = (Number(have.qty) || 0) + 1;
+    else draft.push({ itemId: inv.id, name: inv.name, unit: inv.unit || '', qty: 1 });
+    renderStaffRequests();
 }
 function staffDecide(id, approve, overrideItems) {
     if (currentUserRole !== 'admin') { showToast('الموافقة من وضع المسؤول بس', 'warning'); return; }
     const r = staffPending.find(x => x.id === id);
     const ref = staffRef('staff_requests');
     if (!r || !ref) return;
-    let items = (r.items || []).map(it => Object.assign({}, it));
+    let items = (staffEditingReq === id && staffEditDraft[id] ? staffEditDraft[id] : (r.items || [])).map(it => Object.assign({}, it));
     const edited = staffEditingReq === id || Array.isArray(overrideItems);
+    if (approve && !edited && !items.length) { showToast('الطلب ده رسالة صوتية بس. اضغط «تعديل» وضيف الأصناف الأول.', 'warning'); return; }
     if (Array.isArray(overrideItems)) { // phone screen: the edited counts come from its own editor
         items = overrideItems.map(it => Object.assign({}, it, { qty: Math.max(0, Math.floor(Number(it.qty) || 0)) })).filter(it => it.qty > 0);
         if (!items.length) { showToast('كل الأعداد صفر. لو مش عايز الطلب اضغط «رفض».', 'warning'); return; }
@@ -13235,6 +13269,8 @@ function staffDecide(id, approve, overrideItems) {
             : { status: 'rejected', decidedAt: new Date().toISOString() });
     })).then(() => {
         staffEditingReq = null;
+        delete staffEditDraft[id];
+        if (r.voice) { const vr = staffRef('staff_voice'); if (vr) vr.doc(id).delete().catch(() => {}); delete cgVoiceCache[id]; }
         if (approve) {
             const date = r.date || localTodayStr();
             const now = Date.now();
@@ -13395,7 +13431,7 @@ function cgStaffEnterLogin() {
     location.reload();
 }
 // ---------- staff login: pick your name, make / type your password ----------
-const SL = { dir: null, pick: '', err: '', busy: false, hasPw: null };
+const SL = { dir: null, pick: '', err: '', busy: false, hasPw: null, bioStep: false };
 async function slHash(id, pw) {
     const data = new TextEncoder().encode('cg-buffet-staff|' + id + '|' + pw);
     const buf = await crypto.subtle.digest('SHA-256', data);
@@ -13448,6 +13484,7 @@ async function slSubmit() {
             if (!d.exists || (d.data() || {}).hash !== h) { SL.err = 'الباسورد غلط. لو نسيته كلّم مدير المرافق يمسحه.'; SL.busy = false; slRender(); return; }
         }
         localStorage.setItem(STAFF_CODE_KEY, me.code);
+        if (await cgBioAvailable() && !cgBioId('staff_' + me.id)) { SL.busy = false; SL.bioStep = true; SL.err = ''; slRender(); return; }
         location.reload();
     } catch (e) {
         SL.err = e && e.message === 'taken' ? 'الاسم ده عمل باسورد قبل كده. اكتب الباسورد بتاعه.' : 'مااتحفظش. اتأكد من النت وجرّب تاني.';
@@ -13455,8 +13492,21 @@ async function slSubmit() {
         SL.busy = false; slRender();
     }
 }
+async function slBioSetup() {
+    const me = (SL.dir || []).find(x => x.id === SL.pick); if (!me) { location.reload(); return; }
+    try { await cgBioRegister('staff_' + me.id, me.name); location.reload(); }
+    catch (e) { SL.err = 'البصمة مااتسجّلتش. جرّب تاني، أو دوس «بعدين».'; slRender(); }
+}
 function slRender() {
     const root = document.getElementById('staff-app'); if (!root) return;
+    if (SL.bioStep) {
+        root.innerHTML = `<header class="sa-bar"><div><b>تطبيق صرف البوفيه</b><small>المجموعة الاستشارية</small></div></header><main class="sa-body">
+            <h2 class="sa-h">خطوة أخيرة: البصمة</h2><div class="sa-sub">كل طلب صرف هتبعته هتأكّده بصباعك، علشان محدش يطلب باسمك.</div>
+            ${SL.err ? `<div class="sa-toast no">${staffEsc(SL.err)}</div>` : ''}
+            <button type="button" class="sa-send" onclick="slBioSetup()">سجّل البصمة</button>
+            <button type="button" class="sa-link" onclick="location.reload()">بعدين</button></main>`;
+        return;
+    }
     const list = SL.dir || [];
     const head = `<header class="sa-bar"><div><b>تطبيق صرف البوفيه</b><small>المجموعة الاستشارية</small></div><span class="sa-net ${navigator.onLine ? 'on' : 'off'}">● ${navigator.onLine ? 'متصل' : 'مفيش نت'}</span></header>`;
     const err = SL.err ? `<div class="sa-toast no">${staffEsc(SL.err)}</div>` : '';
@@ -13487,6 +13537,7 @@ function saOutbox() { try { return JSON.parse(localStorage.getItem('buffet_v9_st
 function saSetOutbox(a) { try { localStorage.setItem('buffet_v9_staff_outbox', JSON.stringify(a)); } catch (e) {} }
 function cgStaffAppStart(code) {
     SA.code = code;
+    cgBioAvailable();
     document.body.classList.add('staff-mode');
     try { SA.view = JSON.parse(localStorage.getItem('buffet_v9_staff_view') || 'null'); } catch (e) {}
     const root = document.createElement('div');
@@ -13530,12 +13581,14 @@ function saFlush() {
     const ref = staffRef('staff_requests');
     Promise.all(box.map(r => {
         const d = ref.doc(r.id);
-        return cloudDb.runTransaction(tx => tx.get(d).then(snap => { if (!snap.exists) tx.set(d, r); }))
+        const doc = Object.assign({}, r); delete doc._voice;
+        const voice = r._voice ? staffRef('staff_voice').doc(r.id).set({ dataUrl: r._voice, staffId: r.staffId || '', createdAt: r.createdAt, authKey: EXPECTED_PASSWORD_HASH }) : Promise.resolve();
+        return voice.then(() => cloudDb.runTransaction(tx => tx.get(d).then(snap => { if (!snap.exists) tx.set(d, doc); })))
             .then(() => r.id).catch(() => null);
     })).then(ids => {
         const done = new Set(ids.filter(Boolean));
         if (done.size) {
-            box.filter(r => done.has(r.id)).forEach(r => cgPush(saPushMgr(), 'طلب صرف جديد', `${r.staffName || ''} (${r.floor || ''}) طالب ${(r.items || []).length} صنف`, PUBLIC_WEB_URL));
+            box.filter(r => done.has(r.id)).forEach(r => cgPush(saPushMgr(), 'طلب صرف جديد', `${r.staffName || ''} (${r.floor || ''}) ${(r.items || []).length ? `طالب ${(r.items || []).length} صنف` : 'بعت رسالة صوتية'}${r.voice && (r.items || []).length ? ' ومعاه رسالة صوتية' : ''}`, PUBLIC_WEB_URL));
             saSetOutbox(saOutbox().filter(r => !done.has(r.id)));
             if (SA.msg && SA.msg.kind === 'queued') SA.msg = { kind: 'wait', text: 'اتبعت. مستني موافقة مدير المرافق.' };
         }
@@ -13544,19 +13597,36 @@ function saFlush() {
 function saItems() { return (SA.view && Array.isArray(SA.view.items)) ? SA.view.items : []; }
 function saFloors() { return (SA.view && Array.isArray(SA.view.floors)) ? SA.view.floors : []; }
 function saCurFloor() { const fs = saFloors(); return fs.includes(SA.floor) ? SA.floor : (fs[0] || ''); }
-function saSend() {
-    const v = SA.view; if (!v) return;
+async function saSend() {
+    const v = SA.view; if (!v || SA.sending) return;
     const floor = saCurFloor();
     if (!floor) return;
+    if (SV.rec) { SA.msg = { kind: 'no', text: 'وقّف التسجيل الأول، وبعدين ابعت.' }; saRender(); return; }
     const items = saItems().filter(i => SA.qty[i.id] > 0).map(i => ({ itemId: i.id, name: i.name, unit: i.unit, qty: SA.qty[i.id] }));
-    if (!items.length) return;
+    if (!items.length && !SV.dataUrl) return;
+    // fingerprint: the first request turns it on, every request after that asks for it
+    let bio = false;
+    if (cgBioOk) {
+        const key = 'staff_' + v.staffId;
+        SA.sending = true;
+        try { bio = cgBioId(key) ? await cgBioVerify(key) : await cgBioRegister(key, v.name); }
+        catch (e) { bio = false; }
+        SA.sending = false;
+        if (!bio) {
+            SA.msg = { kind: 'no', text: 'لازم تأكّد بصباعك علشان الطلب يتبعت. دوس «إرسال» تاني وحط صباعك.' + (cgBioId(key) ? ' <button type="button" class="sa-link" onclick="cgBioForget(\'staff_' + staffEsc(v.staffId) + '\'); saSend();">البصمة مش شغالة؟ سجّلها من جديد</button>' : '') };
+            saRender(); return;
+        }
+    }
     const r = {
         id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         code: SA.code, staffId: v.staffId, staffName: v.name, floor, items,
         date: localTodayStr(), createdAt: new Date().toISOString(), status: 'pending', authKey: EXPECTED_PASSWORD_HASH
     };
+    if (bio) r.bio = true;
+    if (SV.dataUrl) { r.voice = { sec: SV.sec }; r._voice = SV.dataUrl; }
     saSetOutbox(saOutbox().concat([r]));
     SA.qty = {};
+    svClear();
     SA.msg = navigator.onLine ? { kind: 'wait', text: 'بيتبعت لمدير المرافق…' } : { kind: 'queued', text: 'اتحفظ على الموبايل. هيتبعت لمدير المرافق لوحده أول ما النت يرجع.' };
     if (navigator.onLine) setTimeout(() => { if (saOutbox().some(x => x.id === r.id)) { SA.msg = { kind: 'queued', text: 'اتحفظ على الموبايل. هيتبعت لوحده أول ما النت يشتغل كويس.' }; saRender(true); } }, 10000);
     saRender();
@@ -13583,7 +13653,7 @@ function saUpdateRow(id) {
     }
     const picked = saItems().filter(i => SA.qty[i.id] > 0).length;
     const pc = document.getElementById('sa-picked'); if (pc) pc.textContent = picked ? 'مختار ' + picked + ' صنف' : '';
-    const send = document.querySelector('#staff-app .sa-send'); if (send) send.disabled = !picked;
+    const send = document.querySelector('#staff-app .sa-send'); if (send) send.disabled = !(picked || SV.dataUrl);
     if (SA.msg && picked) { SA.msg = null; const t = document.querySelector('#staff-app .sa-toast'); if (t) t.remove(); }
 }
 function saFmtDay(d) { return new Date(d + 'T12:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }); }
@@ -13626,8 +13696,9 @@ function saRender(keepFocus) {
                 <input type="search" id="sa-q" placeholder="ابحث عن صنف…" value="${staffEsc(SA.q)}" oninput="SA.q=this.value; saRenderPicker();" onblur="if(saRender.pending){saRender.pending=false; setTimeout(()=>saRender(true),0);}">
                 <div class="sa-cnt"><span>${saItems().length} صنف</span><span id="sa-picked">${picked ? 'مختار ' + picked + ' صنف' : ''}</span></div>
                 <div class="sa-picker" id="sa-picker">${saPickerHtml(items)}</div>
+                <div id="sa-voice-box" class="sa-voice-box">${svBoxHtml()}</div>
                 ${m}
-                <button type="button" class="sa-send" onclick="saSend()"${picked ? '' : ' disabled'}>${online ? 'إرسال للمراجعة' : 'حفظ، وهيتبعت لما النت يرجع'}</button>`;
+                <button type="button" class="sa-send" onclick="saSend()"${picked || SV.dataUrl ? '' : ' disabled'}>${online ? 'إرسال للمراجعة' : 'حفظ، وهيتبعت لما النت يرجع'}</button>`;
         }
     } else if (SA.tab === 'hist') {
         const logs = ((v.logs || {})[cf]) || [];
@@ -13646,7 +13717,7 @@ function saRender(keepFocus) {
         const all = pend.concat(SA.mine.filter(r => !pend.some(p => p.id === r.id)))
             .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 30);
         const pill = r => r._queued ? '<span class="sa-pill wait">مستني النت</span>' : r.status === 'approved' ? `<span class="sa-pill ok">${r.edited ? 'اتعدّل واتسجّل' : 'اتسجّل'}</span>` : r.status === 'rejected' ? '<span class="sa-pill no">مرفوض</span>' : '<span class="sa-pill wait">في المراجعة</span>';
-        body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
+        body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${r.voice ? `<div class="sa-li sa-li-voice">🎤 رسالة صوتية${r.voice.sec ? ' · ' + svClock(Number(r.voice.sec) || 0) : ''}</div>` : ''}${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
             : '<div class="sa-empty">لسه مابعتّش طلبات.</div>';
     }
     root.innerHTML = head + tabs + `<main class="sa-body sa-has-nav">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
@@ -13666,6 +13737,170 @@ function saLogout() {
     if (saOutbox().length && !staffConfirm('فيه طلب لسه مااتبعتش. لو خرجت مش هيتبعت. تخرج؟')) return;
     try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.removeItem('buffet_v9_staff_view'); localStorage.removeItem('buffet_v9_staff_outbox'); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {}
     location.href = location.pathname; // back to «اختار اسمك»
+}
+
+// ---------- fingerprint / face unlock (1 Dec 2026) ----------
+// WebAuthn on this device only: the phone checks the finger (or its screen lock) and says yes or no.
+// Nothing leaves the phone; the credential id is kept in localStorage under buffet_v9_bio_<key>.
+// Keys: 'mgr' (facilities manager, lock screen) and 'staff_<staffId>' (staff, confirms each request).
+function cgB64(buf) { let s = ''; new Uint8Array(buf).forEach(b => { s += String.fromCharCode(b); }); return btoa(s); }
+function cgUnB64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+let cgBioOk = null; // null = not checked yet
+async function cgBioAvailable() {
+    if (cgBioOk !== null) return cgBioOk;
+    try {
+        cgBioOk = !!(window.PublicKeyCredential && window.isSecureContext && location.hostname && navigator.credentials
+            && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+    } catch (e) { cgBioOk = false; }
+    return cgBioOk;
+}
+function cgBioId(key) { try { return localStorage.getItem('buffet_v9_bio_' + key) || ''; } catch (e) { return ''; } }
+function cgBioForget(key) { try { localStorage.removeItem('buffet_v9_bio_' + key); } catch (e) {} }
+async function cgBioRegister(key, name) {
+    const cred = await navigator.credentials.create({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: 'Consultancy Group', id: location.hostname },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: String(name || key), displayName: String(name || key) },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+        timeout: 60000, attestation: 'none'
+    } });
+    if (!cred) throw new Error('no-credential');
+    localStorage.setItem('buffet_v9_bio_' + key, cgB64(cred.rawId));
+    return true;
+}
+async function cgBioVerify(key) {
+    const id = cgBioId(key);
+    if (!id) return false;
+    const a = await navigator.credentials.get({ publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)), rpId: location.hostname,
+        allowCredentials: [{ type: 'public-key', id: cgUnB64(id) }], userVerification: 'required', timeout: 60000
+    } });
+    return !!a;
+}
+// manager: the lock screen shows «ادخل بالبصمة» on a device where it was turned on
+function cgLockBioUi() {
+    const b = document.getElementById('lock-bio-btn');
+    if (b) b.style.display = cgBioId('mgr') ? 'flex' : 'none';
+}
+async function cgMgrBioUnlock(auto) {
+    const errEl = document.getElementById('lock-error-msg');
+    try {
+        if (!(await cgBioVerify('mgr'))) throw new Error('no');
+    } catch (e) {
+        if (auto) return; // opened by itself: some phones only ask after a tap on «ادخل بالبصمة»
+        if (errEl) { errEl.style.display = 'block'; errEl.textContent = 'البصمة مااتقبلتش. جرّب تاني، أو ادخل بالباسورد.'; }
+        return;
+    }
+    try { sessionStorage.setItem('buffet_v9_bio_ok', '1'); } catch (e) {}
+    if (errEl) errEl.style.display = 'none';
+    const savedToken = sessionStorage.getItem('buffet_v9_auth_token') || localStorage.getItem('buffet_v9_auth_token');
+    if (savedToken === EXPECTED_PASSWORD_HASH) { initCloudSync(); return; }
+    // locked by «قفل»: open with the role that turned the fingerprint on
+    let role = 'admin'; try { role = localStorage.getItem('buffet_v9_bio_mgr_role') || 'admin'; } catch (e) {}
+    try {
+        sessionStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
+        localStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
+    } catch (e) {}
+    applyUserRole(role);
+    initCloudSync();
+    showToast('🔓 اتفتح بالبصمة', 'success');
+}
+// after a password login: offer the fingerprint once on this device
+async function cgMgrBioOffer(role) {
+    try { if (cgBioId('mgr') || localStorage.getItem('buffet_v9_bio_mgr_no')) return; } catch (e) { return; }
+    if (!(await cgBioAvailable())) return;
+    if (document.getElementById('cg-bio-offer')) return;
+    const bar = document.createElement('div');
+    bar.id = 'cg-bio-offer'; bar.className = 'no-print'; bar.setAttribute('dir', 'rtl');
+    bar.innerHTML = `<b>تفتح البرنامج بالبصمة بعد كده؟</b><span>على الجهاز ده بس، بدل ما تكتب الباسورد كل مرة.</span>
+        <div><button type="button" class="btn btn-primary" id="cg-bio-yes">فعّل البصمة</button><button type="button" class="btn btn-secondary" id="cg-bio-no">لا شكراً</button></div>`;
+    document.body.appendChild(bar);
+    bar.querySelector('#cg-bio-no').onclick = () => { try { localStorage.setItem('buffet_v9_bio_mgr_no', '1'); } catch (e) {} bar.remove(); };
+    bar.querySelector('#cg-bio-yes').onclick = async () => {
+        try {
+            await cgBioRegister('mgr', 'مدير المرافق');
+            localStorage.setItem('buffet_v9_bio_mgr_role', role === 'viewer' ? 'viewer' : 'admin');
+            sessionStorage.setItem('buffet_v9_bio_ok', '1');
+            bar.remove(); cgLockBioUi();
+            showToast('البصمة اتفعّلت. المرة الجاية افتح بصباعك.', 'success');
+        } catch (e) { showToast('البصمة مااتفعّلتش. جرّب تاني.', 'warning'); }
+    };
+}
+
+// ---------- voice note on a staff request (1 Dec 2026) ----------
+// For staff who can't type: while picking items they can record what they need (max 60 s).
+// The sound goes to staff_voice/<request id> (dataUrl); the request only carries voice: { sec }.
+const CG_VOICE_MAX = 60;
+const SV = { rec: null, chunks: [], t0: 0, timer: null, url: '', dataUrl: '', sec: 0 };
+function svSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+function svClock(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function svBoxHtml() {
+    if (!svSupported()) return '';
+    if (SV.rec) return `<button type="button" class="sa-mic rec" onclick="svStop()"><i></i>وقّف التسجيل · ${svClock(Math.round((Date.now() - SV.t0) / 1000))}</button><small class="sa-mic-hint">الحد الأقصى دقيقة</small>`;
+    if (SV.dataUrl) return `<div class="sa-voice"><audio controls preload="auto" src="${SV.url}"></audio><button type="button" class="sa-mic-x" onclick="svClear(); svRenderBox(); saUpdateRow();" aria-label="امسح التسجيل">امسح</button></div>`;
+    return `<button type="button" class="sa-mic" onclick="svStart()">${saIco('mic')}<span>سجّل بصوتك</span></button><small class="sa-mic-hint">قول الأصناف اللي محتاجها، أو أي حاجة عايز تقولها</small>`;
+}
+function svRenderBox() { const b = document.getElementById('sa-voice-box'); if (b) b.innerHTML = svBoxHtml(); }
+function svClear() {
+    if (SV.url) { try { URL.revokeObjectURL(SV.url); } catch (e) {} }
+    SV.url = ''; SV.dataUrl = ''; SV.sec = 0;
+}
+async function svStart() {
+    if (SV.rec) return;
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) {
+        SA.msg = { kind: 'no', text: 'الميكروفون مقفول. اسمح للتطبيق يستخدم الميكروفون (من القفل اللي جنب العنوان فوق) وجرّب تاني.' };
+        saRender(); return;
+    }
+    const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+    let rec;
+    try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }); }
+    catch (e) { rec = new MediaRecorder(stream); }
+    svClear();
+    SV.chunks = []; SV.rec = rec; SV.t0 = Date.now();
+    rec.ondataavailable = ev => { if (ev.data && ev.data.size) SV.chunks.push(ev.data); };
+    rec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        clearInterval(SV.timer);
+        const sec = Math.max(1, Math.round((Date.now() - SV.t0) / 1000));
+        const blob = new Blob(SV.chunks, { type: rec.mimeType || mime || 'audio/webm' });
+        SV.rec = null; SV.chunks = [];
+        if (blob.size < 400) { svRenderBox(); return; }
+        const fr = new FileReader();
+        fr.onload = () => {
+            if (String(fr.result).length > 900000) { SA.msg = { kind: 'no', text: 'التسجيل طويل. سجّل تاني أقصر.' }; saRender(); return; }
+            SV.dataUrl = fr.result; SV.sec = sec; SV.url = URL.createObjectURL(blob);
+            svRenderBox(); saUpdateRow();
+        };
+        fr.readAsDataURL(blob);
+    };
+    rec.start(1000);
+    SV.timer = setInterval(() => { if ((Date.now() - SV.t0) / 1000 >= CG_VOICE_MAX) svStop(); else svRenderBox(); }, 500);
+    svRenderBox();
+}
+function svStop() { if (SV.rec && SV.rec.state !== 'inactive') { try { SV.rec.stop(); } catch (e) {} } }
+// manager side: play the voice note of a request (loaded from the cloud when pressed)
+const cgVoiceCache = {};
+function cgVoiceHtml(r) {
+    if (!r || !r.voice) return '';
+    const id = staffEsc(r.id), url = cgVoiceCache[r.id];
+    return `<div class="cg-voice" id="cg-voice-${id}">${url ? `<audio controls autoplay src="${url}"></audio>`
+        : `<button type="button" onclick="cgVoicePlay('${id}')">▶ اسمع رسالة ${staffEsc(r.staffName || 'الموظف')} الصوتية${r.voice.sec ? ` (${svClock(Number(r.voice.sec) || 0)})` : ''}</button>`}</div>`;
+}
+function cgVoicePlay(id) {
+    const ref = staffRef('staff_voice');
+    const boxes = () => document.querySelectorAll(`[id="cg-voice-${CSS.escape(id)}"]`);
+    if (!ref) { showToast('الصوت محتاج نت', 'warning'); return; }
+    boxes().forEach(b => { b.innerHTML = '<span>بيحمّل الصوت…</span>'; });
+    ref.doc(id).get().then(d => {
+        const url = d.exists ? (d.data() || {}).dataUrl : '';
+        if (!url) { boxes().forEach(b => { b.innerHTML = '<span>الصوت مش موجود (لسه بيتبعت أو اتمسح).</span>'; }); return; }
+        cgVoiceCache[id] = url;
+        let first = true;
+        boxes().forEach(b => { b.innerHTML = `<audio controls${first ? ' autoplay' : ''} src="${url}"></audio>`; first = false; });
+    }).catch(() => boxes().forEach(b => { b.innerHTML = '<span>الصوت مااتحمّلش، اتأكد من النت.</span>'; }));
 }
 
 // ==========================================================================
@@ -14043,8 +14278,9 @@ function mRenderReq() {
     if (!cloudDb) html = '<div class="m-card m-empty">الطلبات بتظهر هنا لما البرنامج يكون متصل بالنت.</div>';
     else if (!staffPending.length) html = '<div class="m-card m-empty">مفيش طلبات مستنية موافقتك</div>';
     else html = staffPending.map(r => `<div class="m-card">
-        <div class="m-row" style="border:0;padding-top:0;"><div><b>${escHtml(r.staffName)}</b><small>${escHtml(r.floor)} · ${escHtml(staffReqTime(r))}</small></div></div>
-        <div class="m-tags">${mReqItemsText(r)}</div>
+        <div class="m-row" style="border:0;padding-top:0;"><div><b>${escHtml(r.staffName)}</b><small>${escHtml(r.floor)} · ${escHtml(staffReqTime(r))}${r.bio ? ' · 🔒 بالبصمة' : ''}</small></div></div>
+        ${cgVoiceHtml(r)}
+        ${(r.items || []).length ? `<div class="m-tags">${mReqItemsText(r)}</div>` : '<div class="m-hint">رسالة صوتية بس. اسمعها واضغط «تعديل» تضيف الأصناف.</div>'}
         <div class="m-acts admin-only"><button type="button" class="m-gold-btn" onclick="staffDecide('${escHtml(r.id)}', true)">موافق</button>
             <button type="button" class="m-line-btn" onclick="mReqEditSheet('${escHtml(r.id)}')">تعديل</button>
             <button type="button" class="m-line-btn" onclick="staffDecide('${escHtml(r.id)}', false)">رفض</button></div></div>`).join('');
@@ -14058,12 +14294,22 @@ function mReqEditSheet(id) {
         return `<div class="m-card m-step-row"><div class="m-grow"><b>${escHtml(inv ? inv.name : it.name)}</b></div>
             <button type="button" class="m-step" onclick="mReqStep(${i},-1)">${mIco('minus', 18)}</button><span class="m-n">${Number(it.qty) || 0}</span>
             <button type="button" class="m-step" onclick="mReqStep(${i},1)">${mIco('plus', 18)}</button></div>`;
-    }).join('') + `<button type="button" class="m-gold-btn" onclick="mReqSaveEdit()">موافق بالتعديل</button><div class="m-hint">عدد صفر = الصنف يتشال من الطلب.</div>`;
+    }).join('') + `<select class="m-field" style="width:100%;margin:8px 0;" onchange="mReqAddItem(this.value)"><option value="">+ ضيف صنف للطلب…</option>${staffInvOptions()}</select>
+        <button type="button" class="m-gold-btn" onclick="mReqSaveEdit()">موافق بالتعديل</button><div class="m-hint">عدد صفر = الصنف يتشال من الطلب.</div>`;
     mSheetOpen('req-edit', draw(), { id, items, draw });
 }
 function mReqStep(i, d) {
     const sd = M.sheetData; if (!sd) return;
     sd.items[i].qty = Math.max(0, (Number(sd.items[i].qty) || 0) + d);
+    const box = document.getElementById('m-sheet-box');
+    box.innerHTML = `<div class="m-grip"><span></span></div>` + sd.draw(); mIcons(box);
+}
+function mReqAddItem(val) {
+    const sd = M.sheetData; const inv = staffInvById(val);
+    if (!sd || !inv) return;
+    const have = sd.items.find(it => it.itemId === inv.id);
+    if (have) have.qty = (Number(have.qty) || 0) + 1;
+    else sd.items.push({ itemId: inv.id, name: inv.name, unit: inv.unit || '', qty: 1 });
     const box = document.getElementById('m-sheet-box');
     box.innerHTML = `<div class="m-grip"><span></span></div>` + sd.draw(); mIcons(box);
 }
@@ -15721,6 +15967,7 @@ function saIco(name) {
         receipt: '<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 1V2l-1 1-3-2-3 2-3-2-3 2-3-2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
         star: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
         bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+        mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/>',
         camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'
     };
     return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
