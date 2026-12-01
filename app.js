@@ -13519,12 +13519,12 @@ function cgStaffEnterLogin() {
 // cg_access/<uid> { staffId, code }. Firestore rules let an approved phone use the staff collections only.
 // The fingerprint (cgBio*) then confirms every request on that phone.
 async function cgStaffAccess() {
-    const a = cgAuth(); if (!a) return { offline: true };
+    const a = cgAuth(); if (!a) return { offline: true, err: 'no-auth-lib' };
     let u = await cgAuthUser();
-    if (!u) { try { u = (await a.signInAnonymously()).user; } catch (e) { return { offline: true }; } }
+    if (!u) { try { u = (await a.signInAnonymously()).user; } catch (e) { return { offline: true, err: (e && e.code) || 'sign-in' }; } }
     if (cgIsMgrUser(u)) return { ok: true, mgr: true, uid: u.uid };
     let d;
-    try { d = await firebase.firestore().collection('cg_access').doc(u.uid).get(); } catch (e) { return { offline: true, uid: u.uid }; }
+    try { d = await firebase.firestore().collection('cg_access').doc(u.uid).get(); } catch (e) { return { offline: true, uid: u.uid, err: (e && e.code) || 'read' }; }
     if (!d.exists) return { uid: u.uid };
     const x = d.data() || {};
     let code = x.code || '';
@@ -13556,7 +13556,7 @@ function cgStaffLoginStart() {
     } catch (e) {}
     cgStaffAccess().then(acc => {
         if (acc.ok && acc.code) { cgStaffApproved(acc); slAfterApproval(acc); return; }
-        if (acc.offline) { SL.step = 'offline'; slRender(); return; }
+        if (acc.offline) { SL.step = 'offline'; SL.why = acc.err || ''; slRender(); return; }
         SL.uid = acc.uid;
         firebase.firestore().collection('cg_access_requests').doc(acc.uid).get()
             .then(d => { SL.step = d.exists ? 'wait' : 'ask'; if (d.exists) slWatch(); slRender(); })
@@ -13601,7 +13601,9 @@ function slRender() {
         <input type="text" id="sl-name" class="sa-in" autocomplete="name" value="${staffEsc(SL.name)}" onkeydown="if(event.key==='Enter')slSend()">
         ${err}<button type="button" class="sa-send" onclick="slSend()">ابعت لمدير المرافق</button>`;
     else if (SL.step === 'wait') body = `<h2 class="sa-h">اتبعت ✓</h2><div class="sa-empty">مستني موافقة مدير المرافق. أول ما يوافق، التطبيق هيفتح لوحده.</div>`;
-    else if (SL.step === 'offline') body = `<div class="sa-empty">محتاج نت أول مرة. اتأكد من النت وافتح التطبيق تاني.</div><button type="button" class="sa-send" onclick="location.reload()">جرّب تاني</button>`;
+    else if (SL.step === 'offline') body = (navigator.onLine && SL.why && SL.why !== 'auth/network-request-failed' && SL.why !== 'unavailable')
+        ? `<div class="sa-empty">النت شغال، بس الدخول اترفض من السيرفر. ابعت الكود ده لمدير المرافق: <b dir="ltr">${staffEsc(SL.why)}</b></div><button type="button" class="sa-send" onclick="location.reload()">جرّب تاني</button>`
+        : `<div class="sa-empty">محتاج نت أول مرة. اتأكد من النت وافتح التطبيق تاني.</div><button type="button" class="sa-send" onclick="location.reload()">جرّب تاني</button>`;
     else body = `<div class="sa-empty">لحظة…</div>`;
     root.innerHTML = head + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname.replace(/staff\/(index\.html)?$/,'')+'?staff=off';">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
 }
