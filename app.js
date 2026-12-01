@@ -13501,9 +13501,8 @@ function slRender() {
     const root = document.getElementById('staff-app'); if (!root) return;
     if (SL.bioStep) {
         root.innerHTML = `<header class="sa-bar"><div><b>تطبيق صرف البوفيه</b><small>المجموعة الاستشارية</small></div></header><main class="sa-body">
-            <h2 class="sa-h">خطوة أخيرة: البصمة</h2><div class="sa-sub">كل طلب صرف هتبعته هتأكّده بصباعك، علشان محدش يطلب باسمك.</div>
             ${SL.err ? `<div class="sa-toast no">${staffEsc(SL.err)}</div>` : ''}
-            <button type="button" class="sa-send" onclick="slBioSetup()">سجّل البصمة</button>
+            <button type="button" class="sa-send" onclick="slBioSetup()">تفعيل البصمة</button>
             <button type="button" class="sa-link" onclick="location.reload()">بعدين</button></main>`;
         return;
     }
@@ -13601,7 +13600,7 @@ async function saSend() {
     const v = SA.view; if (!v || SA.sending) return;
     const floor = saCurFloor();
     if (!floor) return;
-    if (SV.rec) { SA.msg = { kind: 'no', text: 'وقّف التسجيل الأول، وبعدين ابعت.' }; saRender(); return; }
+    if (SV.rec || SV.listening) { SA.msg = { kind: 'no', text: 'وقّف التسجيل الأول، وبعدين ابعت.' }; saRender(); return; }
     const items = saItems().filter(i => SA.qty[i.id] > 0).map(i => ({ itemId: i.id, name: i.name, unit: i.unit, qty: SA.qty[i.id] }));
     if (!items.length && !SV.dataUrl) return;
     // fingerprint: the first request turns it on, every request after that asks for it
@@ -13624,9 +13623,10 @@ async function saSend() {
     };
     if (bio) r.bio = true;
     if (SV.dataUrl) { r.voice = { sec: SV.sec }; r._voice = SV.dataUrl; }
+    if (SV.result && SV.result.said) r.said = SV.result.said.slice(0, 500);
     saSetOutbox(saOutbox().concat([r]));
     SA.qty = {};
-    svClear();
+    svClear(); SV.result = null;
     SA.msg = navigator.onLine ? { kind: 'wait', text: 'بيتبعت لمدير المرافق…' } : { kind: 'queued', text: 'اتحفظ على الموبايل. هيتبعت لمدير المرافق لوحده أول ما النت يرجع.' };
     if (navigator.onLine) setTimeout(() => { if (saOutbox().some(x => x.id === r.id)) { SA.msg = { kind: 'queued', text: 'اتحفظ على الموبايل. هيتبعت لوحده أول ما النت يشتغل كويس.' }; saRender(true); } }, 10000);
     saRender();
@@ -13717,7 +13717,7 @@ function saRender(keepFocus) {
         const all = pend.concat(SA.mine.filter(r => !pend.some(p => p.id === r.id)))
             .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 30);
         const pill = r => r._queued ? '<span class="sa-pill wait">مستني النت</span>' : r.status === 'approved' ? `<span class="sa-pill ok">${r.edited ? 'اتعدّل واتسجّل' : 'اتسجّل'}</span>` : r.status === 'rejected' ? '<span class="sa-pill no">مرفوض</span>' : '<span class="sa-pill wait">في المراجعة</span>';
-        body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${r.voice ? `<div class="sa-li sa-li-voice">🎤 رسالة صوتية${r.voice.sec ? ' · ' + svClock(Number(r.voice.sec) || 0) : ''}</div>` : ''}${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
+        body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${r.said && !r.voice ? `<div class="sa-li sa-li-voice">🎤 «${staffEsc(r.said)}»</div>` : ''}${r.voice ? `<div class="sa-li sa-li-voice">🎤 رسالة صوتية${r.voice.sec ? ' · ' + svClock(Number(r.voice.sec) || 0) : ''}</div>` : ''}${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
             : '<div class="sa-empty">لسه مابعتّش طلبات.</div>';
     }
     root.innerHTML = head + tabs + `<main class="sa-body sa-has-nav">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
@@ -13813,8 +13813,7 @@ async function cgMgrBioOffer(role) {
     if (document.getElementById('cg-bio-offer')) return;
     const bar = document.createElement('div');
     bar.id = 'cg-bio-offer'; bar.className = 'no-print'; bar.setAttribute('dir', 'rtl');
-    bar.innerHTML = `<b>تفتح البرنامج بالبصمة بعد كده؟</b><span>على الجهاز ده بس، بدل ما تكتب الباسورد كل مرة.</span>
-        <div><button type="button" class="btn btn-primary" id="cg-bio-yes">فعّل البصمة</button><button type="button" class="btn btn-secondary" id="cg-bio-no">لا شكراً</button></div>`;
+    bar.innerHTML = `<div><button type="button" class="btn btn-primary" id="cg-bio-yes">تفعيل البصمة</button><button type="button" class="btn btn-secondary" id="cg-bio-no">لا شكراً</button></div>`;
     document.body.appendChild(bar);
     bar.querySelector('#cg-bio-no').onclick = () => { try { localStorage.setItem('buffet_v9_bio_mgr_no', '1'); } catch (e) {} bar.remove(); };
     bar.querySelector('#cg-bio-yes').onclick = async () => {
@@ -13832,10 +13831,109 @@ async function cgMgrBioOffer(role) {
 // For staff who can't type: while picking items they can record what they need (max 60 s).
 // The sound goes to staff_voice/<request id> (dataUrl); the request only carries voice: { sec }.
 const CG_VOICE_MAX = 60;
-const SV = { rec: null, chunks: [], t0: 0, timer: null, url: '', dataUrl: '', sec: 0 };
+const SV = { rec: null, chunks: [], t0: 0, timer: null, url: '', dataUrl: '', sec: 0, listening: null, live: '', result: null };
+// Speech to items (1 Dec 2026): where the phone can turn speech into words (Chrome on Android, Safari),
+// «قول طلبك» listens, finds the items and numbers in what was said and fills them in the list.
+// The staff member sees what was understood; the manager gets the written items plus the sentence (said).
+function svSR() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function cgArNorm(t) {
+    return String(t || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+const CG_AR_NUM = { واحد: 1, واحده: 1, اتنين: 2, اثنين: 2, اتنان: 2, اثنان: 2, تلاته: 3, ثلاثه: 3, تلات: 3, ثلاث: 3, اربعه: 4, اربع: 4,
+    خمسه: 5, خمس: 5, سته: 6, ست: 6, سبعه: 7, سبع: 7, تمانيه: 8, ثمانيه: 8, تمن: 8, تسعه: 9, تسع: 9, عشره: 10, عشر: 10,
+    حداشر: 11, احداشر: 11, اتناشر: 12, طناشر: 12, تلتاشر: 13, اربعتاشر: 14, خمستاشر: 15, ستاشر: 16, سبعتاشر: 17, تمنتاشر: 18, طمنتاشر: 18, تسعتاشر: 19,
+    عشرين: 20, تلاتين: 30, اربعين: 40, خمسين: 50, ميه: 100, مايه: 100, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    علبتين: 2, كيسين: 2, كرتونتين: 2, كرتونين: 2, ازازتين: 2, زجاجتين: 2, باكتين: 2, كيلوين: 2, شكارتين: 2, لفتين: 2, رولين: 2, جركنين: 2 };
+function cgNumOf(tok) {
+    if (/^\d+$/.test(tok)) return Number(tok);
+    if (CG_AR_NUM[tok]) return CG_AR_NUM[tok];
+    if (tok.length > 2 && tok[0] === 'و' && CG_AR_NUM[tok.slice(1)]) return CG_AR_NUM[tok.slice(1)];
+    return 0;
+}
+function cgTokEq(a, b) {
+    const v = x => { const o = [x]; if (x.startsWith('ال') && x.length > 3) o.push(x.slice(2)); if (x.startsWith('و') && x.length > 2) { o.push(x.slice(1)); if (x.startsWith('وال') && x.length > 4) o.push(x.slice(3)); } return o; };
+    const A = v(a), B = v(b);
+    return A.some(x => B.includes(x));
+}
+// returns { found: [{ id, name, unit, qty }], said }
+function cgParseSpoken(text, items) {
+    const toks = cgArNorm(text).split(' ').filter(Boolean);
+    const pats = [], names = items.map(it => cgArNorm(it.name).split(' ').filter(Boolean));
+    const wordCount = {}; names.forEach(nt => new Set(nt).forEach(w => { wordCount[w] = (wordCount[w] || 0) + 1; }));
+    items.forEach((it, n) => {
+        const nt = names[n];
+        if (!nt.length) return;
+        pats.push({ it, toks: nt, w: nt.length * 10 });
+        // one word of a longer name is enough when no other item has it («شاي» → شاي ليبتون, «زبالة» → أكياس زبالة)
+        if (nt.length > 1) nt.forEach((w, k) => { if (w.length >= (k ? 4 : 3) && wordCount[w] === 1) pats.push({ it, toks: [w], w: k ? 1 : 2 }); });
+    });
+    pats.sort((a, b) => b.w - a.w);
+    const used = new Array(toks.length).fill(false), hits = [];
+    pats.forEach(p => {
+        for (let i = 0; i + p.toks.length <= toks.length; i++) {
+            if (used.slice(i, i + p.toks.length).some(Boolean)) continue;
+            if (!p.toks.every((t, k) => cgTokEq(toks[i + k], t))) continue;
+            if (p.w < 10 && hits.some(h => h.it === p.it)) continue;
+            for (let k = 0; k < p.toks.length; k++) used[i + k] = true;
+            hits.push({ it: p.it, s: i, e: i + p.toks.length - 1 });
+        }
+    });
+    hits.sort((a, b) => a.s - b.s);
+    const numUsed = new Set();
+    hits.forEach((h, n) => {
+        const prevEnd = n ? hits[n - 1].e : -1, nextStart = n + 1 < hits.length ? hits[n + 1].s : toks.length;
+        let q = 0;
+        for (let i = h.s - 1; i > prevEnd && i >= h.s - 3 && !q; i--) if (!numUsed.has(i) && cgNumOf(toks[i])) { q = cgNumOf(toks[i]); numUsed.add(i); }
+        for (let i = h.e + 1; i < nextStart && i <= h.e + 2 && !q; i++) if (!numUsed.has(i) && cgNumOf(toks[i])) { q = cgNumOf(toks[i]); numUsed.add(i); }
+        h.q = q || 1;
+    });
+    const byId = new Map();
+    hits.forEach(h => { const o = byId.get(h.it.id); if (o) o.qty += h.q; else byId.set(h.it.id, { id: h.it.id, name: h.it.name, unit: h.it.unit, qty: h.q }); });
+    return { found: [...byId.values()], said: String(text || '').trim() };
+}
+function svListen() {
+    const R = svSR(); if (!R || SV.listening) return;
+    const rec = new R();
+    rec.lang = 'ar-EG'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    let finalText = '';
+    SV.listening = rec; SV.live = ''; SV.result = null;
+    rec.onresult = ev => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) finalText += ' ' + ev.results[i][0].transcript; else interim += ' ' + ev.results[i][0].transcript;
+        }
+        SV.live = (finalText + ' ' + interim).trim(); svRenderBox();
+    };
+    rec.onerror = ev => {
+        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) SA.msg = { kind: 'no', text: 'الميكروفون مقفول. اسمح للتطبيق يستخدم الميكروفون وجرّب تاني.' };
+        else if (ev && ev.error === 'network') SA.msg = { kind: 'no', text: 'تحويل الصوت لكلام محتاج نت. اتأكد من النت وجرّب تاني.' };
+    };
+    rec.onend = () => {
+        SV.listening = null;
+        const text = (finalText || SV.live || '').trim();
+        if (text) {
+            const r = cgParseSpoken(text, saItems());
+            SV.result = r;
+            r.found.forEach(f => { SA.qty[f.id] = f.qty; });
+        }
+        saRender();
+    };
+    try { rec.start(); } catch (e) { SV.listening = null; return; }
+    svRenderBox();
+}
+function svListenStop() { if (SV.listening) { try { SV.listening.stop(); } catch (e) {} } }
 function svSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
 function svClock(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function svBoxHtml() {
+    if (svSR()) {
+        if (SV.listening) return `<button type="button" class="sa-mic rec" onclick="svListenStop()"><i></i>بسمعك… دوس هنا لما تخلص</button>${SV.live ? `<div class="sa-said">${staffEsc(SV.live)}</div>` : '<small class="sa-mic-hint">قول مثلاً: اتنين سكر وتلاتة شاي</small>'}`;
+        const r = SV.result;
+        const res = r ? (r.found.length
+            ? `<div class="sa-heard"><b>فهمت:</b>${r.found.map(f => `<span>${staffEsc(f.name)} × ${f.qty}</span>`).join('')}<small>راجع الأعداد في القايمة فوق، وعدّلها لو فيها غلط.</small></div>`
+            : `<div class="sa-toast no">مافهمتش أصناف من كلامك. قول اسم الصنف زي ما هو مكتوب في القايمة، أو اختاره بإيدك.</div>`) + `<div class="sa-said">قلت: «${staffEsc(r.said)}»</div>` : '';
+        return res + `<button type="button" class="sa-mic" onclick="svListen()">${saIco('mic')}<span>${r ? 'قول تاني' : 'قول طلبك بصوتك'}</span></button>${r ? '' : '<small class="sa-mic-hint">قول مثلاً: اتنين سكر وتلاتة شاي</small>'}`;
+    }
     if (!svSupported()) return '';
     if (SV.rec) return `<button type="button" class="sa-mic rec" onclick="svStop()"><i></i>وقّف التسجيل · ${svClock(Math.round((Date.now() - SV.t0) / 1000))}</button><small class="sa-mic-hint">الحد الأقصى دقيقة</small>`;
     if (SV.dataUrl) return `<div class="sa-voice"><audio controls preload="auto" src="${SV.url}"></audio><button type="button" class="sa-mic-x" onclick="svClear(); svRenderBox(); saUpdateRow();" aria-label="امسح التسجيل">امسح</button></div>`;
@@ -13884,7 +13982,9 @@ function svStop() { if (SV.rec && SV.rec.state !== 'inactive') { try { SV.rec.st
 // manager side: play the voice note of a request (loaded from the cloud when pressed)
 const cgVoiceCache = {};
 function cgVoiceHtml(r) {
-    if (!r || !r.voice) return '';
+    if (!r) return '';
+    if (r.said && !r.voice) return `<div class="cg-said">🎤 قال بصوته: «${staffEsc(r.said)}»</div>`;
+    if (!r.voice) return '';
     const id = staffEsc(r.id), url = cgVoiceCache[r.id];
     return `<div class="cg-voice" id="cg-voice-${id}">${url ? `<audio controls autoplay src="${url}"></audio>`
         : `<button type="button" onclick="cgVoicePlay('${id}')">▶ اسمع رسالة ${staffEsc(r.staffName || 'الموظف')} الصوتية${r.voice.sec ? ` (${svClock(Number(r.voice.sec) || 0)})` : ''}</button>`}</div>`;

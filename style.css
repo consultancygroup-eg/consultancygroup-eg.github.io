@@ -3757,3 +3757,10 @@ body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }
 #cg-bio-offer span { font-size: 0.85rem; color: var(--text-secondary); }
 #cg-bio-offer div { display: flex; gap: 8px; margin-top: 4px; }
 #cg-bio-offer .btn { flex: 1; justify-content: center; }
+.sa-said { font-size: 0.88rem; color: var(--text-secondary); background: var(--bg-subtle); border-radius: 10px; padding: 8px 10px; line-height: 1.6; }
+.sa-heard { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--primary-light); border-radius: 10px; padding: 10px; }
+.sa-heard b { color: var(--primary); }
+.sa-heard span { background: var(--bg-card); border: 1px solid var(--primary); color: var(--text-primary); border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 0.9rem; }
+.sa-heard small { flex-basis: 100%; color: var(--text-secondary); font-size: 0.8rem; }
+.cg-said { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: var(--primary-light); color: var(--text-primary); font-size: 0.9rem; line-height: 1.6; }
+#cg-bio-offer:has(> div:only-child) { padding: 10px; }
