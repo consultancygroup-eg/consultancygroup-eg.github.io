@@ -3795,3 +3795,11 @@ body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }
 .staff-acc-t small { color: var(--text-muted); font-size: 0.8rem; }
 .staff-acc-b { display: flex; gap: 8px; }
 .staff-acc-b .btn { flex: 1; justify-content: center; }
+/* staff link QR, shown big on the manager's screen */
+#cg-qr { position: fixed; inset: 0; z-index: 99985; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#cg-qr[hidden] { display: none; }
+.cg-qr-box { background: #fff; color: #1b1a17; border-radius: 16px; padding: 18px; width: 100%; max-width: 340px; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+.cg-qr-box b { font-size: 1.2rem; }
+.cg-qr-code svg { width: 100%; height: auto; display: block; }
+.cg-qr-box p { margin: 0; font-size: 0.9rem; color: #55524b; line-height: 1.6; }
+.cg-qr-box .btn { justify-content: center; }

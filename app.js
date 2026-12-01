@@ -8131,7 +8131,7 @@ function openShareModal() {
     const qrImg = document.getElementById('share-qr-image');
     const qrWarning = document.getElementById('share-url-warning');
     if (qrImg) {
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(shareUrl)}`;
+        cgQrLoad().then(() => { qrImg.src = cgQrDataUrl(shareUrl); }).catch(() => {}); // drawn on the device (no outside QR service)
     }
     if (qrWarning) {
         qrWarning.style.display = 'block';
@@ -13321,7 +13321,8 @@ function renderStaffView() {
                 <div class="staff-nm">${staffEsc(p.name)}${st}</div>
                 <div class="staff-ctl admin-only">
                     <select class="form-control" onchange="staffSet('${p.id}','floor',this.value)" aria-label="دور ${staffEsc(p.name)}">${floorOpts(f)}</select>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="staffSendLink('${p.id}')" title="بيفتح واتساب ويبعت له رابط التطبيق باسمه">إرسال رابط</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="staffShowQr('${p.id}')" title="كود يصوّره الموظف بكاميرا موبايله">QR</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="staffSendLink('${p.id}')" title="بيفتح واتساب ويبعت له رابط التطبيق باسمه">واتساب</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="staffToggleLeave('${p.id}')">${p.leave ? 'رجع' : 'إجازة'}</button>
                     ${staffPwSet.has(p.id) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="staffResetPw('${p.id}')" title="لو غيّر موبايله أو ضاع: مش هيفتح غير لما توافق تاني">إلغاء الموبايل</button>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm staff-del" onclick="staffDelete('${p.id}')" title="حذف">×</button>
@@ -13402,6 +13403,25 @@ function staffShareApp(how) {
 // One person's link: short, and WhatsApp shows a card titled «طلب صرف مرسل من إدارة المرافق» (from t/index.html).
 // It only picks the name on the login screen; the password is still asked (never the code, which skips it).
 function staffPersonLink(s) { return `${PUBLIC_WEB_URL}t/?${encodeURIComponent(s.id)}`; }
+// QR (1 Dec 2026): drawn on the device with assets/qrcode.js (MIT, Kazuhiko Arase), so the link never goes to an outside site.
+// «QR» beside each person in «المستخدمين»: the code shows big on the manager's screen and the person scans it with the phone camera.
+function cgQrLoad() {
+    if (window.qrcode) return Promise.resolve();
+    return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = (location.protocol === 'file:' ? PUBLIC_WEB_URL : '') + 'assets/qrcode.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+}
+function cgQrMake(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q; }
+function cgQrDataUrl(text) { return cgQrMake(text).createDataURL(5, 2); }
+function staffShowQr(id) {
+    const s = staffById(id); if (!s) return;
+    cgQrLoad().then(() => {
+        let box = document.getElementById('cg-qr');
+        if (!box) { box = document.createElement('div'); box.id = 'cg-qr'; box.className = 'no-print'; box.setAttribute('dir', 'rtl'); box.onclick = e => { if (e.target === box) box.hidden = true; }; document.body.appendChild(box); }
+        box.hidden = false;
+        box.innerHTML = `<div class="cg-qr-box"><b>${staffEsc(s.name)}</b><div class="cg-qr-code">${cgQrMake(staffPersonLink(s)).createSvgTag({ cellSize: 8, margin: 2, scalable: true })}</div>
+            <p>خلّيه يفتح كاميرا موبايله ويوجّهها على الكود، ويدوس على الرابط. وبعدها وافق على طلب دخوله.</p>
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('cg-qr').hidden = true">قفل</button></div>`;
+    }).catch(() => showToast('الكود مااتعملش، جرّب تاني', 'danger'));
+}
 function staffSendLink(id) {
     const s = staffById(id); if (!s) return;
     window.open('https://wa.me/?text=' + encodeURIComponent(staffPersonLink(s)), '_blank');
