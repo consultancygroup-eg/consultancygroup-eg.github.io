@@ -7400,79 +7400,75 @@ async function sha256Hex(str) {
         const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
-    // Simple fallback if running in an older context
-    return str === 'Malik@112022_ConsultancyGroup_2026' ? EXPECTED_PASSWORD_HASH : '';
+    return '';
 }
 
-function handleUnlockSubmit(e) {
-    if (e && e.preventDefault) {
-        try { e.preventDefault(); e.stopPropagation(); } catch(_) {}
-    }
-    const input = document.getElementById('lock-password-input');
+// ---------- sign-in (1 Dec 2026) ----------
+// The facilities manager signs in with the Firebase account (email + password) made in the Firebase console;
+// Firestore rules give everything to that account only. No password is written in the program any more.
+// After the first sign-in on a device the fingerprint opens it (cgMgrBio*), and Firebase keeps the device signed in.
+// Staff phones sign in anonymously and wait for the manager's approval (cg_access, see «أجهزة الموظفين»).
+function cgAuth() {
+    if (!window.firebase || !firebase.auth) return null;
+    try { if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG); return firebase.auth(); } catch (e) { return null; }
+}
+function cgAuthUser() {
+    const a = cgAuth();
+    if (!a) return Promise.resolve(null);
+    return new Promise(res => { const un = a.onAuthStateChanged(u => { un(); res(u); }, () => res(null)); });
+}
+function cgIsMgrUser(u) { return !!(u && !u.isAnonymous && u.email); }
+let cgMgrSignedIn = null; // null = not checked yet
+function cgLockMsg(text) {
     const errEl = document.getElementById('lock-error-msg');
-    const overlay = document.getElementById('app-lock-overlay');
-    if (!input) return false;
-
-    const rawVal = (input.value || '').trim();
-    const valClean = rawVal.toLowerCase().replace(/\s+/g, '');
-
-    // The user strictly specified: Malik@112022 for Admin, 123456 for User mode
-    const isAdminPass = (
-        valClean === 'malik@112022' ||
-        valClean === 'malek@112022' ||
-        valClean === 'ملك@112022' ||
-        valClean === 'مالك@112022'
-    );
-    const isUserPass = (valClean === '123456');
-
-    if (isAdminPass || isUserPass) {
-        try {
-            sessionStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
-            localStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
-            cloudWorkspaceId = SECURE_WORKSPACE_ID;
-            localStorage.setItem('buffet_v9_cloud_ws', SECURE_WORKSPACE_ID);
-        } catch (storageErr) {
-            console.warn('Storage error ignored:', storageErr);
-        }
-
-        if (isUserPass) {
-            applyUserRole('viewer');
-        } else {
-            applyUserRole('admin');
-        }
-
-        if (overlay) {
-            overlay.style.display = 'none';
-            overlay.style.setProperty('display', 'none', 'important');
-        }
-        if (errEl) errEl.style.display = 'none';
-        input.value = '';
-
-        try {
-            connectToFirebase(DEFAULT_FIREBASE_CONFIG, cloudWorkspaceId);
-        } catch (fbErr) {
-            console.warn('Firebase connect error ignored:', fbErr);
-        }
-
-        try { sessionStorage.setItem('buffet_v9_bio_ok', '1'); } catch (e) {}
-        cgMgrBioOffer(isUserPass ? 'viewer' : 'admin');
-        showToast(
-            isUserPass 
-                ? (currentLang === 'ar' ? '👁️ تم فتح النظام في وضع المستخدم (للاطلاع فقط 🔒)' : '👁️ Opened in User Mode (Read-Only 🔒)')
-                : (currentLang === 'ar' ? '🔓 تم فتح النظام والمزامنة بنجاح (وضع المسؤول 👑)' : '🔓 System unlocked (Admin Mode 👑)'),
-            'success'
-        );
-        return false;
-    } else {
-        if (errEl) {
-            errEl.style.display = 'block';
-            errEl.innerHTML = currentLang === 'ar' 
-                ? '❌ كلمة المرور غير صحيحة، حاول مرة أخرى.'
-                : '❌ Incorrect password, please try again.';
-        }
-        input.focus();
+    if (!errEl) return;
+    errEl.style.display = text ? 'block' : 'none';
+    errEl.textContent = text || '';
+}
+function cgUnlockSession(role) {
+    try {
+        sessionStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
+        localStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
+        sessionStorage.setItem('buffet_v9_bio_ok', '1');
+        cloudWorkspaceId = SECURE_WORKSPACE_ID;
+        localStorage.setItem('buffet_v9_cloud_ws', SECURE_WORKSPACE_ID);
+    } catch (e) {}
+    applyUserRole(role || 'admin');
+    cgLockMsg('');
+    initCloudSync();
+}
+async function handleUnlockSubmit(e) {
+    if (e && e.preventDefault) { try { e.preventDefault(); e.stopPropagation(); } catch (_) {} }
+    const emEl = document.getElementById('lock-email-input');
+    const pwEl = document.getElementById('lock-password-input');
+    const email = (emEl && emEl.value || '').trim(), pw = pwEl ? pwEl.value : '';
+    if (!email) { cgLockMsg('اكتب الإيميل.'); if (emEl) emEl.focus(); return false; }
+    if (!pw) { cgLockMsg('اكتب الباسورد.'); if (pwEl) pwEl.focus(); return false; }
+    const a = cgAuth();
+    if (!a) { cgLockMsg('محتاج نت أول مرة علشان تدخل.'); return false; }
+    cgLockMsg('');
+    const btn = document.getElementById('lock-submit-btn'); if (btn) btn.disabled = true;
+    try {
+        const cred = await a.signInWithEmailAndPassword(email, pw);
+        if (!cgIsMgrUser(cred && cred.user)) throw { code: 'auth/invalid-credential' };
+    } catch (er) {
+        const c = (er && er.code) || '';
+        cgLockMsg(c === 'auth/network-request-failed' ? 'مفيش نت. اتأكد من النت وجرّب تاني.'
+            : c === 'auth/too-many-requests' ? 'محاولات كتير غلط. استنى شوية وجرّب تاني.'
+            : c === 'auth/invalid-email' ? 'الإيميل مكتوب غلط.'
+            : 'الإيميل أو الباسورد غلط.');
+        if (btn) btn.disabled = false;
+        if (pwEl) pwEl.focus();
         return false;
     }
+    if (btn) btn.disabled = false;
+    if (pwEl) pwEl.value = '';
+    try { localStorage.setItem('buffet_v9_mgr_email', email); } catch (_) {}
+    cgMgrSignedIn = true;
+    cgUnlockSession('admin');
+    cgMgrBioOffer('admin');
+    showToast('🔓 أهلاً بيك', 'success');
+    return false;
 }
 
 function toggleLockPasswordVisibility() {
@@ -7502,6 +7498,19 @@ function initCloudSync() {
     localStorage.setItem('buffet_v9_cloud_ws', SECURE_WORKSPACE_ID);
 
     cgLockBioUi();
+    try { const em = document.getElementById('lock-email-input'); if (em && !em.value) em.value = localStorage.getItem('buffet_v9_mgr_email') || ''; } catch (e) {}
+    if (cgMgrSignedIn === null) { // ask Firebase once who is signed in on this device, then come back
+        if (overlay) overlay.style.display = 'flex';
+        updateCloudStatusBadge('offline', 'Offline');
+        cgAuthUser().then(u => { cgMgrSignedIn = cgIsMgrUser(u); initCloudSync(); });
+        return;
+    }
+    if (!cgMgrSignedIn) { // not signed in with the manager account: the email + password are needed
+        try { sessionStorage.removeItem('buffet_v9_auth_token'); localStorage.removeItem('buffet_v9_auth_token'); } catch (e) {}
+        if (overlay) overlay.style.display = 'flex';
+        updateCloudStatusBadge('offline', 'Offline');
+        return;
+    }
     if (savedToken !== EXPECTED_PASSWORD_HASH) {
         if (overlay) overlay.style.display = 'flex';
         updateCloudStatusBadge('offline', 'Offline');
@@ -7516,7 +7525,7 @@ function initCloudSync() {
         return;
     }
 
-    if (overlay) overlay.style.display = 'none';
+    if (overlay) overlay.style.setProperty('display', 'none', 'important');
 
     let savedConfigStr = localStorage.getItem('buffet_v9_cloud_config');
     let config = DEFAULT_FIREBASE_CONFIG;
@@ -8488,15 +8497,19 @@ function saveRoleSwitch() {
 
     if (targetRole === 'admin' && currentUserRole === 'viewer') {
         const pinInput = document.getElementById('role-pin-input');
-        const pin = pinInput ? pinInput.value.trim() : '';
-        const pinClean = pin.toLowerCase().replace(/\s+/g, '');
-        if (pinClean !== '123456' && pinClean !== 'malik@112022' && pinClean !== 'malek@112022' && pinClean !== '1234') {
-            showToast(currentLang === 'ar' ? 'رمز المرور غير صحيح!' : 'Incorrect PIN!', 'error');
-            if (pinInput) pinInput.focus();
-            return;
-        }
+        const pin = pinInput ? pinInput.value : '';
+        const a = cgAuth(), u = a && a.currentUser;
+        const ok = pin && u && u.email ? a.signInWithEmailAndPassword(u.email, pin).then(() => true, () => false)
+            : (cgBioId('mgr') ? cgBioVerify('mgr').catch(() => false) : Promise.resolve(false));
+        ok.then(yes => {
+            if (!yes) { showToast(pin ? 'الباسورد غلط' : 'اكتب باسورد حسابك، أو أكّد بالبصمة', 'error'); if (pinInput) pinInput.focus(); return; }
+            cgRoleApply(targetRole);
+        });
+        return;
     }
-
+    cgRoleApply(targetRole);
+}
+function cgRoleApply(targetRole) {
     applyUserRole(targetRole);
     closeModal('modal-role-switch');
     renderAll();
@@ -12892,7 +12905,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-01 · 6';
+const APP_BUILD = '2026-12-01 · 7';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13146,17 +13159,10 @@ function staffPublishViews() {
 }
 
 // ---------- manager side: requests ----------
-let staffPwSet = new Set();   // staff ids who made their password
+let staffPwSet = new Set();   // staff ids whose phone the manager approved (cg_access)
 let staffPwUnsub = null;
 function staffStartRequests() {
-    const pw = staffRef('staff_pw');
-    if (pw) {
-        if (staffPwUnsub) staffPwUnsub();
-        staffPwUnsub = pw.onSnapshot(snap => {
-            staffPwSet = new Set(snap.docs.map(d => d.id));
-            if (activeTab === 'staff' && !staffAddingFloor) renderStaffView();
-        }, err => console.warn('staff passwords listener:', err));
-    }
+    staffAccStart(); // staff phones waiting for approval + approved phones
     const ref = staffRef('staff_requests');
     if (!ref) return;
     if (staffReqUnsub) staffReqUnsub();
@@ -13303,7 +13309,7 @@ function renderStaffView() {
         const ppl = buffetStaff.filter(s => s.floor === f);
         const rows = ppl.map(p => {
             const covering = buffetStaff.filter(x => x.leave && x.sub === p.id).map(x => x.floor);
-            let st = staffPwSet.has(p.id) ? `<small>عمل باسورد ✓</small>` : `<small>لسه مادخلش التطبيق</small>`;
+            let st = staffPwSet.has(p.id) ? `<small>موبايله متوافق عليه ✓</small>` : `<small>لسه مادخلش التطبيق</small>`;
             if (p.leave) st = `<small class="staff-lv">إجازة${p.until ? ' لحد ' + staffEsc(p.until) : ''}</small>`;
             else if (covering.length) st += `<small class="staff-cv">بيغطّي ${covering.join(' و')} كمان</small>`;
             const sub = p.leave ? `<div class="staff-subrow admin-only">
@@ -13317,7 +13323,7 @@ function renderStaffView() {
                     <select class="form-control" onchange="staffSet('${p.id}','floor',this.value)" aria-label="دور ${staffEsc(p.name)}">${floorOpts(f)}</select>
                     <button type="button" class="btn btn-primary btn-sm" onclick="staffSendLink('${p.id}')" title="بيفتح واتساب ويبعت له رابط التطبيق باسمه">إرسال رابط</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="staffToggleLeave('${p.id}')">${p.leave ? 'رجع' : 'إجازة'}</button>
-                    ${staffPwSet.has(p.id) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="staffResetPw('${p.id}')" title="لو نسي الباسورد: يختار واحد جديد أول ما يفتح">مسح الباسورد</button>` : ''}
+                    ${staffPwSet.has(p.id) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="staffResetPw('${p.id}')" title="لو غيّر موبايله أو ضاع: مش هيفتح غير لما توافق تاني">إلغاء الموبايل</button>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm staff-del" onclick="staffDelete('${p.id}')" title="حذف">×</button>
                 </div>${sub}</div>`;
         }).join('');
@@ -13400,11 +13406,75 @@ function staffSendLink(id) {
     const s = staffById(id); if (!s) return;
     window.open('https://wa.me/?text=' + encodeURIComponent(staffPersonLink(s)), '_blank');
 }
+
+// ---------- manager: approve staff phones (1 Dec 2026) ----------
+// cg_access_requests/<uid> { name, hint } come from staff phones; approving writes cg_access/<uid> { staffId, code }.
+let staffAccReq = [], staffAcc = [], staffAccUnsub = [], staffAccSeen = null;
+function staffAccDb() { return cloudDb ? cloudDb : null; }
+function staffAccStart() {
+    const db = staffAccDb(); if (!db) return;
+    staffAccUnsub.forEach(u => { try { u(); } catch (e) {} });
+    staffAccUnsub = [
+        db.collection('cg_access_requests').onSnapshot(snap => {
+            staffAccReq = snap.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+            const ids = new Set(staffAccReq.map(r => r.uid));
+            if (staffAccSeen && staffAccReq.some(r => !staffAccSeen.has(r.uid))) { staffPlayChime(); showToast('فيه موظف عايز يدخل تطبيق البوفيه. وافق عليه من «طلبات الصرف».', 'warning'); }
+            staffAccSeen = ids;
+            staffAccRender();
+        }, err => console.warn('access requests:', err)),
+        db.collection('cg_access').onSnapshot(snap => {
+            staffAcc = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+            staffPwSet = new Set(staffAcc.map(a => a.staffId));
+            if (activeTab === 'staff' && !staffAddingFloor) renderStaffView();
+            staffAccRender();
+        }, err => console.warn('access list:', err))
+    ];
+}
+function staffAccGuess(r) {
+    const h = String(r.hint || ''), n = cgArNorm(r.name || '');
+    const s = buffetStaff.find(x => x.id === h || x.code === h.toUpperCase())
+        || buffetStaff.find(x => cgArNorm(x.name) === n)
+        || buffetStaff.find(x => n && (cgArNorm(x.name).includes(n) || n.includes(cgArNorm(x.name))));
+    return s ? s.id : '';
+}
+function staffAccHtml() {
+    if (!staffAccReq.length) return '';
+    const opts = sel => `<option value="">مين ده؟ اختار الموظف…</option>` + buffetStaff.map(s => `<option value="${staffEsc(s.id)}"${s.id === sel ? ' selected' : ''}>${staffEsc(s.name)} · ${staffEsc(s.floor || '')}</option>`).join('');
+    return `<div class="staff-acc">${staffAccReq.map(r => `<div class="staff-acc-row">
+        <div class="staff-acc-t"><b>«${staffEsc(r.name || '')}» عايز يدخل تطبيق البوفيه</b><small>${r.at ? staffEsc(staffReqTime({ createdAt: r.at })) : ''}</small></div>
+        <select class="form-control" id="acc-${staffEsc(r.uid)}">${opts(staffAccGuess(r))}</select>
+        <div class="staff-acc-b"><button type="button" class="btn staff-ok" onclick="staffAccApprove('${staffEsc(r.uid)}')">موافق</button><button type="button" class="btn staff-no" onclick="staffAccReject('${staffEsc(r.uid)}')">رفض</button></div>
+    </div>`).join('')}</div>`;
+}
+function staffAccRender() {
+    const html = staffAccHtml();
+    ['staff-acc-box', 'm-acc-box'].forEach(id => { const b = document.getElementById(id); if (b) b.innerHTML = html; });
+    if (typeof mOnStaffUpdate === 'function') mOnStaffUpdate();
+}
+function staffAccApprove(uid) {
+    if (currentUserRole !== 'admin') { showToast('الموافقة من وضع المسؤول بس', 'warning'); return; }
+    const sel = document.getElementById('acc-' + uid); const s = sel && staffById(sel.value);
+    if (!s) { showToast('اختار الموظف الأول', 'warning'); if (sel) sel.focus(); return; }
+    const db = staffAccDb(); if (!db) return;
+    db.collection('cg_access').doc(uid).set({ role: 'staff', staffId: s.id, code: s.code, name: s.name, at: new Date().toISOString() })
+        .then(() => db.collection('cg_access_requests').doc(uid).delete())
+        .then(() => showToast(`اتوافق على موبايل ${s.name}`, 'success'))
+        .catch(() => showToast('مااتحفظش، اتأكد إن النت شغال', 'danger'));
+}
+function staffAccReject(uid) {
+    if (!staffConfirm('ترفض الموبايل ده؟')) return;
+    const db = staffAccDb(); if (!db) return;
+    db.collection('cg_access_requests').doc(uid).delete().catch(() => {});
+}
+// «إلغاء الموبايل»: the phone(s) of this person can't open the app any more until approved again
 function staffResetPw(id) {
-    const s = staffById(id); const ref = staffRef('staff_pw');
-    if (!s || !ref) return;
-    if (!staffConfirm(`مسح باسورد ${s.name}؟ أول ما يفتح التطبيق هيختار باسورد جديد.`)) return;
-    ref.doc(id).delete().then(() => showToast('اتمسح الباسورد', 'success')).catch(() => showToast('مااتمسحش، اتأكد إن النت شغال', 'danger'));
+    const s = staffById(id); const db = staffAccDb();
+    if (!s || !db) return;
+    const mine = staffAcc.filter(a => a.staffId === id);
+    if (!mine.length) return;
+    if (!staffConfirm(`تلغي موبايل ${s.name}؟ مش هيقدر يفتح التطبيق غير لما توافق تاني.`)) return;
+    Promise.all(mine.map(a => db.collection('cg_access').doc(a.uid).delete()))
+        .then(() => showToast('اتلغى', 'success')).catch(() => showToast('مااتلغاش، اتأكد إن النت شغال', 'danger'));
 }
 
 // ---------- staff phone app ----------
@@ -13430,106 +13500,97 @@ function cgStaffEnterLogin() {
     try { localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {}
     location.reload();
 }
-// ---------- staff login: pick your name, make / type your password ----------
-const SL = { dir: null, pick: '', err: '', busy: false, hasPw: null, bioStep: false };
-async function slHash(id, pw) {
-    const data = new TextEncoder().encode('cg-buffet-staff|' + id + '|' + pw);
-    const buf = await crypto.subtle.digest('SHA-256', data);
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+// ---------- staff phones: sign in + the manager's approval (1 Dec 2026) ----------
+// Each staff phone signs in to Firebase anonymously (kept on the phone), then sends «طلب دخول» with the name the
+// person types (Arabic or English) → cg_access_requests/<uid>. The manager picks who it is and approves →
+// cg_access/<uid> { staffId, code }. Firestore rules let an approved phone use the staff collections only.
+// The fingerprint (cgBio*) then confirms every request on that phone.
+async function cgStaffAccess() {
+    const a = cgAuth(); if (!a) return { offline: true };
+    let u = await cgAuthUser();
+    if (!u) { try { u = (await a.signInAnonymously()).user; } catch (e) { return { offline: true }; } }
+    if (cgIsMgrUser(u)) return { ok: true, mgr: true, uid: u.uid };
+    let d;
+    try { d = await firebase.firestore().collection('cg_access').doc(u.uid).get(); } catch (e) { return { offline: true, uid: u.uid }; }
+    if (!d.exists) return { uid: u.uid };
+    const x = d.data() || {};
+    let code = x.code || '';
+    try { const q = await staffRef('staff_view').where('staffId', '==', x.staffId).get(); if (!q.empty) code = q.docs[0].id; } catch (e) {}
+    return { ok: true, uid: u.uid, staffId: x.staffId, code };
 }
+function cgStaffApproved(acc) {
+    try { localStorage.setItem('buffet_v9_staff_ok', acc.staffId || '1'); if (acc.code) localStorage.setItem(STAFF_CODE_KEY, acc.code); } catch (e) {}
+}
+function cgStaffDenied() {
+    try { localStorage.removeItem('buffet_v9_staff_ok'); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {}
+    location.href = location.pathname + '?staff=wait';
+}
+const SL = { step: 'check', err: '', busy: false, uid: '', hint: '', unsub: null, name: '' };
 function cgStaffLoginStart() {
     document.body.classList.add('staff-mode');
     const root = document.createElement('div');
     root.id = 'staff-app'; root.setAttribute('dir', 'rtl');
     document.body.appendChild(root);
-    try { SL.dir = JSON.parse(localStorage.getItem('buffet_v9_staff_dir') || 'null'); } catch (e) {}
-    // Opened from a person's link (/t/?ID → ?app=staff&me=ID): their name is already picked
     try {
         const meId = new URLSearchParams(location.search).get('me') || '';
-        if (/^[A-Za-z0-9_-]{1,40}$/.test(meId)) { SL.pick = meId; history.replaceState(null, '', location.pathname + '?app=staff'); }
+        SL.hint = /^[A-Za-z0-9_-]{1,40}$/.test(meId) ? meId : (localStorage.getItem(STAFF_CODE_KEY) || '');
+        if (meId) history.replaceState(null, '', location.pathname + '?app=staff');
     } catch (e) {}
     slRender();
     try {
         if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
         cloudDb = firebase.firestore(); cloudWorkspaceId = SECURE_WORKSPACE_ID;
-        if (SL.pick) slPick(SL.pick);
-        staffRef('staff_view').doc('_directory').onSnapshot(doc => {
-            if (!doc.exists) return;
-            SL.dir = (doc.data() || {}).list || [];
-            try { localStorage.setItem('buffet_v9_staff_dir', JSON.stringify(SL.dir)); } catch (e) {}
-            if (!document.activeElement || document.activeElement.tagName !== 'INPUT') slRender();
-        }, err => console.warn('staff directory:', err));
-    } catch (e) { console.warn('staff login cloud:', e); }
+    } catch (e) {}
+    cgStaffAccess().then(acc => {
+        if (acc.ok && acc.code) { cgStaffApproved(acc); slAfterApproval(acc); return; }
+        if (acc.offline) { SL.step = 'offline'; slRender(); return; }
+        SL.uid = acc.uid;
+        firebase.firestore().collection('cg_access_requests').doc(acc.uid).get()
+            .then(d => { SL.step = d.exists ? 'wait' : 'ask'; if (d.exists) slWatch(); slRender(); })
+            .catch(() => { SL.step = 'ask'; slRender(); });
+    });
 }
-function slPick(id) {
-    SL.pick = id; SL.err = ''; SL.hasPw = null; slRender();
-    staffRef('staff_pw').doc(id).get().then(d => { SL.hasPw = d.exists; slRender(); setTimeout(() => { const i = document.getElementById('sl-pw'); if (i) i.focus(); }, 0); })
-        .catch(() => { SL.err = 'محتاج نت علشان تدخل أول مرة. اتأكد من النت وجرّب تاني.'; slRender(); });
+function slWatch() {
+    if (SL.unsub || !SL.uid) return;
+    SL.unsub = firebase.firestore().collection('cg_access').doc(SL.uid).onSnapshot(d => {
+        if (!d.exists) return;
+        if (SL.unsub) { SL.unsub(); SL.unsub = null; }
+        cgStaffAccess().then(acc => { if (acc.ok) { cgStaffApproved(acc); slAfterApproval(acc); } });
+    }, () => {});
 }
-async function slSubmit() {
+async function slAfterApproval(acc) {
+    if (await cgBioAvailable() && acc.staffId && !cgBioId('staff_' + acc.staffId)) { SL.step = 'bio'; SL.staffId = acc.staffId; slRender(); return; }
+    location.href = location.pathname;
+}
+async function slSend() {
     if (SL.busy) return;
-    const me = (SL.dir || []).find(x => x.id === SL.pick); if (!me) return;
-    const pw = (document.getElementById('sl-pw') || {}).value || '';
-    if (pw.length < 4) { SL.err = 'الباسورد لازم يكون 4 حروف أو أرقام على الأقل.'; slRender(); return; }
-    const ref = staffRef('staff_pw').doc(me.id);
-    SL.busy = true;
+    const name = ((document.getElementById('sl-name') || {}).value || '').trim();
+    if (name.length < 2) { SL.err = 'اكتب اسمك.'; slRender(); return; }
+    SL.busy = true; SL.err = ''; SL.name = name;
     try {
-        const h = await slHash(me.id, pw);
-        if (!SL.hasPw) {
-            const pw2 = (document.getElementById('sl-pw2') || {}).value || '';
-            if (pw !== pw2) { SL.err = 'الباسوردين مش زي بعض. اكتبه تاني.'; SL.busy = false; slRender(); return; }
-            await cloudDb.runTransaction(tx => tx.get(ref).then(d => { if (d.exists) throw new Error('taken'); tx.set(ref, { hash: h, setAt: new Date().toISOString(), authKey: EXPECTED_PASSWORD_HASH }); }));
-        } else {
-            const d = await ref.get();
-            if (!d.exists || (d.data() || {}).hash !== h) { SL.err = 'الباسورد غلط. لو نسيته كلّم مدير المرافق يمسحه.'; SL.busy = false; slRender(); return; }
-        }
-        localStorage.setItem(STAFF_CODE_KEY, me.code);
-        if (await cgBioAvailable() && !cgBioId('staff_' + me.id)) { SL.busy = false; SL.bioStep = true; SL.err = ''; slRender(); return; }
-        location.reload();
-    } catch (e) {
-        SL.err = e && e.message === 'taken' ? 'الاسم ده عمل باسورد قبل كده. اكتب الباسورد بتاعه.' : 'مااتحفظش. اتأكد من النت وجرّب تاني.';
-        if (e && e.message === 'taken') SL.hasPw = true;
-        SL.busy = false; slRender();
-    }
+        await firebase.firestore().collection('cg_access_requests').doc(SL.uid).set({ name: name.slice(0, 60), hint: SL.hint || '', at: new Date().toISOString() });
+        SL.step = 'wait'; slWatch();
+    } catch (e) { SL.err = 'مااتبعتش. اتأكد من النت وجرّب تاني.'; }
+    SL.busy = false; slRender();
 }
 async function slBioSetup() {
-    const me = (SL.dir || []).find(x => x.id === SL.pick); if (!me) { location.reload(); return; }
-    try { await cgBioRegister('staff_' + me.id, me.name); location.reload(); }
+    try { await cgBioRegister('staff_' + SL.staffId, 'موظف البوفيه'); location.href = location.pathname; }
     catch (e) { SL.err = 'البصمة مااتسجّلتش. جرّب تاني، أو دوس «بعدين».'; slRender(); }
 }
 function slRender() {
     const root = document.getElementById('staff-app'); if (!root) return;
-    if (SL.bioStep) {
-        root.innerHTML = `<header class="sa-bar"><div><b>تطبيق صرف البوفيه</b><small>المجموعة الاستشارية</small></div></header><main class="sa-body">
-            ${SL.err ? `<div class="sa-toast no">${staffEsc(SL.err)}</div>` : ''}
-            <button type="button" class="sa-send" onclick="slBioSetup()">تفعيل البصمة</button>
-            <button type="button" class="sa-link" onclick="location.reload()">بعدين</button></main>`;
-        return;
-    }
-    const list = SL.dir || [];
     const head = `<header class="sa-bar"><div><b>تطبيق صرف البوفيه</b><small>المجموعة الاستشارية</small></div><span class="sa-net ${navigator.onLine ? 'on' : 'off'}">● ${navigator.onLine ? 'متصل' : 'مفيش نت'}</span></header>`;
     const err = SL.err ? `<div class="sa-toast no">${staffEsc(SL.err)}</div>` : '';
     let body;
-    const me = list.find(x => x.id === SL.pick);
-    if (!me) {
-        body = list.length ? `<h2 class="sa-h">اختار اسمك</h2>` + STAFF_FLOORS.map(f => {
-            const ppl = list.filter(x => x.floor === f);
-            return ppl.length ? `<div class="sa-day">${f}</div><div class="sa-names">${ppl.map(x => `<button type="button" onclick="slPick('${staffEsc(x.id)}')">${staffEsc(x.name)}</button>`).join('')}</div>` : '';
-        }).join('') + `<p class="sa-note">اسمك مش موجود؟ كلّم مدير المرافق يضيفك.</p>`
-            : `<div class="sa-empty">${navigator.onLine ? 'بيحمّل الأسماء…' : 'محتاج نت أول مرة علشان الأسماء تظهر.'}</div>`;
-    } else {
-        const first = SL.hasPw === false;
-        body = `<h2 class="sa-h">${staffEsc(me.name)}</h2><div class="sa-sub">${staffEsc(me.floor)}</div>` + (SL.hasPw === null ? `<div class="sa-empty">لحظة…</div>` : `
-            <label class="sa-lbl" for="sl-pw">${first ? 'أول مرة: اختار باسورد تفتكره (4 حروف أو أرقام على الأقل)' : 'الباسورد'}</label>
-            <input type="password" id="sl-pw" class="sa-in" autocomplete="${first ? 'new-password' : 'current-password'}" onkeydown="if(event.key==='Enter')${first ? "document.getElementById('sl-pw2').focus()" : 'slSubmit()'}">
-            ${first ? `<label class="sa-lbl" for="sl-pw2">اكتبه تاني للتأكيد</label><input type="password" id="sl-pw2" class="sa-in" autocomplete="new-password" onkeydown="if(event.key==='Enter')slSubmit()">` : ''}
-            ${err}
-            <button type="button" class="sa-send" onclick="slSubmit()">${first ? 'حفظ الباسورد والدخول' : 'دخول'}</button>`) +
-            `<button type="button" class="sa-link" onclick="SL.pick=''; SL.err=''; slRender();">مش أنا، ارجع للأسماء</button>`;
-        if (SL.hasPw === null) body = body.replace(err, '');
-        if (SL.hasPw === null && SL.err) body += err;
-    }
-    root.innerHTML = head + `<main class="sa-body">${me ? body : err + body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname.replace(/staff\/(index\.html)?$/,'')+'?staff=off';">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
+    if (SL.step === 'bio') body = `${err}<button type="button" class="sa-send" onclick="slBioSetup()">تفعيل البصمة</button><button type="button" class="sa-link" onclick="location.href=location.pathname">بعدين</button>`;
+    else if (SL.step === 'ask') body = `<h2 class="sa-h">أول مرة على الموبايل ده</h2>
+        <label class="sa-lbl" for="sl-name">اكتب اسمك (عربي أو إنجليزي)</label>
+        <input type="text" id="sl-name" class="sa-in" autocomplete="name" value="${staffEsc(SL.name)}" onkeydown="if(event.key==='Enter')slSend()">
+        ${err}<button type="button" class="sa-send" onclick="slSend()">ابعت لمدير المرافق</button>`;
+    else if (SL.step === 'wait') body = `<h2 class="sa-h">اتبعت ✓</h2><div class="sa-empty">مستني موافقة مدير المرافق. أول ما يوافق، التطبيق هيفتح لوحده.</div>`;
+    else if (SL.step === 'offline') body = `<div class="sa-empty">محتاج نت أول مرة. اتأكد من النت وافتح التطبيق تاني.</div><button type="button" class="sa-send" onclick="location.reload()">جرّب تاني</button>`;
+    else body = `<div class="sa-empty">لحظة…</div>`;
+    root.innerHTML = head + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname.replace(/staff\/(index\.html)?$/,'')+'?staff=off';">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
 }
 const SA = { sec: 'exp', ev: 'today', cnotes: [], cext: [], fixPhoto: {}, code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
 function saOutbox() { try { return JSON.parse(localStorage.getItem('buffet_v9_staff_outbox') || '[]') || []; } catch (e) { return []; } }
@@ -13549,6 +13610,27 @@ function cgStaffAppStart(code) {
         if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
         cloudDb = firebase.firestore();
         cloudWorkspaceId = SECURE_WORKSPACE_ID;
+        // only a phone the manager approved may read and send (Firestore rules check it too)
+        cgStaffAccess().then(acc => {
+            if (acc.ok) {
+                if (!acc.mgr && acc.code && acc.code !== code) { cgStaffApproved(acc); location.reload(); return; }
+                if (!acc.mgr) cgStaffApproved(acc);
+                saCloudListen(code);
+            } else if (acc.offline) {
+                let ok = ''; try { ok = localStorage.getItem('buffet_v9_staff_ok'); } catch (e) {}
+                if (ok) saCloudListen(code); else { SA.viewMissing = false; saRender(true); }
+            } else cgStaffDenied();
+        });
+    } catch (e) { console.warn('staff app cloud:', e); }
+    if (SA.view && SA.view.staffId) saClStart();
+    window.addEventListener('online', () => { saRender(true); saFlush(); saClFlush(); });
+    window.addEventListener('offline', () => saRender(true));
+    setInterval(() => { saFlush(); saClFlush(); }, 30000);
+}
+function saDeniedErr(err) { if (err && err.code === 'permission-denied') cgStaffDenied(); }
+function saCloudListen(code) {
+    SA.cloudOk = true;
+    try {
         staffRef('staff_view').doc(code).onSnapshot(doc => {
             if (doc.exists) {
                 SA.view = doc.data(); SA.viewMissing = false;
@@ -13557,7 +13639,7 @@ function cgStaffAppStart(code) {
             if (SA.view && SA.view.staffId) saClStart();
             if (SA.viewMissing && !saOutbox().length) { try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {} location.href = location.pathname; return; }
             saRender(true);
-        }, err => console.warn('staff view:', err));
+        }, err => { console.warn('staff view:', err); saDeniedErr(err); });
         try { SCAM.photos = JSON.parse(localStorage.getItem('buffet_v9_item_photos') || '{}') || {}; } catch (e) {}
         staffRef('item_photos').onSnapshot(snap => {
             const had = Object.keys(SCAM.photos).length;
@@ -13574,14 +13656,11 @@ function cgStaffAppStart(code) {
         }, err => console.warn('staff requests:', err));
     } catch (e) { console.warn('staff app cloud:', e); }
     if (SA.view && SA.view.staffId) saClStart();
-    window.addEventListener('online', () => { saRender(true); saFlush(); saClFlush(); });
-    window.addEventListener('offline', () => saRender(true));
-    setInterval(() => { saFlush(); saClFlush(); }, 30000);
-    saFlush();
+    saFlush(); saClFlush();
 }
 let saFlushing = false;
 function saFlush() {
-    if (saFlushing || !cloudDb) return;
+    if (saFlushing || !cloudDb || !SA.cloudOk) return;
     const box = saOutbox();
     if (!box.length) return;
     saFlushing = true;
@@ -13796,6 +13875,7 @@ function cgLockBioUi() {
 }
 async function cgMgrBioUnlock(auto) {
     const errEl = document.getElementById('lock-error-msg');
+    if (!cgMgrSignedIn) { if (!auto) cgLockMsg('ادخل بالإيميل والباسورد مرة على الجهاز ده.'); return; }
     try {
         if (!(await cgBioVerify('mgr'))) throw new Error('no');
     } catch (e) {
@@ -13803,18 +13883,10 @@ async function cgMgrBioUnlock(auto) {
         if (errEl) { errEl.style.display = 'block'; errEl.textContent = 'البصمة مااتقبلتش. جرّب تاني، أو ادخل بالباسورد.'; }
         return;
     }
-    try { sessionStorage.setItem('buffet_v9_bio_ok', '1'); } catch (e) {}
     if (errEl) errEl.style.display = 'none';
     const savedToken = sessionStorage.getItem('buffet_v9_auth_token') || localStorage.getItem('buffet_v9_auth_token');
-    if (savedToken === EXPECTED_PASSWORD_HASH) { initCloudSync(); return; }
-    // locked by «قفل»: open with the role that turned the fingerprint on
-    let role = 'admin'; try { role = localStorage.getItem('buffet_v9_bio_mgr_role') || 'admin'; } catch (e) {}
-    try {
-        sessionStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
-        localStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
-    } catch (e) {}
-    applyUserRole(role);
-    initCloudSync();
+    if (savedToken === EXPECTED_PASSWORD_HASH) { try { sessionStorage.setItem('buffet_v9_bio_ok', '1'); } catch (e) {} initCloudSync(); return; }
+    cgUnlockSession('admin'); // locked by «قفل»
     showToast('🔓 اتفتح بالبصمة', 'success');
 }
 // after a password login: offer the fingerprint once on this device
@@ -13830,7 +13902,6 @@ async function cgMgrBioOffer(role) {
     bar.querySelector('#cg-bio-yes').onclick = async () => {
         try {
             await cgBioRegister('mgr', 'مدير المرافق');
-            localStorage.setItem('buffet_v9_bio_mgr_role', role === 'viewer' ? 'viewer' : 'admin');
             sessionStorage.setItem('buffet_v9_bio_ok', '1');
             bar.remove(); cgLockBioUi();
             showToast('البصمة اتفعّلت. المرة الجاية افتح بصباعك.', 'success');
@@ -14481,7 +14552,7 @@ function mRenderReq() {
         <div class="m-acts admin-only"><button type="button" class="m-gold-btn" onclick="staffDecide('${escHtml(r.id)}', true)">موافق</button>
             <button type="button" class="m-line-btn" onclick="mReqEditSheet('${escHtml(r.id)}')">تعديل</button>
             <button type="button" class="m-line-btn" onclick="staffDecide('${escHtml(r.id)}', false)">رفض</button></div></div>`).join('');
-    pane.innerHTML = `<div class="m-stack">${html}<button type="button" class="m-link admin-only" style="align-self:center;" onclick="cgPhotosOpen()">📷 صور الأصناف</button><button type="button" class="m-link" style="align-self:center;" onclick="mOpenDesk('staff')">الموظفين وروابطهم («المستخدمين») ←</button></div>`;
+    pane.innerHTML = `<div class="m-stack"><div id="m-acc-box">${staffAccHtml()}</div>${html}<button type="button" class="m-link admin-only" style="align-self:center;" onclick="cgPhotosOpen()">📷 صور الأصناف</button><button type="button" class="m-link" style="align-self:center;" onclick="mOpenDesk('staff')">الموظفين وروابطهم («المستخدمين») ←</button></div>`;
 }
 function mReqEditSheet(id) {
     const r = staffPending.find(x => x.id === id); if (!r) return;
@@ -16171,7 +16242,7 @@ function saIco(name) {
 }
 let saClStarted = false, saClSeen = null;
 function saClStart() {
-    if (saClStarted || !cloudDb || !SA.view || !SA.view.staffId) return;
+    if (saClStarted || !cloudDb || !SA.cloudOk || !SA.view || !SA.view.staffId) return;
     saClStarted = true;
     const id = SA.view.staffId;
     try { saClSeen = new Set(clLoad('buffet_v9_clean_seen', [])); } catch (e) { saClSeen = new Set(); }
@@ -16208,7 +16279,7 @@ function saClDo(col, id, patch) {
 }
 let saClFlushing = false;
 function saClFlush() {
-    if (saClFlushing || !cloudDb) return;
+    if (saClFlushing || !cloudDb || !SA.cloudOk) return;
     const box = saClOutbox(); if (!box.length) return;
     saClFlushing = true;
     Promise.all(box.map(o => staffRef(o.col).doc(o.id).update(Object.assign({ authKey: EXPECTED_PASSWORD_HASH }, o.patch))
@@ -16218,8 +16289,8 @@ function saClFlush() {
 }
 function saClPushMgr(col, id) {
     const v = SA.view || {};
-    if (col === 'clean_notes') { const n = SA.cnotes.find(x => x.id === id); cgPush(saPushMgr(), `${v.name || ''} صلّح الملاحظة`, n ? `${n.taskName} · ${n.floor}: ${n.text}` : '', PUBLIC_WEB_URL); }
-    else { const e = SA.cext.find(x => x.id === id); cgPush(saPushMgr(), `${v.name || ''} خلّص ${e && e.kind === 'trip' ? 'المشوار' : 'المهمة'}`, e ? e.text : '', PUBLIC_WEB_URL); }
+    if (col === 'clean_notes') { const n = SA.cnotes.find(x => x.id === id); cgPush(saPushMgr(), `موظف صلّح ملاحظة`, n ? `${n.taskName} · ${n.floor}: ${n.text}` : '', PUBLIC_WEB_URL); }
+    else { const e = SA.cext.find(x => x.id === id); cgPush(saPushMgr(), `موظف خلّص ${e && e.kind === 'trip' ? 'مشوار' : 'مهمة'}`, e ? e.text : '', PUBLIC_WEB_URL); }
 }
 function saClFix(id) { const p = SA.fixPhoto[id]; saClDo('clean_notes', id, Object.assign({ status: 'fixed', fixedBy: 'staff', fixedAt: new Date().toISOString() }, p ? { fixPhoto: p } : {})); delete SA.fixPhoto[id]; }
 function saClDone(id) { saClDo('clean_ext', id, { status: 'done', doneBy: 'staff', doneAt: new Date().toISOString() }); }
@@ -16296,7 +16367,9 @@ function cgTopicNew() { const abc = 'abcdefghijkmnpqrstuvwxyz23456789'; const r 
 function cgPush(topic, title, message, click) {
     if (!topic) return;
     try {
-        fetch(CG_NTFY + '/', { method: 'POST', body: JSON.stringify({ topic, title: String(title || '').slice(0, 120), message: String(message || '').slice(0, 400) || ' ', click: click || PUBLIC_WEB_URL, tags: ['bell'], priority: 4 }) }).catch(() => {});
+        // privacy (1 Dec 2026): ntfy.sh is a public service, so only the kind of event goes out, never names or items
+        const test = /تجربة/.test(String(title || ''));
+        fetch(CG_NTFY + '/', { method: 'POST', body: JSON.stringify({ topic, title: String(title || '').slice(0, 120), message: test ? String(message || '').slice(0, 400) : 'افتح البرنامج علشان تشوف التفاصيل', click: click || PUBLIC_WEB_URL, tags: ['bell'], priority: 4 }) }).catch(() => {});
     } catch (e) {}
 }
 function cgPushStaff(sid, title, message) { const s = staffById(sid); if (s && s.ntfy) cgPush(s.ntfy, title, message, STAFF_APP_URL); }

@@ -3788,3 +3788,10 @@ body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }
 .cgp-nm small { color: var(--text-muted); font-size: 0.8rem; }
 .cgp-add { position: relative; overflow: hidden; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--primary); color: var(--primary); background: var(--primary-light); font-weight: 800; font-size: 0.9rem; cursor: pointer; flex-shrink: 0; }
 .cgp-add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+/* manager: approve staff phones */
+.staff-acc { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+.staff-acc-row { border: 1px solid var(--primary); background: var(--primary-light); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.staff-acc-t b { display: block; }
+.staff-acc-t small { color: var(--text-muted); font-size: 0.8rem; }
+.staff-acc-b { display: flex; gap: 8px; }
+.staff-acc-b .btn { flex: 1; justify-content: center; }

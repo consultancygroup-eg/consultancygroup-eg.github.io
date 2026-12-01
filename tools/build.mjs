@@ -94,6 +94,7 @@ wr('staff/index.html', `<!doctype html>
 <link rel="stylesheet" href="staff.css?v=${v}">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body class="staff-mode">
 <div id="toast-container"></div>

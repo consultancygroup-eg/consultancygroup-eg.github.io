@@ -85,6 +85,7 @@
     <!-- Optional Cloud Synchronization (Firebase Realtime / Firestore) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body class="dark theme-gold">
 
@@ -126,12 +127,13 @@
             <div style="font-size:1rem; font-weight:800; color:#d9aa28; margin-bottom:0.35rem; background:rgba(217, 170, 40, 0.14); border:1px solid rgba(217, 170, 40, 0.35); display:inline-block; padding:0.25rem 1.1rem; border-radius:999px;">إدارة المرافق</div>
             <p style="font-size:0.82rem; color:#a8a396; margin-bottom:1.4rem;">منظومة إدارة المرافق والأصول — منطقة محمية 🔒</p>
             <div style="display:flex; flex-direction:column; gap:0.85rem;">
+                <input type="email" id="lock-email-input" placeholder="الإيميل" autocomplete="username" inputmode="email" onkeydown="if(event.key==='Enter'){document.getElementById('lock-password-input').focus();}" style="padding:0.8rem 1rem; border-radius:10px; border:1px solid rgba(255,255,255,0.18); background:rgba(31, 29, 25, 0.85); color:#fff; font-size:1rem; text-align:center; direction:ltr; outline:none; width:100%; box-sizing:border-box;">
                 <div style="position:relative; width:100%;">
-                    <input type="password" id="lock-password-input" placeholder="أدخل كلمة المرور..." autocomplete="current-password" onkeydown="if(event.key==='Enter'){handleUnlockSubmit();}" style="padding:0.8rem 2.8rem 0.8rem 1rem; border-radius:10px; border:1px solid rgba(255,255,255,0.18); background:rgba(31, 29, 25, 0.85); color:#fff; font-size:1rem; text-align:center; direction:ltr; outline:none; width:100%; box-sizing:border-box;">
+                    <input type="password" id="lock-password-input" placeholder="الباسورد" autocomplete="current-password" onkeydown="if(event.key==='Enter'){handleUnlockSubmit();}" style="padding:0.8rem 2.8rem 0.8rem 1rem; border-radius:10px; border:1px solid rgba(255,255,255,0.18); background:rgba(31, 29, 25, 0.85); color:#fff; font-size:1rem; text-align:center; direction:ltr; outline:none; width:100%; box-sizing:border-box;">
                     <button type="button" onclick="toggleLockPasswordVisibility()" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#a8a396; cursor:pointer; font-size:1.15rem; padding:4px;" title="إظهار / إخفاء كلمة المرور">👁️</button>
                 </div>
                 <div id="lock-error-msg" style="display:none; color:#f6e7bc; font-size:0.82rem; font-weight:700; line-height:1.4;">❌ كلمة المرور غير صحيحة، حاول مرة أخرى</div>
-                <button type="button" onclick="handleUnlockSubmit()" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.8rem; font-size:1rem; border-radius:10px;">
+                <button type="button" id="lock-submit-btn" onclick="handleUnlockSubmit()" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.8rem; font-size:1rem; border-radius:10px;">
                     <span>فتح النظام والمزامنة</span>
                 </button>
                 <button type="button" id="lock-bio-btn" onclick="cgMgrBioUnlock()" class="btn" style="display:none; width:100%; justify-content:center; gap:8px; padding:0.8rem; font-size:1rem; border-radius:10px; background:transparent; color:#d9aa28; border:1px solid rgba(217,170,40,0.55);">
@@ -139,7 +141,7 @@
                     <span>ادخل بالبصمة</span>
                 </button>
             </div>
-            <div style="margin-top:1.25rem; font-size:0.75rem; color:#8a8b8c;">محمي بتشفير SHA-256 ومزامنة Google Firebase</div>
+            <div style="margin-top:1.25rem; font-size:0.75rem; color:#8a8b8c;">الدخول بحساب مدير المرافق على Firebase</div>
             <div id="lock-staff-entry" style="margin-top:1rem; border-top:1px solid rgba(217,170,40,0.2); padding-top:0.9rem;">
                 <button type="button" onclick="cgStaffEnterLogin()" style="background:none; border:0; color:#d9aa28; font-family:inherit; font-size:0.85rem; font-weight:700; cursor:pointer;">موظف بوفيه؟ ادخل باسمك</button>
             </div>
@@ -148,41 +150,6 @@
             window.toggleLockPasswordVisibility = function() {
                 var inp = document.getElementById('lock-password-input');
                 if (inp) inp.type = (inp.type === 'password') ? 'text' : 'password';
-            };
-            window.handleUnlockSubmit = function(e) {
-                if (e && e.preventDefault) { try { e.preventDefault(); } catch(_) {} }
-                var input = document.getElementById('lock-password-input');
-                var errEl = document.getElementById('lock-error-msg');
-                var overlay = document.getElementById('app-lock-overlay');
-                if (!input) return false;
-                var valClean = (input.value || '').trim().toLowerCase().replace(/\s+/g, '');
-                var isAdmin = (valClean === 'malik@112022' || valClean === 'malek@112022' || valClean === 'ملك@112022' || valClean === 'مالك@112022');
-                var isUser = (valClean === '123456');
-                if (isAdmin || isUser) {
-                    var hash = '5a6b7488be127234cd77648773717c20eebe78da44bbc9b3b65297bc54561c77';
-                    try {
-                        sessionStorage.setItem('buffet_v9_auth_token', hash);
-                        localStorage.setItem('buffet_v9_auth_token', hash);
-                        localStorage.setItem('buffet_v9_role', isUser ? 'viewer' : 'admin');
-                    } catch(_) {}
-                    if (overlay) {
-                        overlay.style.display = 'none';
-                        overlay.style.setProperty('display', 'none', 'important');
-                    }
-                    if (errEl) errEl.style.display = 'none';
-                    input.value = '';
-                    if (typeof window.applyUserRole === 'function') {
-                        window.applyUserRole(isUser ? 'viewer' : 'admin');
-                    }
-                    return false;
-                } else {
-                    if (errEl) {
-                        errEl.style.display = 'block';
-                        errEl.innerHTML = '❌ كلمة المرور غير صحيحة، حاول مرة أخرى.';
-                    }
-                    input.focus();
-                    return false;
-                }
             };
         </script>
     </div>
@@ -1223,6 +1190,7 @@
                             </div>
                             <button type="button" class="btn btn-secondary admin-only" onclick="cgPhotosOpen()">📷 صور الأصناف</button>
                         </div>
+                        <div id="staff-acc-box"></div>
                         <div id="staff-req-list" class="staff-req-list"></div>
                     </div>
                     <div class="card" style="margin-top: 1rem;">
@@ -2072,7 +2040,7 @@
 
                 <div id="role-pin-group" class="form-group" style="display: none; background: rgba(217, 170, 40, 0.08); padding: 0.85rem; border-radius: 8px; border: 1px dashed var(--primary);">
                     <label class="form-label" style="font-weight: 800; color: var(--primary);">رمز المرور:</label>
-                    <input type="password" id="role-pin-input" class="form-control" placeholder="أدخل رمز المرور" style="letter-spacing: 4px; font-size: 1.1rem; text-align: center;">
+                    <input type="password" id="role-pin-input" class="form-control" placeholder="باسورد حسابك" style=" font-size: 1.1rem; text-align: center;">
                     
                 </div>
             </div>
