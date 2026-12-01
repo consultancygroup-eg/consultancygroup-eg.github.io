@@ -9839,6 +9839,8 @@ function removeCustodyInvoice() {
     showToast(currentLang === 'ar' ? 'تم حذف مرفق الفاتورة' : 'Invoice removed', 'info');
 }
 
+// PDF of one custody invoice (1 Dec 2026, facilities manager): only the green name + number and the invoice
+// picture, from the top of the page and as big as the page allows, so the invoice reads clearly
 function printSingleCustodyInvoice() {
     const rowId = Number(document.getElementById('cust-inv-row-id')?.value);
     const calculated = recalculateCustodyBalances();
@@ -9846,49 +9848,14 @@ function printSingleCustodyInvoice() {
     const inv = custodyInvoicesMap[rowId];
     const printArea = document.getElementById('official-print-viewport');
     if (!row || !printArea) return;
-
-    const isAr = currentLang === 'ar';
+    if (!inv || !inv.dataUrl) { showToast('مفيش فاتورة مرفقة للبند ده. ارفقها الأول.', 'warning'); return; }
+    if (inv.mimeType && inv.mimeType.includes('pdf')) { downloadCustodyInvoiceFile(); return; } // already a PDF
+    const name = inv.name || `فاتورة_عهدة_رقم_${row.serialNum}`;
     printArea.innerHTML = `
-        <div class="voucher-print-container" dir="${isAr ? 'rtl' : 'ltr'}">
-            ${buildCenteredPrintHeader(
-                isAr ? `مستند فاتورة عهدة رقم (#${row.serialNum})` : `Custody Invoice Voucher (#${row.serialNum})`,
-                `${isAr ? 'التاريخ:' : 'Date:'} ${row.date} | ${isAr ? 'اسم الفاتورة:' : 'Invoice Name:'} فاتورة_عهدة_رقم_${row.serialNum}`
-            )}
-            <table class="print-table" style="margin-top: 0.75rem;">
-                <thead>
-                    <tr>
-                        <th style="text-align: center !important;">م</th>
-                        <th style="text-align: center !important;">التاريخ</th>
-                        <th class="print-item-name">اسم الصنف / البيان</th>
-                        <th style="text-align: center !important;">وارد</th>
-                        <th style="text-align: center !important;">منصرف</th>
-                        <th style="text-align: center !important;">المتبقي بالعهدة</th>
-                        <th class="print-notes-col">ملاحظات</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td style="text-align: center !important; font-weight: 800;">${row.serialNum}</td>
-                        <td style="text-align: center !important;">${row.date}</td>
-                        <td class="print-item-name"><strong>${trText(row.desc)}</strong></td>
-                        <td style="text-align: center !important;">${row.inflow > 0 ? row.inflow.toLocaleString() : '—'}</td>
-                        <td style="text-align: center !important; font-weight: 900;">${row.outflow > 0 ? row.outflow.toLocaleString() : '—'}</td>
-                        <td style="text-align: center !important; font-weight: 900; direction: ltr;">${row.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
-                        <td class="print-notes-col">${row.notes || '—'}</td>
-                    </tr>
-                </tbody>
-            </table>
-            ${inv && inv.dataUrl && !inv.mimeType.includes('pdf') ? `
-                <div style="text-align: center; margin-top: 1rem; border: 1px solid #c9c3b4; padding: 0.75rem; border-radius: 6px;">
-                    <div style="font-weight: 800; margin-bottom: 0.5rem;">صورة المرفق (${inv.name})</div>
-                    <img src="${inv.dataUrl}" style="max-width: 92%; max-height: 540px; object-fit: contain;">
-                </div>
-            ` : ''}
-            <div class="voucher-signatures">
-                <div class="sig-line">${isAr ? 'مدير المرافق' : 'Facility Manager'}</div>
-            </div>
-        </div>
-    `;
+        <div class="cust-inv-print" dir="rtl" style="margin:0; padding:0; text-align:center;">
+            <div style="font-weight:800; color:#1e7b3c; font-size:15pt; margin:0 0 4mm;">✅ محفوظة باسم: ${escHtml(name)}</div>
+            <img src="${inv.dataUrl}" alt="${escHtml(name)}" style="display:block; margin:0 auto; max-width:100%; max-height:255mm; object-fit:contain;">
+        </div>`;
     safeWindowPrint();
 }
 

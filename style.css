@@ -3805,3 +3805,5 @@ body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }
 .cg-qr-box .btn { justify-content: center; }
 /* «مشاركة الرابط والباركود» opens from the home screen, which sits at z-index 9000: show it above */
 #modal-share { z-index: 9200; }
+/* small pop-up messages never go into a print / PDF */
+@media print { #toast-container, #cg-bio-offer, #cg-update-bar { display: none !important; } }
