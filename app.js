@@ -9839,8 +9839,8 @@ function removeCustodyInvoice() {
     showToast(currentLang === 'ar' ? 'تم حذف مرفق الفاتورة' : 'Invoice removed', 'info');
 }
 
-// PDF of one custody invoice (1 Dec 2026, facilities manager): only the green name + number and the invoice
-// picture, from the top of the page and as big as the page allows, so the invoice reads clearly
+// PDF of one custody invoice (1 Dec 2026, facilities manager): the date, what was paid for and the amount, the invoice
+// name with its number, then the invoice picture from the top of the page and as big as the page allows
 function printSingleCustodyInvoice() {
     const rowId = Number(document.getElementById('cust-inv-row-id')?.value);
     const calculated = recalculateCustodyBalances();
@@ -9851,10 +9851,12 @@ function printSingleCustodyInvoice() {
     if (!inv || !inv.dataUrl) { showToast('مفيش فاتورة مرفقة للبند ده. ارفقها الأول.', 'warning'); return; }
     if (inv.mimeType && inv.mimeType.includes('pdf')) { downloadCustodyInvoiceFile(); return; } // already a PDF
     const name = inv.name || `فاتورة_عهدة_رقم_${row.serialNum}`;
+    const amount = row.outflow > 0 ? row.outflow : row.inflow;
     printArea.innerHTML = `
         <div class="cust-inv-print" dir="rtl" style="margin:0; padding:0; text-align:center;">
-            <div style="font-weight:800; color:#1e7b3c; font-size:15pt; margin:0 0 4mm;">✅ محفوظة باسم: ${escHtml(name)}</div>
-            <img src="${inv.dataUrl}" alt="${escHtml(name)}" style="display:block; margin:0 auto; max-width:100%; max-height:255mm; object-fit:contain;">
+            <div style="font-weight:800; font-size:14pt; margin:0 0 1mm;">${escHtml(row.date)} — ${escHtml(trText(row.desc))} (${Number(amount || 0).toLocaleString()} ج.م)</div>
+            <div style="font-weight:700; font-size:12pt; margin:0 0 3mm;">${escHtml(name)}</div>
+            <img src="${inv.dataUrl}" alt="${escHtml(name)}" style="display:block; margin:0 auto; width:100%; max-height:262mm; object-fit:contain;">
         </div>`;
     safeWindowPrint();
 }
