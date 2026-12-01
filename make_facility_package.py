@@ -9,7 +9,8 @@ out = os.path.join(here, 'Facility Manager.zip')
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in files:
         z.write(os.path.join(here, f), 'Facility Manager/' + f)
-    for root, _, names in os.walk(os.path.join(here, 'assets')):
+    for root, dirs, names in os.walk(os.path.join(here, 'assets')):
+        dirs[:] = [d for d in dirs if d != 'ml']  # the photo-recognition model is for phones only (loaded from the live site)
         for n in sorted(names):
             p = os.path.join(root, n)
             z.write(p, 'Facility Manager/' + os.path.relpath(p, here).replace(os.sep, '/'))

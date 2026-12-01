@@ -50,7 +50,7 @@ const boot = `
 wr('staff/staff.js', obf(decls.map(d => d.text).join('\n') + boot));
 
 // staff CSS: only the rules the staff screens use (tokens, base, toasts, .sa-*, .cl-*)
-const keep = sel => /:root|^(html|body)\b|^\*|#staff-app|\.sa-|\.cl-|toast|staff-mode|sa-mic-blink|^body\.(dark|light)/.test(sel.trim());
+const keep = sel => /:root|^(html|body)\b|^\*|#staff-app|\.sa-|\.cl-|toast|staff-mode|sa-mic-blink|sa-photo-big|^body\.(dark|light)/.test(sel.trim());
 function filterCss(css) {
     let out = '', i = 0;
     while (i < css.length) {

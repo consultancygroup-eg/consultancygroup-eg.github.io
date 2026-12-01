@@ -13558,6 +13558,14 @@ function cgStaffAppStart(code) {
             if (SA.viewMissing && !saOutbox().length) { try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {} location.href = location.pathname; return; }
             saRender(true);
         }, err => console.warn('staff view:', err));
+        try { SCAM.photos = JSON.parse(localStorage.getItem('buffet_v9_item_photos') || '{}') || {}; } catch (e) {}
+        staffRef('item_photos').onSnapshot(snap => {
+            const had = Object.keys(SCAM.photos).length;
+            SCAM.photos = {};
+            snap.docs.forEach(d => { const x = d.data() || {}; if (Array.isArray(x.photos) && x.photos.length) SCAM.photos[d.id] = x.photos; });
+            try { localStorage.setItem('buffet_v9_item_photos', JSON.stringify(SCAM.photos)); } catch (e) {}
+            if (had || Object.keys(SCAM.photos).length) { if (SA.tab === 'new' && document.getElementById('sa-picker')) saRenderPicker(); }
+        }, err => console.warn('item photos:', err));
         staffRef('staff_requests').where('code', '==', code).onSnapshot(snap => {
             SA.mine = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
             const box = saOutbox(); const sent = new Set(SA.mine.map(r => r.id));
@@ -13653,6 +13661,7 @@ function saUpdateRow(id) {
     }
     const picked = saItems().filter(i => SA.qty[i.id] > 0).length;
     const pc = document.getElementById('sa-picked'); if (pc) pc.textContent = picked ? 'مختار ' + picked + ' صنف' : '';
+    const sum = document.getElementById('sa-sum'); if (sum) sum.innerHTML = saPickedSummary();
     const send = document.querySelector('#staff-app .sa-send'); if (send) send.disabled = !(picked || SV.dataUrl);
     if (SA.msg && picked) { SA.msg = null; const t = document.querySelector('#staff-app .sa-toast'); if (t) t.remove(); }
 }
@@ -13697,6 +13706,7 @@ function saRender(keepFocus) {
                 <div class="sa-cnt"><span>${saItems().length} صنف</span><span id="sa-picked">${picked ? 'مختار ' + picked + ' صنف' : ''}</span></div>
                 <div class="sa-picker" id="sa-picker">${saPickerHtml(items)}</div>
                 <div id="sa-voice-box" class="sa-voice-box">${svBoxHtml()}</div>
+                <div id="sa-sum">${saPickedSummary()}</div>
                 ${m}
                 <button type="button" class="sa-send" onclick="saSend()"${picked || SV.dataUrl ? '' : ' disabled'}>${online ? 'إرسال للمراجعة' : 'حفظ، وهيتبعت لما النت يرجع'}</button>`;
         }
@@ -13724,7 +13734,8 @@ function saRender(keepFocus) {
 }
 function saPickerHtml(items) {
     return items.map(i => { const n = SA.qty[i.id] || 0;
-        return `<div class="sa-pk${n ? ' has' : ''}" id="sa-pk-${staffEsc(i.id)}"><span class="sa-nm">${staffEsc(i.name)} <small>${staffEsc(i.unit)}</small></span>
+        const ph = saPhotoOf(i.id);
+        return `<div class="sa-pk${n ? ' has' : ''}" id="sa-pk-${staffEsc(i.id)}">${ph ? `<img class="sa-ph" src="${ph}" alt="" loading="lazy" onclick="saPhotoBig(${JSON.stringify(i.id)})">` : ''}<span class="sa-nm">${staffEsc(i.name)} <small>${staffEsc(i.unit)}</small></span>
             <span class="sa-step"><button type="button" onclick="saStep(${JSON.stringify(i.id)},-1)" aria-label="قلّل">−</button><input type="number" inputmode="numeric" min="0" value="${n || ''}" placeholder="0" onchange="saSetQty(${JSON.stringify(i.id)}, this.value)" onblur="if(saRender.pending){saRender.pending=false; setTimeout(()=>saRender(true),0);}" aria-label="عدد ${staffEsc(i.name)}"><button type="button" onclick="saStep(${JSON.stringify(i.id)},1)" aria-label="زوّد">+</button></span></div>`;
     }).join('') || '<div class="sa-empty">مفيش صنف بالاسم ده</div>';
 }
@@ -14001,6 +14012,92 @@ function cgVoicePlay(id) {
         let first = true;
         boxes().forEach(b => { b.innerHTML = `<audio controls${first ? ' autoplay' : ''} src="${url}"></audio>`; first = false; });
     }).catch(() => boxes().forEach(b => { b.innerHTML = '<span>الصوت مااتحمّلش، اتأكد من النت.</span>'; }));
+}
+
+// ---------- item photos (1 Dec 2026) ----------
+// The manager photographs each item once («صور الأصناف», one photo, 200 px) → item_photos/<item id>.
+// The staff app shows it small beside the item name, so staff who can't read find the item by its picture
+// and only type the count. Staff never take photos, so nothing new is stored per request.
+function cgImgSquare(src, size) {
+    return new Promise((res, rej) => {
+        const isFile = typeof src !== 'string';
+        const url = isFile ? URL.createObjectURL(src) : src;
+        const img = new Image();
+        img.onload = () => {
+            const w = img.naturalWidth, h = img.naturalHeight, s = Math.min(w, h);
+            const c = document.createElement('canvas'); c.width = c.height = size;
+            c.getContext('2d').drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+            if (isFile) URL.revokeObjectURL(url);
+            res(c);
+        };
+        img.onerror = () => { if (isFile) URL.revokeObjectURL(url); rej(new Error('image')); };
+        img.src = url;
+    });
+}
+// manager: «صور الأصناف»
+const CGP = { photos: {}, unsub: null, open: false };
+function cgPhotosListen() {
+    const ref = staffRef('item_photos');
+    if (!ref || CGP.unsub) return;
+    CGP.unsub = ref.onSnapshot(snap => {
+        CGP.photos = {};
+        snap.docs.forEach(d => { const x = d.data() || {}; if (Array.isArray(x.photos) && x.photos.length) CGP.photos[d.id] = x.photos; });
+        if (CGP.open) cgPhotosRender();
+    }, err => console.warn('item photos:', err));
+}
+function cgPhotosOpen() {
+    CGP.open = true; cgPhotosListen();
+    let p = document.getElementById('cg-photos');
+    if (!p) { p = document.createElement('div'); p.id = 'cg-photos'; p.className = 'no-print'; p.setAttribute('dir', 'rtl'); document.body.appendChild(p); }
+    p.hidden = false; cgPhotosRender();
+}
+function cgPhotosClose() { CGP.open = false; const p = document.getElementById('cg-photos'); if (p) p.hidden = true; }
+function cgPhotosRender() {
+    const p = document.getElementById('cg-photos'); if (!p) return;
+    const list = inventory.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
+    const done = list.filter(it => CGP.photos[String(it.id)]).length;
+    p.innerHTML = `<div class="cgp-box"><div class="cgp-head"><div><b>صور الأصناف</b><small>اتصوّر ${done} من ${list.length}</small></div><button type="button" class="cgp-x" onclick="cgPhotosClose()" aria-label="قفل">✕</button></div>
+        ${cloudDb ? '' : '<div class="cgp-warn">محتاج نت علشان الصور تتحفظ.</div>'}
+        <div class="cgp-list">${list.map(it => {
+            const id = staffEsc(String(it.id)), ph = CGP.photos[String(it.id)] || [];
+            return `<div class="cgp-row"><div class="cgp-thumbs">${ph.map((u, i) => `<img src="${u}" alt="" onclick="cgPhotoDel('${id}', ${i})">`).join('') || '<span class="cgp-none">📷</span>'}</div>
+                <div class="cgp-nm"><b>${staffEsc(it.name)}</b><small>${staffEsc(it.unit || '')}</small></div>
+                <label class="cgp-add">${ph.length ? 'غيّر' : 'صوّر'}<input type="file" accept="image/*" capture="environment" onchange="cgPhotoAdd('${id}', this)"></label></div>`;
+        }).join('')}</div></div>`;
+}
+async function cgPhotoAdd(id, input) {
+    const file = input && input.files && input.files[0]; if (!file) return;
+    const ref = staffRef('item_photos'); const it = staffInvById(id);
+    if (!ref || !it) { showToast('محتاج نت علشان الصورة تتحفظ', 'warning'); return; }
+    try {
+        const url = (await cgImgSquare(file, 200)).toDataURL('image/jpeg', 0.75);
+        const arr = [url];
+        CGP.photos[id] = arr; cgPhotosRender();
+        await ref.doc(id).set({ photos: arr, name: it.name, updated: new Date().toISOString(), authKey: EXPECTED_PASSWORD_HASH });
+        showToast(`اتحفظت صورة ${it.name}`, 'success');
+    } catch (e) { showToast('الصورة مااتحفظتش، جرّب تاني', 'danger'); }
+}
+function cgPhotoDel(id, i) {
+    const arr = (CGP.photos[id] || []).slice(); if (!arr[i]) return;
+    if (!staffConfirm('تمسح صورة الصنف ده؟')) return;
+    arr.splice(i, 1);
+    const ref = staffRef('item_photos'); if (!ref) return;
+    (arr.length ? ref.doc(id).set({ photos: arr, updated: new Date().toISOString(), authKey: EXPECTED_PASSWORD_HASH }, { merge: true }) : ref.doc(id).delete())
+        .catch(() => showToast('مااتمسحتش، اتأكد من النت', 'danger'));
+    CGP.photos[id] = arr; if (!arr.length) delete CGP.photos[id]; cgPhotosRender();
+}
+// staff: photos beside the item names
+const SCAM = { photos: {} };
+function saPhotoOf(id) { const a = SCAM.photos[String(id)]; return a && a[0] ? a[0] : ''; }
+function saPhotoBig(id) {
+    const u = saPhotoOf(id), it = saItems().find(i => String(i.id) === String(id)); if (!u || !it) return;
+    let s = document.getElementById('sa-photo-big');
+    if (!s) { s = document.createElement('div'); s.id = 'sa-photo-big'; s.setAttribute('dir', 'rtl'); s.onclick = () => { s.hidden = true; }; document.body.appendChild(s); }
+    s.hidden = false; s.innerHTML = `<div><img src="${u}" alt=""><b>${staffEsc(it.name)}</b></div>`;
+}
+function saPickedSummary() {
+    const picked = saItems().filter(i => SA.qty[i.id] > 0);
+    return picked.length ? `<div class="sa-heard"><b>طلبك:</b>${picked.map(i => `<span>${staffEsc(i.name)} × ${SA.qty[i.id]}</span>`).join('')}</div>` : '';
 }
 
 // ==========================================================================
@@ -14384,7 +14481,7 @@ function mRenderReq() {
         <div class="m-acts admin-only"><button type="button" class="m-gold-btn" onclick="staffDecide('${escHtml(r.id)}', true)">موافق</button>
             <button type="button" class="m-line-btn" onclick="mReqEditSheet('${escHtml(r.id)}')">تعديل</button>
             <button type="button" class="m-line-btn" onclick="staffDecide('${escHtml(r.id)}', false)">رفض</button></div></div>`).join('');
-    pane.innerHTML = `<div class="m-stack">${html}<button type="button" class="m-link" style="align-self:center;" onclick="mOpenDesk('staff')">الموظفين وروابطهم («المستخدمين») ←</button></div>`;
+    pane.innerHTML = `<div class="m-stack">${html}<button type="button" class="m-link admin-only" style="align-self:center;" onclick="cgPhotosOpen()">📷 صور الأصناف</button><button type="button" class="m-link" style="align-self:center;" onclick="mOpenDesk('staff')">الموظفين وروابطهم («المستخدمين») ←</button></div>`;
 }
 function mReqEditSheet(id) {
     const r = staffPending.find(x => x.id === id); if (!r) return;
