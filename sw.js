@@ -1,5 +1,5 @@
 // Service worker for the installed phone/laptop app (PWA).
-// Fast open (30 Nov 2026): the saved copy opens at once, even with no internet, and the newest version is
+// Fast open (30 Nov 2026, changed 1 Dec: own files network-first with a 3 s limit, see fetch): the saved copy opens at once, even with no internet, and the newest version is
 // downloaded in the background at the same time. When something changed, the open page is told and shows
 // «فيه نسخة أحدث» (one tap reloads it), so updates still arrive without sending files.
 // The data itself is not handled here: it stays in the browser storage and syncs through Firestore as before.
@@ -35,15 +35,26 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(CACHE).then(async cache => {
         const key = own ? (req.mode === 'navigate' ? new Request(url.origin + url.pathname) : req) : req;
         const cached = await cache.match(key, { ignoreSearch: own });
+        let changed = false, servedCached = true;
         const fromNet = fetch(req, { cache: 'no-store' }).then(res => {
             if (res && (res.ok || res.type === 'opaque')) {
-                if (own && cached && res.ok && !sameStamp(cached, res)) tellUpdated();
+                if (own && cached && res.ok && !sameStamp(cached, res)) changed = true;
                 cache.put(key, res.clone()).catch(() => {});
             }
             return res;
         });
         if (cached) {
-            e.waitUntil(fromNet.catch(() => {})); // refresh in the background
+            // 1 Dec 2026: the program's own files come from the internet first, so a phone opens the newest version
+            // right away (no need to update another device or wait for «فيه نسخة أحدث»). If the internet is slow
+            // or off, the saved copy opens after 3 seconds at most.
+            if (own) {
+                const late = new Promise(res => setTimeout(() => res(null), 3000));
+                const net = fromNet.then(r => (r && r.ok ? r : null), () => null);
+                // «فيه نسخة أحدث» only when the saved copy had to be shown and the internet one turned out newer
+                e.waitUntil(fromNet.then(() => new Promise(r => setTimeout(r, 100))).then(() => { if (changed && servedCached) tellUpdated(); }, () => {}));
+                return Promise.race([net, late]).then(r => { if (r) { servedCached = false; return r; } return cached; });
+            }
+            e.waitUntil(fromNet.then(() => { if (changed) tellUpdated(); }, () => {})); // refresh in the background
             return cached;
         }
         return fromNet.catch(() => Promise.resolve(req.mode === 'navigate' ? cache.match('./', { ignoreSearch: true }) : undefined).then(hit => hit || Response.error()));

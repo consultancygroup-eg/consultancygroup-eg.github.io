@@ -8141,7 +8141,7 @@ function openShareModal() {
                 : `🔒 <b>User / Viewer Mode Link (Read-Only):</b><br>The recipient <b>cannot edit or delete any data</b>, view and print only (viewer PIN required).`;
         } else {
             qrWarning.innerHTML = currentLang === 'ar'
-                ? `👑 <b>رابط وضع المسؤول (تحكم كامل):</b><br>يتيح الإضافة والتعديل الكامل والمزامنة المباشرة.<br>يحتاج كلمة مرور المسؤول.`
+                ? `🔒 <b>رابط البرنامج:</b><br>بيفتح شاشة الدخول. محدش يقدر يشوف البيانات غير بإيميل وباسورد حساب مدير المرافق.`
                 : `👑 <b>Admin Mode Link (Full Control):</b><br>Scan QR code or share link. Admin password required.`;
         }
     }
@@ -13005,8 +13005,10 @@ function cgOpenWatcher() {
             // the safety history steps (below) go too, so the next Back really closes the program
             const d = cgGuardIndex();
             if (d > 0) { cgIgnorePop++; try { history.go(-d); } catch (_) { cgIgnorePop--; } }
+            // 1 Dec 2026: no new watcher by itself after the warning (it caught the second Back when it came after
+            // 2.5 s, so the program never closed). The next touch on the screen opens one again (cgTopUpBackGuards).
             clearTimeout(cgWatcherTimer);
-            cgWatcherTimer = setTimeout(() => { cgExitArmedUntil = 0; cgOpenWatcher(); }, 2500);
+            cgWatcherTimer = setTimeout(() => { cgExitArmedUntil = 0; }, 2500);
         };
     } catch (_) { cgWatcher = null; }
 }

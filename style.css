@@ -3803,3 +3803,5 @@ body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }
 .cg-qr-code svg { width: 100%; height: auto; display: block; }
 .cg-qr-box p { margin: 0; font-size: 0.9rem; color: #55524b; line-height: 1.6; }
 .cg-qr-box .btn { justify-content: center; }
+/* «مشاركة الرابط والباركود» opens from the home screen, which sits at z-index 9000: show it above */
+#modal-share { z-index: 9200; }
