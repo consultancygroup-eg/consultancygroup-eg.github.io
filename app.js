@@ -13119,11 +13119,15 @@ function staffViewFor(s) {
         push: { me: s.ntfy || '', mgr: cleanCfg.ntfyMgr || '' }
     };
 }
-function staffPublishViews() {
+// the first publish after the program opens rewrites every staff page, whatever this device remembers, because
+// another device (or an old list) may have deleted them on the server since. staffPublishViews(true) does the same.
+let staffPubFresh = false;
+function staffPublishViews(force) {
     const ref = staffRef('staff_view');
     if (!ref || currentUserRole !== 'admin') return;
     let pub = {};
     try { pub = JSON.parse(localStorage.getItem('buffet_v9_staff_pub') || '{}') || {}; } catch (e) {}
+    if (force || !staffPubFresh) { staffPubFresh = true; Object.keys(pub).forEach(k => { if (buffetStaff.some(s => s.code === k) || k === '_directory') delete pub[k]; }); }
     const live = new Set();
     buffetStaff.forEach(s => {
         if (!s.code) return;
@@ -13471,7 +13475,7 @@ function staffAccApprove(uid) {
     const db = staffAccDb(); if (!db) return;
     db.collection('cg_access').doc(uid).set({ role: 'staff', staffId: s.id, code: s.code, name: s.name, at: new Date().toISOString() })
         .then(() => db.collection('cg_access_requests').doc(uid).delete())
-        .then(() => showToast(`اتوافق على موبايل ${s.name}`, 'success'))
+        .then(() => { staffPublishViews(true); showToast(`اتوافق على موبايل ${s.name}`, 'success'); })
         .catch(() => showToast('مااتحفظش، اتأكد إن النت شغال', 'danger'));
 }
 function staffAccReject(uid) {
@@ -13534,7 +13538,16 @@ async function cgStaffAccess() {
 function cgStaffApproved(acc) {
     try { localStorage.setItem('buffet_v9_staff_ok', acc.staffId || '1'); if (acc.code) localStorage.setItem(STAFF_CODE_KEY, acc.code); } catch (e) {}
 }
+// a phone that bounces app → login → app twice in a minute stops and shows why, instead of going round forever
+function cgStaffBounced() {
+    try {
+        const now = Date.now(), last = +sessionStorage.getItem('cg_staff_bounce') || 0;
+        sessionStorage.setItem('cg_staff_bounce', String(now));
+        return now - last < 60000;
+    } catch (e) { return false; }
+}
 function cgStaffDenied() {
+    if (cgStaffBounced()) { SA.loadErr = 'permission-denied'; saRender(true); return; }
     try { localStorage.removeItem('buffet_v9_staff_ok'); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {}
     location.href = location.pathname + '?staff=wait';
 }
@@ -13620,6 +13633,7 @@ function cgStaffAppStart(code) {
     root.setAttribute('dir', 'rtl');
     document.body.appendChild(root);
     saRender();
+    setTimeout(() => { SA.slow = true; saRender(true); }, 12000);
     try {
         if (!window.firebase) throw new Error('no firebase');
         if (!firebase.apps.length) firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
@@ -13632,6 +13646,7 @@ function cgStaffAppStart(code) {
                 if (!acc.mgr) cgStaffApproved(acc);
                 saCloudListen(code);
             } else if (acc.offline) {
+                if (acc.err && navigator.onLine) SA.loadErr = acc.err;
                 let ok = ''; try { ok = localStorage.getItem('buffet_v9_staff_ok'); } catch (e) {}
                 if (ok) saCloudListen(code); else { SA.viewMissing = false; saRender(true); }
             } else cgStaffDenied();
@@ -13652,9 +13667,9 @@ function saCloudListen(code) {
                 try { localStorage.setItem('buffet_v9_staff_view', JSON.stringify(SA.view)); } catch (e) {}
             } else if (!doc.metadata.fromCache) { SA.viewMissing = true; }
             if (SA.view && SA.view.staffId) saClStart();
-            if (SA.viewMissing && !saOutbox().length) { try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {} location.href = location.pathname; return; }
+            if (SA.viewMissing && !saOutbox().length && !cgStaffBounced()) { try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {} location.href = location.pathname; return; }
             saRender(true);
-        }, err => { console.warn('staff view:', err); saDeniedErr(err); });
+        }, err => { console.warn('staff view:', err); SA.loadErr = (err && err.code) || 'error'; saRender(true); saDeniedErr(err); });
         try { SCAM.photos = JSON.parse(localStorage.getItem('buffet_v9_item_photos') || '{}') || {}; } catch (e) {}
         staffRef('item_photos').onSnapshot(snap => {
             const had = Object.keys(SCAM.photos).length;
@@ -13774,7 +13789,7 @@ function saRender(keepFocus) {
     const head = `<header class="sa-bar"><div><b>${staffEsc(v ? v.name : 'تطبيق البوفيه')}</b><small>${v ? staffEsc(saFloors().join(' + ') || v.ownFloor) : ''}</small></div>
         <span class="sa-net ${online ? 'on' : 'off'}">● ${online ? 'متصل' : 'مفيش نت'}</span></header>`;
     if (!v) {
-        root.innerHTML = head + `<main class="sa-body"><div class="sa-empty">${SA.viewMissing ? 'الكود ده مش متسجّل. كلّم مدير المرافق يبعتلك الرابط تاني.' : (online ? 'بيحمّل…' : 'محتاج نت أول مرة بس علشان التطبيق يحمّل الأصناف.')}</div>
+        root.innerHTML = head + `<main class="sa-body"><div class="sa-empty">${SA.viewMissing ? `بيانات الموظف ده مش موجودة على السيرفر (الكود <b dir="ltr">${staffEsc(SA.code || cgStaffCode())}</b>). كلّم مدير المرافق يفتح البرنامج على الكمبيوتر علشان تتحدّث.` : SA.loadErr ? `مش قادر يحمّل. ابعت الكود ده لمدير المرافق: <b dir="ltr">${staffEsc(SA.loadErr)}</b>` : !online ? 'محتاج نت أول مرة بس علشان التطبيق يحمّل الأصناف.' : SA.slow ? 'لسه بيحمّل… لو فضل كده دوس «جرّب تاني».' : 'بيحمّل…'}</div>${(SA.loadErr || SA.slow || SA.viewMissing) ? '<button type="button" class="sa-send" onclick="location.reload()">جرّب تاني</button>' : ''}
             <button type="button" class="sa-link" onclick="saLogout()">خروج</button></main>`;
         return;
     }
