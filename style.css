@@ -3818,3 +3818,20 @@ body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }
 @media print { #toast-container, #cg-bio-offer, #cg-update-bar { display: none !important; } }
 /* windows (modals) never go into a print: a print shows only the prepared page (official-print-viewport) */
 @media print { .modal-overlay, .modal-overlay.show { display: none !important; } }
+
+/* history: one frame per day + floor (2 Dec 2026) */
+tbody.hist-grp { outline: 1px solid var(--border-color); outline-offset: -1px; }
+tbody.hist-grp.today { outline: 2px solid var(--primary-fill); outline-offset: -2px; }
+tbody.hist-grp.can-edit { cursor: pointer; }
+tbody.hist-grp.can-edit:hover td { background: var(--primary-light); }
+tbody.hist-grp + tbody.hist-grp tr:first-child td { border-top: 8px solid var(--bg-card); }
+.ge-box { max-width: 680px; }
+.ge-scope { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0.8rem 0; font-size: 0.88rem; color: var(--text-secondary); }
+.ge-scope label { display: inline-flex; gap: 5px; align-items: center; font-weight: 700; color: var(--text-primary); cursor: pointer; }
+.ge-scope label.dim { opacity: 0.55; }
+.ge-table td { vertical-align: middle; }
+.ge-table tr.on td { background: var(--primary-light); }
+.ge-table .form-control { padding: 6px 8px; }
+.ge-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.7rem; }
+.ge-note { margin-top: 0.7rem; padding: 8px 10px; border-radius: 8px; background: var(--danger-light); color: var(--danger); font-weight: 700; font-size: 0.88rem; }
+.ge-note .cg-link { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }

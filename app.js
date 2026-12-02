@@ -3433,18 +3433,33 @@ function renderHistoryTable() {
 
     tbody.innerHTML = '';
     const t = I18N[currentLang];
+    { const tbl = tbody.closest('table'); if (tbl) tbl.querySelectorAll('tbody.hist-grp').forEach(x => x.remove()); }
 
     if (logs.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">${currentLang === 'ar' ? 'لا توجد حركات مسجلة لهذه الدورة أو المرشحات المحددة' : 'No transactions recorded for this cycle'}</td></tr>`;
         return;
     }
 
-    logs.forEach((log, idx) => {
-        const item = inventory.find(i => i.id === log.itemId);
-        const tr = document.createElement('tr');
-        const canEdit = currentUserRole !== 'viewer';
-        tr.innerHTML = `
-            <td style="color: var(--text-muted);">${idx + 1}</td>
+    // 2 Dec 2026: one frame per day + floor («الطلب»). Today's frames are gold, the rest a light line.
+    // A click anywhere in a frame opens one window to change the date / floor / recipient for all of it,
+    // change or delete items one by one, tick several and delete them, or delete the whole thing.
+    const table = tbody.closest('table');
+    const groups = []; const gi = new Map();
+    logs.forEach(l => { const k = (l.date || '') + '|' + (l.floor || ''); if (!gi.has(k)) { gi.set(k, { key: k, rows: [] }); groups.push(gi.get(k)); } gi.get(k).rows.push(l); });
+    table.querySelectorAll('tbody.hist-grp').forEach(x => x.remove());
+    const canEdit = currentUserRole !== 'viewer';
+    const today = localTodayStr();
+    let n = 0;
+    groups.forEach(g => {
+        const tb = document.createElement('tbody');
+        tb.className = 'hist-grp' + (g.rows[0].date === today ? ' today' : '') + (canEdit ? ' can-edit' : '');
+        if (canEdit) { tb.title = currentLang === 'ar' ? 'دوس علشان تعدّل أو تحذف' : 'Click to edit or delete'; tb.onclick = ev => { if (ev.target.closest('button, a, input, select')) return; openGroupEditModal(g.rows.map(r => r.id)); }; }
+        g.rows.forEach(log => {
+            const item = inventory.find(i => i.id === log.itemId);
+            const tr = document.createElement('tr');
+            n++;
+            tr.innerHTML = `
+            <td style="color: var(--text-muted);">${n}</td>
             <td style="white-space: nowrap;">${log.date || '—'}</td>
             <td><strong style="color: var(--primary);">${trText(log.floor)}</strong></td>
             <td style="font-weight: 700;">${item ? trText(item.name) : (currentLang === 'ar' ? 'صنف غير معرف' : 'Unknown Item')}${log.addedLater ? ` <span class="badge badge-secondary" title="${currentLang === 'ar' ? 'اتضاف بعد التسجيل' : 'Added later'}">${currentLang === 'ar' ? 'مضاف' : 'added'}</span>` : ''}</td>
@@ -3457,8 +3472,131 @@ function renderHistoryTable() {
                 <button onclick="deleteSingleTransaction(${log.id})" class="btn btn-sm btn-danger" title="${currentLang === 'ar' ? 'حذف' : 'Delete'}"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>` : ''}
             </td>
         `;
-        tbody.appendChild(tr);
+            tb.appendChild(tr);
+        });
+        table.appendChild(tb);
     });
+}
+
+// ---------- edit a whole day + floor at once (2 Dec 2026) ----------
+const GE = { rows: [], extras: [], scope: 'all' };
+const GE_FLOORS = ['الدور الرابع', 'الدور الخامس', 'الدور السادس', 'الدور السابع', 'الدور الثامن', 'الدور التاسع'];
+function geEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function geItemOptions(sel) { return inventory.map(i => `<option value="${i.id}"${i.id === sel ? ' selected' : ''}>${geEsc(trText(i.name))} (${geEsc(trText(i.unit))})</option>`).join(''); }
+function openGroupEditModal(ids) {
+    if (currentUserRole === 'viewer') return;
+    const rows = ids.map(id => transactions.find(t => t.id === id)).filter(Boolean);
+    if (!rows.length) return;
+    GE.rows = rows.map(r => ({ id: r.id, itemId: r.itemId, qty: Number(r.qty) || 0, del: false, on: false }));
+    GE.extras = []; GE.scope = 'all';
+    GE.date = rows[0].date || ''; GE.floor = rows[0].floor || ''; GE.recipient = rows[0].recipient || '';
+    GE.orig = { date: GE.date, floor: GE.floor };
+    let el = document.getElementById('modal-edit-group');
+    if (!el) {
+        el = document.createElement('div'); el.id = 'modal-edit-group'; el.className = 'modal-overlay';
+        document.body.appendChild(el);
+    }
+    geRender();
+    openModal('modal-edit-group');
+}
+function geSync() {
+    // read what's typed into GE before re-drawing, so nothing typed is lost
+    const box = document.getElementById('modal-edit-group'); if (!box) return;
+    const v = id => { const x = box.querySelector('#' + id); return x ? x.value : null; };
+    if (v('ge-date') !== null) GE.date = v('ge-date');
+    if (v('ge-floor') !== null) GE.floor = v('ge-floor');
+    if (v('ge-rec') !== null) GE.recipient = v('ge-rec');
+    box.querySelectorAll('[data-ge-row]').forEach(tr => {
+        const r = GE.rows[+tr.dataset.geRow]; if (!r) return;
+        r.itemId = Number(tr.querySelector('.ge-item').value); r.qty = Math.max(0, Number(tr.querySelector('.ge-qty').value) || 0);
+        r.on = tr.querySelector('.ge-on').checked;
+    });
+    box.querySelectorAll('[data-ge-x]').forEach(tr => {
+        const r = GE.extras[+tr.dataset.geX]; if (!r) return;
+        r.itemId = Number(tr.querySelector('.ge-item').value); r.qty = Math.max(0, Number(tr.querySelector('.ge-qty').value) || 0);
+    });
+}
+function geRender() {
+    const el = document.getElementById('modal-edit-group'); if (!el) return;
+    const live = GE.rows.filter(r => !r.del);
+    const picked = live.filter(r => r.on).length;
+    const floors = GE_FLOORS.includes(GE.floor) ? GE_FLOORS : [GE.floor].concat(GE_FLOORS);
+    el.innerHTML = `<div class="modal-box cg-edit-modal ge-box">
+        <div class="modal-header"><div><div class="cg-edit-eyebrow">سجل الحركات</div><h3>تعديل مصروفات ${geEsc(trText(GE.orig.floor))} · ${geEsc(GE.orig.date)}</h3></div>
+            <button class="modal-close-btn" onclick="closeModal('modal-edit-group')">✖</button></div>
+        <div class="modal-content-area">
+            <div class="cg-edit-grid">
+                <label>التاريخ<input type="date" id="ge-date" class="form-control" value="${geEsc(GE.date)}"></label>
+                <label>الدور<select id="ge-floor" class="form-control">${floors.map(f => `<option${f === GE.floor ? ' selected' : ''}>${geEsc(f)}</option>`).join('')}</select></label>
+                <label class="cg-full">اسم المستلم<input type="text" id="ge-rec" class="form-control" list="recipients-datalist" value="${geEsc(GE.recipient)}"></label>
+            </div>
+            <div class="ge-scope">التاريخ والدور والمستلم يتغيّروا على:
+                <label><input type="radio" name="ge-scope" value="all"${GE.scope === 'all' ? ' checked' : ''} onchange="geSync(); GE.scope='all'; geRender();"> كل الأصناف</label>
+                <label${picked ? '' : ' class="dim"'}><input type="radio" name="ge-scope" value="picked"${GE.scope === 'picked' ? ' checked' : ''} onchange="geSync(); GE.scope='picked'; geRender();"> المعلَّم بس (${picked})</label>
+            </div>
+            <div class="table-responsive"><table class="data-table ge-table"><thead><tr>
+                <th style="width:34px;"><input type="checkbox" title="علّم الكل" ${live.length && picked === live.length ? 'checked' : ''} onchange="geSync(); GE.rows.forEach(r => { if (!r.del) r.on = this.checked; }); geRender();"></th>
+                <th>الصنف</th><th style="width:90px;text-align:center;">الكمية</th><th style="width:44px;"></th></tr></thead><tbody>
+                ${GE.rows.map((r, i) => r.del ? '' : `<tr data-ge-row="${i}" class="${r.on ? 'on' : ''}"><td><input type="checkbox" class="ge-on" ${r.on ? 'checked' : ''} onchange="geSync(); geRender();"></td>
+                    <td><select class="form-control ge-item">${geItemOptions(r.itemId)}</select></td>
+                    <td><input type="number" min="0" class="form-control ge-qty" value="${r.qty}"></td>
+                    <td><button type="button" class="btn btn-sm btn-danger" title="حذف الصنف ده" onclick="geSync(); GE.rows[${i}].del = true; geRender();">✖</button></td></tr>`).join('')}
+                ${GE.extras.map((r, i) => `<tr data-ge-x="${i}" class="new"><td><span class="badge badge-secondary">جديد</span></td>
+                    <td><select class="form-control ge-item">${geItemOptions(r.itemId)}</select></td>
+                    <td><input type="number" min="0" class="form-control ge-qty" value="${r.qty || ''}" placeholder="0"></td>
+                    <td><button type="button" class="btn btn-sm btn-danger" onclick="geSync(); GE.extras.splice(${i}, 1); geRender();">✖</button></td></tr>`).join('')}
+                ${!live.length && !GE.extras.length ? '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">كل الأصناف هتتحذف لما تدوس «حفظ».</td></tr>' : ''}
+            </tbody></table></div>
+            <div class="ge-acts">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="geSync(); GE.extras.push({ itemId: (inventory[0] || {}).id, qty: 0 }); geRender();">+ ضيف صنف</button>
+                <button type="button" class="btn btn-danger btn-sm" ${picked ? '' : 'disabled'} onclick="geSync(); GE.rows.forEach(r => { if (r.on) { r.del = true; r.on = false; } }); if (GE.scope === 'picked') GE.scope = 'all'; geRender();">حذف المعلَّم (${picked})</button>
+            </div>
+            ${GE.rows.some(r => r.del) ? `<div class="ge-note">${GE.rows.filter(r => r.del).length} صنف هيتحذف ويرجع رصيده للمخزن لما تدوس «حفظ». <button type="button" class="cg-link" onclick="geSync(); GE.rows.forEach(r => r.del = false); geRender();">رجّعهم</button></div>` : ''}
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-danger" style="margin-inline-end:auto;" onclick="geDeleteAll()">حذف الطلب كله</button>
+            <button type="button" onclick="closeModal('modal-edit-group')" class="btn btn-secondary">إلغاء</button>
+            <button type="button" onclick="geSave()" class="btn btn-primary">حفظ</button>
+        </div></div>`;
+}
+function geSave() {
+    if (currentUserRole === 'viewer') return;
+    geSync();
+    if (!GE.date) { showToast('اكتب التاريخ', 'warning'); return; }
+    const recipient = String(GE.recipient || '').trim();
+    const zero = GE.rows.some(r => !r.del && r.qty <= 0);
+    if (zero) { showToast('فيه صنف كميته صفر. اكتب الكمية أو احذف الصنف بـ ✖', 'warning'); return; }
+    const extras = GE.extras.filter(x => x.itemId && x.qty > 0);
+    const dels = new Set(GE.rows.filter(r => r.del).map(r => r.id));
+    const nowIso = new Date().toISOString();
+    let changed = 0;
+    GE.rows.forEach(r => {
+        if (r.del) return;
+        const t = transactions.find(x => x.id === r.id); if (!t) return;
+        const all = GE.scope === 'all' || r.on;
+        const nt = { itemId: r.itemId, qty: r.qty };
+        if (all) Object.assign(nt, { date: GE.date, floor: GE.floor, recipient });
+        if (Object.keys(nt).some(k => t[k] !== nt[k])) { Object.assign(t, nt, { updatedAt: nowIso }); changed++; }
+    });
+    if (dels.size) transactions = transactions.filter(t => !dels.has(t.id));
+    const base = Date.now();
+    const keep = GE.rows.find(r => !r.del);
+    const notes = keep ? ((transactions.find(t => t.id === keep.id) || {}).notes || '') : '';
+    extras.forEach((x, i) => transactions.unshift({ id: base + i, itemId: x.itemId, qty: x.qty, floor: GE.floor, date: GE.date, recipient, notes, addedLater: true }));
+    if (recipient && !recipientsList.includes(recipient)) { recipientsList.push(recipient); if (typeof updateRecipientsDatalist === 'function') updateRecipientsDatalist(); }
+    if (!changed && !dels.size && !extras.length) { closeModal('modal-edit-group'); return; }
+    persistState();
+    closeModal('modal-edit-group');
+    showToast([changed ? `اتعدّل ${changed} صنف` : '', dels.size ? `اتحذف ${dels.size}` : '', extras.length ? `اتضاف ${extras.length}` : ''].filter(Boolean).join(' · '), 'success');
+}
+function geDeleteAll() {
+    if (currentUserRole === 'viewer') return;
+    const ids = new Set(GE.rows.map(r => r.id));
+    if (!confirm(`حذف كل مصروفات ${GE.orig.floor} يوم ${GE.orig.date} (${ids.size} صنف)؟ الكميات هترجع للمخزن.`)) return;
+    transactions = transactions.filter(t => !ids.has(t.id));
+    persistState();
+    closeModal('modal-edit-group');
+    showToast(`اتحذف ${ids.size} صنف`, 'info');
 }
 
 // --- Edit a saved issue (rows are locked; changes go through this window) ---
@@ -12902,7 +13040,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 3';
+const APP_BUILD = '2026-12-02 · 4';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
