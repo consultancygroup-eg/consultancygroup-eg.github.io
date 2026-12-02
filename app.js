@@ -2259,9 +2259,14 @@ function setCycleRange(from, to) {
     cycleRanges = out.sort((a, b) => a.from.localeCompare(b.from));
 }
 
+// newest date first; the same day keeps the order it was entered (newest first). A day entered late
+// (e.g. 1/12 typed in on 2/12) shows in its own place, not on top (2 Dec 2026)
+function cgByDateDesc(list) {
+    return list.slice().sort((a, b) => String((b && b.date) || '').localeCompare(String((a && a.date) || '')) || ((Number(b && b.id) || 0) - (Number(a && a.id) || 0)));
+}
 function getCycleTransactions() {
-    if (activeCycleKey === 'ALL') return transactions;
-    return transactions.filter(t => getCycleKeyForDate(t.date) === activeCycleKey);
+    if (activeCycleKey === 'ALL') return cgByDateDesc(transactions);
+    return cgByDateDesc(transactions.filter(t => getCycleKeyForDate(t.date) === activeCycleKey));
 }
 
 // --- STOCK PER CYCLE (17 Nov 2026) ---
@@ -3408,7 +3413,7 @@ function renderHistoryTable() {
     if (!tbody) return;
 
     // A date range searches all saved issues, not just the selected cycle
-    const currentCycleTrans = (historyDateFrom || historyDateTo) ? transactions : getCycleTransactions();
+    const currentCycleTrans = (historyDateFrom || historyDateTo) ? cgByDateDesc(transactions) : getCycleTransactions();
     const query = searchQuery.toLowerCase().trim();
 
     let logs = currentCycleTrans;
@@ -3533,7 +3538,7 @@ function saveEditTransaction() {
 }
 
 function getHistoryRangeLogs() {
-    let logs = (historyDateFrom || historyDateTo) ? transactions : getCycleTransactions();
+    let logs = (historyDateFrom || historyDateTo) ? cgByDateDesc(transactions) : getCycleTransactions();
     if (activeFloorFilter !== 'الكل') logs = logs.filter(l => l.floor === activeFloorFilter);
     if (historyDateFrom) logs = logs.filter(l => (l.date || '') >= historyDateFrom);
     if (historyDateTo) logs = logs.filter(l => (l.date || '') <= historyDateTo);
@@ -12897,7 +12902,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 2';
+const APP_BUILD = '2026-12-02 · 3';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
