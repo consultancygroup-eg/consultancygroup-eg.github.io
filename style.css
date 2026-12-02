@@ -3632,6 +3632,14 @@ body.cg-m .cl-grip { display: block; width: 44px; height: 5px; border-radius: 3p
 .sa-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; }
 .sa-who { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
 .sa-who small { display: block; color: var(--text-muted); font-size: 0.8rem; }
+.sa-cal button { aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: inherit; font-size: 0.8rem; font-weight: 700; border: 0; padding: 0; cursor: pointer; color: inherit; }
+.sa-cal button:not([class*="cl-s"]) { background: var(--bg-subtle); }
+.sa-cal button.now { outline: 2px solid var(--primary); outline-offset: 1px; }
+.sa-cal button:active { transform: scale(0.94); }
+.sa-mnav { display: flex; align-items: center; gap: 8px; }
+.sa-mnav > button { font: inherit; font-size: 1.3rem; line-height: 1; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--primary); cursor: pointer; }
+.sa-mrow { cursor: pointer; }
+.sa-back { font: inherit; font-weight: 700; border: 0; background: none; color: var(--primary); padding: 4px 0; cursor: pointer; text-align: start; }
 .sa-card .sa-li { padding: 8px 0; align-items: center; }
 .sa-card .sa-li small { color: var(--text-muted); }
 .sa-toast.queued { background: var(--bg-subtle); color: var(--text-secondary); }

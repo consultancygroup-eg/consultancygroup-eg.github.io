@@ -26,7 +26,11 @@ const obf = code => JavaScriptObfuscator.obfuscate(code, OBF).getObfuscatedCode(
 
 const appSrc = rd('app.js'), cssSrc = rd('style.css');
 const build = (appSrc.match(/const APP_BUILD = '([^']+)'/) || [, ''])[1];
-const v = encodeURIComponent(build.replace(/\s/g, ''));
+import crypto from 'crypto';
+// the staff page's version = APP_BUILD + a hash of the sources, so every change gets a new one even when
+// APP_BUILD wasn't bumped (the staff phone compares it with the live page to update itself)
+const srcHash = crypto.createHash('sha1').update(appSrc).update(cssSrc).digest('hex').slice(0, 8);
+const v = encodeURIComponent(build.replace(/\s/g, '')) + '-' + srcHash;
 
 // ---------- whole program ----------
 wr('app.min.js', obf(appSrc));

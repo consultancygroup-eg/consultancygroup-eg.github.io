@@ -12897,7 +12897,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 1';
+const APP_BUILD = '2026-12-02 · 2';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13562,6 +13562,7 @@ function cgStaffDenied() {
 }
 const SL = { step: 'check', err: '', busy: false, uid: '', hint: '', unsub: null, name: '' };
 function cgStaffLoginStart() {
+    cgStaffAutoUpdate();
     document.body.classList.add('staff-mode');
     const root = document.createElement('div');
     root.id = 'staff-app'; root.setAttribute('dir', 'rtl');
@@ -13629,11 +13630,12 @@ function slRender() {
     else body = `<div class="sa-empty">لحظة…</div>`;
     root.innerHTML = head + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname.replace(/staff\/(index\.html)?$/,'')+'?staff=off';">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
 }
-const SA = { sec: 'exp', ev: 'today', cnotes: [], cext: [], fixPhoto: {}, code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
+const SA = { sec: 'exp', ev: 'today', evDay: null, evYm: null, cnotes: [], cext: [], fixPhoto: {}, code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
 function saOutbox() { try { return JSON.parse(localStorage.getItem('buffet_v9_staff_outbox') || '[]') || []; } catch (e) { return []; } }
 function saSetOutbox(a) { try { localStorage.setItem('buffet_v9_staff_outbox', JSON.stringify(a)); } catch (e) {} }
 function cgStaffAppStart(code) {
     SA.code = code;
+    cgStaffAutoUpdate();
     cgBioAvailable();
     document.body.classList.add('staff-mode');
     try { SA.view = JSON.parse(localStorage.getItem('buffet_v9_staff_view') || 'null'); } catch (e) {}
@@ -13665,6 +13667,44 @@ function cgStaffAppStart(code) {
     window.addEventListener('online', () => { saRender(true); saFlush(); saClFlush(); });
     window.addEventListener('offline', () => saRender(true));
     setInterval(() => { saFlush(); saClFlush(); }, 30000);
+}
+// staff phone auto-update (2 Dec 2026): an installed app on Android/iPhone is usually brought back from the
+// background, not opened afresh, so it kept showing the old version. Each time it comes to the front (and every
+// 5 minutes) it reads the live staff/index.html; when the staff.js version there differs from the running one,
+// it reloads by itself, unless the person is in the middle of something (picked items, recording, typing).
+let cgUpdBusy = false, cgUpdLast = 0, cgUpdOn = false;
+function cgStaffRunningVer() { const el = document.querySelector('script[src*="staff.js?v="]'); const m = el && el.getAttribute('src').match(/staff\.js\?v=([^&"']+)/); return m ? m[1] : ''; }
+function cgStaffBusyNow() {
+    try {
+        if (typeof SA !== 'undefined' && (SA.sending || Object.keys(SA.qty || {}).some(k => SA.qty[k] > 0))) return true;
+        if (typeof SV !== 'undefined' && (SV.rec || SV.listening || SV.dataUrl)) return true;
+        const ae = document.activeElement; if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.value) return true;
+    } catch (e) {}
+    return false;
+}
+function cgStaffCheckUpdate(force) {
+    const mine = cgStaffRunningVer();
+    if (!mine || location.protocol !== 'https:' && location.hostname !== 'localhost' || !navigator.onLine) return;
+    const now = Date.now();
+    if (cgUpdBusy || (!force && now - cgUpdLast < 20000)) return;
+    cgUpdBusy = true; cgUpdLast = now;
+    fetch('index.html?u=' + now, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+        const m = t.match(/staff\.js\?v=([^&"']+)/);
+        if (!m || m[1] === mine) return;
+        if (cgStaffBusyNow()) { cgUpdLast = 0; return; } // try again on the next check
+        // refresh the browser's own copies first, so the reload can't come back with the old ones
+        const v = m[1];
+        return Promise.all(['index.html', 'staff.js?v=' + v, 'staff.css?v=' + v].map(u => fetch(u, { cache: 'reload' }).catch(() => {})))
+            .then(() => location.reload());
+    }).catch(() => {}).finally(() => { cgUpdBusy = false; });
+}
+function cgStaffAutoUpdate() {
+    if (cgUpdOn) return; cgUpdOn = true;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) cgStaffCheckUpdate(); });
+    window.addEventListener('focus', () => cgStaffCheckUpdate());
+    window.addEventListener('online', () => cgStaffCheckUpdate(true));
+    setInterval(() => { if (!document.hidden) cgStaffCheckUpdate(true); }, 5 * 60000);
+    setTimeout(() => cgStaffCheckUpdate(true), 4000);
 }
 function saDeniedErr(err) { if (err && err.code === 'permission-denied') cgStaffDenied(); }
 function saCloudListen(code) {
@@ -16387,39 +16427,55 @@ function saEvalHtml() {
         <button type="button" class="sa-btn ok wide" onclick="saClDone('${clE(e.id)}')">${e.kind === 'trip' ? 'خلّصت المشوار' : 'خلّصتها'}</button></div>`).join('');
     const queued = saClOutbox().length;
     if (queued) h += `<div class="sa-toast queued">فيه ${queued} حاجة مستنية النت علشان توصل لمدير المرافق.</div>`;
-    h += `<div class="sa-seg">${[['today', 'النهارده'], ['month', 'الشهر'], ['past', 'الشهور اللي فاتت']].map(([k, l]) => `<button type="button" class="${SA.ev === k ? 'on' : ''}" onclick="SA.ev='${k}'; saRender();">${l}</button>`).join('')}</div>`;
+    h += `<div class="sa-seg">${[['today', 'النهارده'], ['month', 'الشهر'], ['past', 'الشهور اللي فاتت']].map(([k, l]) => `<button type="button" class="${SA.ev === k ? 'on' : ''}" onclick="SA.ev='${k}'; SA.evDay=null; SA.evYm=null; saRender();">${l}</button>`).join('')}</div>`;
     const g = cl.g || {}, wdays = cl.workDays || [0, 1, 2, 3, 4];
     const isWork = d => wdays.includes(clWd(d));
     const avg = dates => { let a = 0, n = 0; dates.forEach(d => Object.keys(g[d] || {}).forEach(k => { const x = g[d][k]; if (typeof x === 'number' && k[0] !== 'y') { a += x; n++; } })); return n ? a / n : 0; };
-    if (SA.ev === 'today') {
-        const o = g[today] || {};
-        const a = avg([today]);
-        const list = isWork(today) ? (cl.duties || []) : [];
+    // one day's card: today, or a past day picked from the month calendar
+    const dayCard = (day, title) => {
+        const o = g[day] || {};
+        const a = avg([day]);
+        const isToday = day === today;
+        const list = (isWork(day) ? (cl.duties || []) : []).filter(x => isToday || !x.d || x.d.includes(clWd(day)) || x.k in o);
         const extra = Object.keys(o).filter(k => !list.some(x => x.k === k));
+        const none = isToday ? 'لسه' : 'ماتقيّمتش';
+        return `<div class="sa-card"><div class="sa-who"><div><b>${title}</b><small>${clDayLbl(day)}</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : (isToday ? 'لسه ماتقيّمش' : 'ماتقيّمش')}</span></div>
+            ${list.length ? list.map(x => { const val = o[x.k]; const due = !x.d || x.d.includes(clWd(day));
+                return `<div class="sa-li"><span>${clE(x.n)}${x.f !== v.ownFloor ? ` <small>· ${clE(clFs(x.f))}</small>` : ''}${x.cover ? ' <small class="cl-cov">· بديل</small>' : ''}${due ? '' : ` <small>· ميعادها ${x.d.map(i => CL_DN[i]).join(' و')}</small>`}</span>${typeof val === 'number' ? `<span class="cl-score cl-s${val}">${CL_GN[val]}</span>` : typeof val === 'string' ? `<span class="cl-score cl-s0">اتأجّلت لـ ${CL_DN[clWd(val)]}</span>` : `<span class="cl-score cl-s0">${none}</span>`}</div>`; }).join('') : (extra.length ? '' : `<div class="sa-empty">${isWork(day) ? (isToday ? 'مفيش مهام متحددة لك.' : 'مفيش تقييم لليوم ده.') : (isToday ? 'النهارده إجازة.' : 'اليوم ده كان إجازة.')}</div>`)}
+            ${extra.map(k => { const val = o[k]; return typeof val === 'number' ? `<div class="sa-li"><span>${clE((cl.labels || {})[k] || 'مهمة')}</span><span class="cl-score cl-s${val}">${CL_GN[val]}</span></div>` : ''; }).join('')}</div>`;
+    };
+    if (SA.ev === 'today') {
         const fixed = SA.cnotes.filter(n => n.status === 'fixed');
-        h += `<div class="sa-card"><div class="sa-who"><div><b>تقييم النهارده</b><small>${clDayLbl(today)}</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : 'لسه ماتقيّمش'}</span></div>
-            ${list.length ? list.map(x => { const val = o[x.k]; const due = !x.d || x.d.includes(clWd(today));
-                return `<div class="sa-li"><span>${clE(x.n)}${x.f !== v.ownFloor ? ` <small>· ${clE(clFs(x.f))}</small>` : ''}${x.cover ? ' <small class="cl-cov">· بديل</small>' : ''}${due ? '' : ` <small>· ميعادها ${x.d.map(i => CL_DN[i]).join(' و')}</small>`}</span>${typeof val === 'number' ? `<span class="cl-score cl-s${val}">${CL_GN[val]}</span>` : typeof val === 'string' ? `<span class="cl-score cl-s0">اتأجّلت لـ ${CL_DN[clWd(val)]}</span>` : '<span class="cl-score cl-s0">لسه</span>'}</div>`; }).join('') : `<div class="sa-empty">${isWork(today) ? 'مفيش مهام متحددة لك.' : 'النهارده إجازة.'}</div>`}
-            ${extra.map(k => { const val = o[k]; return typeof val === 'number' ? `<div class="sa-li"><span>${clE((cl.labels || {})[k] || 'مهمة')}</span><span class="cl-score cl-s${val}">${CL_GN[val]}</span></div>` : ''; }).join('')}</div>
+        h += dayCard(today, 'تقييم النهارده') + `
             ${fixed.map(n => `<div class="cl-notebar fixed"><span>${clE(n.text)}</span><b>اتصلح ✓</b></div>`).join('')}
             <p class="sa-note">الملاحظات والصور بتتمسح آخر كل أسبوع. التقييم بيفضل.</p>`;
+    } else if (SA.ev === 'month' && SA.evDay) {
+        const d = SA.evDay;
+        h += `<button type="button" class="sa-back" onclick="SA.evDay=null; saRender();">→ رجوع لشهر ${CL_MN[+d.slice(5, 7) - 1]}</button>` + dayCard(d, d === today ? 'تقييم النهارده' : 'تقييم يوم ' + (+d.slice(8)) + '/' + (+d.slice(5, 7)));
     } else if (SA.ev === 'month') {
-        const ym = today.slice(0, 7), days = clMonthDays(ym).filter(d => isWork(d) && d <= today);
+        const curYm = today.slice(0, 7);
+        const ym = (SA.evYm && SA.evYm <= curYm && SA.evYm.slice(0, 4) === today.slice(0, 4)) ? SA.evYm : curYm;
+        const mo = +ym.slice(5);
+        const prev = mo > 1 ? ym.slice(0, 5) + String(mo - 1).padStart(2, '0') : '';
+        const next = ym < curYm ? ym.slice(0, 5) + String(mo + 1).padStart(2, '0') : '';
+        const days = clMonthDays(ym).filter(d => isWork(d) && d <= today);
         const a = avg(days);
         const first = clWd(ym + '-01');
         let cal = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span class="hd">${x}</span>`).join('');
         for (let i = 0; i < first; i++) cal += '<span></span>';
-        clMonthDays(ym).forEach(d => { const w = isWork(d) && d <= today; const x = w ? avg([d]) : 0; cal += `<span class="${w ? clCls(x) : 'off'}">${+d.slice(8)}</span>`; });
-        h += `<div class="sa-card"><div class="sa-who"><div><b>${CL_MN[+ym.slice(5) - 1]} ${ym.slice(0, 4)}</b><small>${(cl.notes || {})[ym] || 0} ملاحظة الشهر ده</small></div><span class="cl-score ${clCls(a)}">${clLbl(a)}</span></div><div class="cl-big">${a ? clPct(a) + '%' : '—'}</div>
-            <div class="cl-cal">${cal}</div><div class="cl-legend">${[4, 3, 2, 1].map(x => `<span class="cl-s${x}">${CL_GN[x]}</span>`).join('')}<span class="cl-s0">لسه</span></div></div>`;
+        clMonthDays(ym).forEach(d => { const w = isWork(d) && d <= today; const x = w ? avg([d]) : 0;
+            cal += w || (d <= today && g[d]) ? `<button type="button" class="${clCls(x)}${d === today ? ' now' : ''}" onclick="SA.evDay='${d}'; saRender(); window.scrollTo(0,0);" aria-label="تقييم ${clDayLbl(d)}">${+d.slice(8)}</button>` : `<span class="off">${+d.slice(8)}</span>`; });
+        h += `<div class="sa-card"><div class="sa-who"><div class="sa-mnav">${prev ? `<button type="button" onclick="SA.evYm='${prev}'; saRender();" aria-label="الشهر اللي قبله">›</button>` : ''}<div><b>${CL_MN[mo - 1]} ${ym.slice(0, 4)}</b><small>${(cl.notes || {})[ym] || 0} ملاحظة ${ym === curYm ? 'الشهر ده' : 'في الشهر'}</small></div>${next ? `<button type="button" onclick="SA.evYm='${next}'; saRender();" aria-label="الشهر اللي بعده">‹</button>` : ''}</div><span class="cl-score ${clCls(a)}">${clLbl(a)}</span></div><div class="cl-big">${a ? clPct(a) + '%' : '—'}</div>
+            <div class="cl-cal sa-cal">${cal}</div><div class="cl-legend">${[4, 3, 2, 1].map(x => `<span class="cl-s${x}">${CL_GN[x]}</span>`).join('')}<span class="cl-s0">لسه</span></div>
+            <p class="sa-note">دوس على أي يوم علشان تشوف تقييمه.</p></div>`;
     } else {
         const rows = [];
         for (let m = +today.slice(5, 7) - 1; m >= 1; m--) {
             const ym = today.slice(0, 4) + '-' + String(m).padStart(2, '0');
             const a = avg(clMonthDays(ym).filter(isWork));
-            rows.push(`<div class="cl-mrow"><span class="cl-mn">${CL_MN[m - 1]}</span><div class="cl-bar"><i class="${clCls(a)}" style="width:${clPct(a)}%"></i></div><b>${clLbl(a)}</b></div>`);
+            rows.push(`<div class="cl-mrow sa-mrow" role="button" tabindex="0" onclick="SA.ev='month'; SA.evYm='${ym}'; SA.evDay=null; saRender();"><span class="cl-mn">${CL_MN[m - 1]}</span><div class="cl-bar"><i class="${clCls(a)}" style="width:${clPct(a)}%"></i></div><b>${clLbl(a)}</b></div>`);
         }
-        h += `<div class="sa-card">${rows.join('') || '<div class="sa-empty">مفيش شهور قبل كده السنة دي.</div>'}</div>`;
+        h += `<div class="sa-card">${rows.join('') || '<div class="sa-empty">مفيش شهور قبل كده السنة دي.</div>'}</div>${rows.length ? '<p class="sa-note">دوس على أي شهر علشان تشوف أيامه.</p>' : ''}`;
     }
     return h;
 }
