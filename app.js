@@ -1296,16 +1296,16 @@ const EN_EXACT_MAP = {
     'حفظ يوم البداية': 'Save start day',
     'ضبط الدورة (البداية والنهاية)': 'Cycle settings (start and end)',
     'قفل الدورة وبدء دورة جديدة': 'Close the cycle and start a new one',
-    'الدورة الشغالة بتتقفل اليوم اللي قبله، والمتبقي بس هو اللي بيترحّل للدورة الجديدة.': 'The running cycle closes the day before; only what is left carries over.',
+    'تُغلق الدورة الحالية في اليوم السابق، ويُرحّل المتبقي فقط إلى الدورة الجديدة.': 'The running cycle closes the day before; only what is left carries over.',
     'الدورة الجديدة تبدأ من يوم:': 'New cycle starts on:',
     'اقفل وابدأ دورة جديدة': 'Close & start new cycle',
     'بداية ونهاية الدورة المعروضة': 'Start and end of the cycle on screen',
     'من يوم': 'From',
-    'لحد يوم': 'To',
+    'حتى يوم': 'To',
     'حفظ بداية ونهاية الدورة': 'Save cycle dates',
     'دورات متعدلة بإيد': 'Hand-set cycles',
     'التوريدات المسجلة (ممكن تلغي أي توريد)': 'Registered supplies (any can be cancelled)',
-    'مرحّل من اللي قبلها': 'Carried from previous',
+    'مُرحّل من الدورة السابقة': 'Carried from previous',
     'توريد الدورة': 'Cycle supply',
     'بدأت بـ': 'Started with',
     'انتهت بـ': 'Ended with',
@@ -1316,7 +1316,7 @@ const EN_EXACT_MAP = {
     'الرصيد الابتدائي لدورة': 'Opening balance of cycle',
     'تأكيد وإضافة للمخزن': 'Confirm & Add to Stock',
     'تعديل يوم بداية الدورة الشهرية': 'Edit Monthly Cycle Start Day',
-    'حدد اليوم المعتاد في الشهر الذي تبدأ منه الدورة (مثال: يوم 19 يعني أن الدورة تبدأ من 19 الشهر وتنتهي يوم 18 من الشهر التالي):': 'Specify the day of the month when the cycle begins (e.g., Day 19 means the cycle runs from the 19th to the 18th of next month):',
+    'حدد اليوم المعتاد في الشهر الذي تبدأ منه الدورة (مثال: يوم 19 يعني أن الدورة تبدأ يوم 19 من الشهر وتنتهي يوم 18 من الشهر التالي):': 'Specify the day of the month when the cycle begins (e.g., Day 19 means the cycle runs from the 19th to the 18th of next month):',
     'يوم بداية الدورة (1 - 28):': 'Cycle Start Day (1 - 28):',
     'حفظ وتطبيق': 'Save & Apply',
     'مركز تنبيهات المخزون الحرج': 'Inventory Stock Alerts Center',
@@ -1548,7 +1548,7 @@ const EN_EXACT_MAP = {
 const EN_PHRASES = {
     // Buffet: month comparison, history filter
     'مقارنة الشهور': 'Month comparison',
-    'اختار الشهور اللي عايز تقارن بينها (الشهر = الدورة من يوم بدايتها)': 'Choose the months to compare (a month = the cycle from its start day)',
+    'اختر الشهور التي تريد المقارنة بينها (الشهر = الدورة من يوم بدايتها)': 'Choose the months to compare (a month = the cycle from its start day)',
     'كل الأدوار': 'All floors',
     'أسعار الشراء لكل شهر': 'Purchase prices per month',
     'من': 'From',
@@ -1556,7 +1556,7 @@ const EN_PHRASES = {
     'فلترة الحركات بالتاريخ': 'Filter entries by date',
     'مسح التاريخ': 'Clear date',
     'الشهر': 'Month',
-    'اكتب سعر الوحدة لكل صنف في الشهر ده. الخانة الفاضية بتاخد آخر سعر قبلها (المكتوب بالرمادي).': 'Enter the unit price of each item for this month. An empty box takes the last earlier price (shown in grey).',
+    'اكتب سعر الوحدة لكل صنف في هذا الشهر. الخانة الفارغة تأخذ آخر سعر قبلها (المكتوب بالرمادي).': 'Enter the unit price of each item for this month. An empty box takes the last earlier price (shown in grey).',
     'Excel — كشف المخزن': 'Excel — Stock sheet',
     'Excel — سجل الحركات': 'Excel — Issue log',
     'Excel — استهلاك الأدوار': 'Excel — Floor consumption',
@@ -1609,7 +1609,7 @@ const EN_PHRASES = {
     'حفظ وإغلاق': 'Save and close',
     'تعديل صنف': 'Edit item',
     'العدد المتواجد بالفعل في كل دور': 'Actual count on each floor',
-    'فين في': 'Where on',
+    'أين في': 'Where on',
     '؟ (توزيع العدد على الأقسام والبوفيه)': '? (split the count between departments and buffet)',
     'سعر الوحدة (ج.م)': 'Unit price (EGP)',
     'إجمالي قيمة': 'Total value',
@@ -1632,7 +1632,7 @@ const EN_PHRASES = {
 
     // Floors by department
     'تحليل الطوابق بالأقسام': 'Floors by department',
-    'كل دور وأقسامه: عدد المكاتب، والمكاتب فيها إيه، والموجود فعلاً، والناقص اللي محتاج يتشترى. دوس على أي قسم للتعديل.': 'Each floor and its departments: number of offices, what each office has, what is actually there, and what is missing to buy. Click any department to edit.',
+    'كل دور وأقسامه: عدد المكاتب، ومحتوى المكاتب، والموجود فعلاً، والناقص الذي يجب شراؤه. اضغط على أي قسم للتعديل.': 'Each floor and its departments: number of offices, what each office has, what is actually there, and what is missing to buy. Click any department to edit.',
     'إضافة قسم': 'Add department',
     'إرسال التفاصيل للمدير الإقليمي (واتساب)': 'Send the details to the Country Director (WhatsApp)',
     'الأقسام': 'Departments',
@@ -1641,30 +1641,30 @@ const EN_PHRASES = {
     'المكاتب الحالية': 'Current desks',
     'الكراسي الحالية': 'Current chairs',
     'اللوكرات الحالية': 'Current lockers',
-    'أقسام لسه ماتعدّتش': 'Departments not counted yet',
-    'محتاج يتشترى (الناقص في كل الأقسام)': 'To buy (missing in all departments)',
-    'محتاج يتشترى': 'To buy',
+    'أقسام لم تُعدّ بعد': 'Departments not counted yet',
+    'مطلوب شراؤه (الناقص في كل الأقسام)': 'To buy (missing in all departments)',
+    'مطلوب شراؤه': 'To buy',
     '+ قسم': '+ Department',
     '+ بوفيه': '+ Buffet',
     'القسم / المكتب': 'Department / office',
     'إجمالي المكاتب': 'Total offices',
     'المتفق عليه': 'agreed',
     'الحالي': 'current',
-    'محتاج شراء': 'To buy',
+    'مطلوب شراؤه': 'To buy',
     'تعديل المحتويات': 'Edit contents',
     'من الجرد': 'from inventory',
     'المكاتب والأقسام': 'Offices and departments',
     'البوفيه': 'Buffet',
     'مكتمل': 'Complete',
-    'PDF للدور ده بس': 'PDF for this floor only',
-    'دوس للتعديل': 'Click to edit',
+    'PDF لهذا الدور فقط': 'PDF for this floor only',
+    'اضغط للتعديل': 'Click to edit',
     'لأعلى': 'Up',
     'لأسفل': 'Down',
-    'PDF للقسم ده بس': 'PDF for this department only',
-    'PDF للجزء ده بس': 'PDF for this part only',
+    'PDF لهذا القسم فقط': 'PDF for this department only',
+    'PDF لهذا الجزء فقط': 'PDF for this part only',
     'الرقم مقروء من جرد أصول الشركة': 'Number read from the company assets inventory',
-    'لسه ماتعدّش': 'Not counted yet',
-    'العدد لسه ماتحددش': 'Number not set yet',
+    'لم يُعدّ بعد': 'Not counted yet',
+    'لم يُحدد العدد بعد': 'Number not set yet',
     'تعديل قسم': 'Edit department',
     'اسم القسم / المكتب / البوفيه': 'Department / office / buffet name',
     'النوع': 'Type',
@@ -1682,11 +1682,11 @@ const EN_PHRASES = {
     'مثال: قسم العروض، مكتب Technical Manager، بوفيه الدور التاسع': 'e.g. Proposals department, Technical Manager office, Floor 9 buffet',
     'مثال: التصميم': 'e.g. Design',
     'مثال: باقي مكاتب الدور': 'e.g. rest of the floor offices',
-    'سيبه فاضي علشان يتقري من جرد الأصول، أو اكتب الرقم بنفسك': 'Leave empty to read it from the assets inventory, or type the number',
-    'اكتب العدد المطلوب بنفسك، أو سيبه للحساب': 'Type the required number, or leave it to the calculation',
+    'اتركه فارغاً ليُقرأ من جرد الأصول، أو اكتب الرقم بنفسك': 'Leave empty to read it from the assets inventory, or type the number',
+    'اكتب العدد المطلوب بنفسك، أو اتركه للحساب': 'Type the required number, or leave it to the calculation',
     'رجّعه للحساب (المكاتب × لكل مكتب)': 'Back to the calculation (offices × per office)',
-    'اكتب اسم أي غرض أو اختار': 'Type any item name or choose',
-    'اكتب أي اسم (مثلاً ترابيزة مدورة) أو اختار من القايمة': 'Type any name (e.g. round table) or choose from the list',
+    'اكتب اسم أي غرض أو اختر': 'Type any item name or choose',
+    'اكتب أي اسم (مثلاً طاولة مستديرة) أو اختر من القائمة': 'Type any name (e.g. round table) or choose from the list',
 
     // Custody
     'العهدة كاملة (كل السجل)': 'Whole custody (full record)',
@@ -1791,7 +1791,7 @@ const EN_PHRASES = {
     '(هيتم تذكيرك قبل كل دفعة بأسبوع)': '(you will be reminded a week before each payment)',
     'عدد الدفعات': 'Number of payments',
     'تاريخ أول دفعة': 'First payment date',
-    'كل كام شهر': 'Every how many months',
+    'كل كم شهر': 'Every how many months',
     'توزيع الدفعات': 'Split payments',
     '+ إضافة دفعة': '+ Add payment',
     'ملاحظات وحالة التوريد:': 'Notes and delivery status:',
@@ -1803,11 +1803,11 @@ const EN_PHRASES = {
     'مثال: تم تحويل 50% مقدم وجاري التوريد...': 'e.g. 50% advance paid, delivery in progress...',
 
     // Electricity
-    'حساب فقط، مالوش علاقة بالعهدة. اكتب رصيد الكارت الحالي لكل عداد، والبرنامج يحسب تشحن بكام علشان يوصل للإجمالي المطلوب.': 'Calculation only, not part of custody. Enter the current card balance of each meter and the program works out how much to top up to reach the required total.',
+    'للحساب فقط، ولا علاقة له بالعهدة. اكتب رصيد الكارت الحالي لكل عداد، ويحسب البرنامج مبلغ الشحن للوصول للإجمالي المطلوب.': 'Calculation only, not part of custody. Enter the current card balance of each meter and the program works out how much to top up to reach the required total.',
     'حفظ الشحنة': 'Save top-up',
     'حفظ التعديل': 'Save changes',
     'شحنة جديدة': 'New top-up',
-    'الشحن كل 15 يوم. احفظ أول شحنة علشان البرنامج يحسب ميعاد الشحنة الجاية.': 'Top-up every 15 days. Save the first top-up so the program can work out the next date.',
+    'الشحن كل 15 يوم. احفظ أول شحنة ليحسب البرنامج موعد الشحنة القادمة.': 'Top-up every 15 days. Save the first top-up so the program can work out the next date.',
     'تاريخ الشحن': 'Top-up date',
     'الإجمالي المطلوب لكل عداد': 'Required total per meter',
     'نسبة تحصيل الفيزا %': 'Visa collection fee %',
@@ -1816,26 +1816,26 @@ const EN_PHRASES = {
     'رقم العداد': 'Meter number',
     'رصيد الكارت الحالي': 'Current card balance',
     'الرصيد الجديد': 'New balance',
-    '(اشحن بكام)': '(top-up amount)',
+    '(مبلغ الشحن)': '(top-up amount)',
     'إجمالي الرصيد بالعداد': 'Total meter balance',
     'المديونية': 'Arrears',
-    '(الشهر ده)': '(this month)',
+    '(هذا الشهر)': '(this month)',
     '+ عداد': '+ Meter',
     'إجمالي الشحن': 'Total top-up',
     'الإجمالي بعد المديونية': 'Total after arrears',
     'رسوم تحصيل الفيزا (مبلغ فعلي)': 'Visa collection fee (actual amount)',
     'رسوم تحصيل الدفع بالفيزا': 'Visa payment collection fee',
     'الإجمالي المطلوب': 'Required total',
-    '"الرصيد الجديد" بيتحسب لوحده = الإجمالي المطلوب − الرصيد الحالي. لو شحنت مبلغ مختلف اكتبه بإيدك (بيظهر بخط مائل)، وزرار ↺ يرجعه للحساب. المديونية بتتكتب كل شحنة، وسيبها 0 لما تخلص.': '"New balance" is calculated = required total − current balance. If you topped up a different amount, type it (shown in italics), and ↺ returns it to the calculation. Enter the arrears each top-up and leave it 0 when paid.',
+    '"الرصيد الجديد" يُحسب تلقائياً = الإجمالي المطلوب − الرصيد الحالي. إن شحنت مبلغاً مختلفاً فاكتبه يدوياً (يظهر بخط مائل)، وزر ↺ يعيده للحساب. تُكتب المديونية مع كل شحنة، واتركها 0 عند السداد.': '"New balance" is calculated = required total − current balance. If you topped up a different amount, type it (shown in italics), and ↺ returns it to the calculation. Enter the arrears each top-up and leave it 0 when paid.',
     'الشحنات السابقة': 'Previous top-ups',
     'الرسوم': 'Fees',
     'الإجمالي النهائي': 'Final total',
-    'لسه مفيش شحنات محفوظة': 'No saved top-ups yet',
-    'فاضي = بالنسبة': 'Empty = use the percentage',
-    'محسوب لوحده': 'Calculated',
+    'لا توجد شحنات محفوظة بعد': 'No saved top-ups yet',
+    'فارغ = حسب النسبة': 'Empty = use the percentage',
+    'يُحسب تلقائياً': 'Calculated',
     'حذف العداد': 'Delete meter',
-    'دوس لعرضها أو تعديلها': 'Click to view or edit',
-    'الشحنة الجاية': 'Next top-up',
+    'اضغط للعرض أو التعديل': 'Click to view or edit',
+    'الشحنة القادمة': 'Next top-up',
 
     // Portal, header, lock, roles
     '☕ مصروفات البوفيه': '☕ Buffet expenses',
@@ -1877,8 +1877,8 @@ const EN_PHRASES = {
     'ملف Excel واحد فيه المخزن واستهلاك الأدوار وصفحة لكل دور (4 لـ 9) وأمر شراء المورد، ومربوطين ببعض': 'One linked Excel file: store, floor consumption, a sheet per floor (4 to 9) and the supplier purchase order',
     'أحمد الباز': 'Ahmed Elbaz', 'أحمد محمد الباز': 'Ahmed Mohamed Elbaz', 'أحمد يس': 'Ahmed Yassin', 'م/أحمد يس': 'Eng. Ahmed Yassin',
     'مدير المرافق': 'Facility Manager', 'مدير مرافق': 'Facility Manager', 'المدير الإقليمي': 'Country Director', 'المدير الاقليمي': 'Country Director',
-    'السعر الرمادي معناه إن الشهر ده مالوش سعر متسجل، فاتاخد آخر سعر قبله. الأسعار بتتسجل لوحدها لما تكتب السعر في "أمر شراء للمورد"، أو من زرار "أسعار الشراء لكل شهر".': 'A grey price means this month has no saved price, so the last earlier price is used. Prices are saved by themselves when you type the price in "Supplier Purchase Order", or from the "Purchase prices per month" button.',
-    'اكتب "العدد المطلوب" لكل غرض في القسم (مثلاً: مكاتب 5، كراسي 3، لوكر 2، ترابيزة اجتماعات مدورة 1). زرارين "مكتب موظف" و"مكتب مدير" بيحطوا عدد مبدئي حسب عدد المكاتب، وتقدر تغيّره، وزرار ↺ يرجّعه. الغرض اللي مش موجود امسحه بـ ✖. "الموجود فعلاً" سيبه فاضي لو لسه ماتعدّش، ولو أقل من المطلوب البرنامج بيحسب كام محتاج يتشترى.': 'Enter the "required" count of each item in the department (e.g. desks 5, chairs 3, lockers 2, round meeting table 1). The "staff office" and "manager office" buttons fill a starting count from the number of offices; you can change it, and ↺ resets it. Remove an item that is not there with ✖. Leave "actually there" empty if not counted yet; if it is less than required, the program works out how many to buy.'
+    'السعر الرمادي يعني أن هذا الشهر ليس له سعر مسجل، فاستُخدم آخر سعر قبله. تُسجّل الأسعار تلقائياً عند كتابة السعر في "أمر شراء للمورد"، أو من زر "أسعار الشراء لكل شهر".': 'A grey price means this month has no saved price, so the last earlier price is used. Prices are saved by themselves when you type the price in "Supplier Purchase Order", or from the "Purchase prices per month" button.',
+    'اكتب "العدد المطلوب" لكل غرض في القسم (مثلاً: مكاتب 5، كراسي 3، لوكر 2، ترابيزة اجتماعات مدورة 1). زرارين "مكتب موظف" و"مكتب مدير" يُوضع عدد مبدئي حسب عدد المكاتب، ويمكنك تغييره، وزر ↺ يعيده. احذف الغرض غير الموجود بـ ✖. "الموجود فعلاً" اتركه فارغاً إن لم يُعدّ بعد، وإن كان أقل من المطلوب يحسب البرنامج الكمية التي يجب شراؤها.': 'Enter the "required" count of each item in the department (e.g. desks 5, chairs 3, lockers 2, round meeting table 1). The "staff office" and "manager office" buttons fill a starting count from the number of offices; you can change it, and ↺ resets it. Remove an item that is not there with ✖. Leave "actually there" empty if not counted yet; if it is less than required, the program works out how many to buy.'
 };
 // Words inside texts with numbers (only used when the whole text becomes English)
 const EN_WORDS = {
@@ -1888,10 +1888,10 @@ const EN_WORDS = {
     'المفروض': 'should be', 'ناقص': 'short', 'زيادة': 'extra', 'إجمالي': 'Total',
     'قسم': 'dept.', 'مكتب': 'offices', 'من': 'of', 'ج.م': 'EGP', 'PDF': 'PDF',
     'مكتوب بالإيد (الحساب:': 'Typed by hand (calculated:', 'رجّعه للحساب': 'Back to calculation',
-    'فاضي': 'free', 'للتعاقد': 'to hire', 'موظف عن المكاتب': 'staff over offices',
+    'فارغ': 'free', 'للتعاقد': 'to hire', 'موظف عن المكاتب': 'staff over offices',
     'الحالي': 'current', 'كرسي': 'chair', 'لوكر': 'locker', 'مكتب مدير': 'manager desk', 'كرسي مدير': 'manager chair', 'كرسي ضيوف': 'guest chair',
     'مرفقات وفاتورة الحركة رقم': 'Attachments and invoice of entry No', 'فاتورة_عهدة_رقم_': 'custody_invoice_no_',
-    'لشحنة رقم': 'for top-up No', 'يوم': 'days', 'فاضل': 'left'
+    'لشحنة رقم': 'for top-up No', 'يوم': 'days', 'متبقٍ': 'left'
 };
 
 const AR_REVERSE_MAP = {};
@@ -2414,7 +2414,7 @@ function updateCycleDropdown() {
         opt.textContent = k === currentCycle 
             ? `${currentLang === 'ar' ? 'الدورة الحالية النشطة' : 'Active Current Cycle'} (${k})`
             : k > currentCycle
-                ? `${currentLang === 'ar' ? 'الدورة الجاية' : 'Next Cycle'} (${k})`
+                ? `${currentLang === 'ar' ? 'الدورة القادمة' : 'Next Cycle'} (${k})`
                 : `${currentLang === 'ar' ? 'دورة سابقة' : 'Past Cycle'} (${k})`;
         cycleSelect.appendChild(opt);
     });
@@ -2442,9 +2442,9 @@ function renderCycleStockSummary(isCurrent) {
     inventory.forEach(item => { const b = stockOf(map, item); Object.keys(t).forEach(k => { t[k] += b[k]; }); });
     const n = v => Number(v).toLocaleString('en-US');
     const future = activeCycleKey > getCycleKeyForDate(localTodayStr());
-    const endLabel = isCurrent || future ? (isAr ? 'المتاح دلوقتي' : 'Available now') : (isAr ? 'انتهت بـ' : 'Ended with');
+    const endLabel = isCurrent || future ? (isAr ? 'المتاح الآن' : 'Available now') : (isAr ? 'انتهت بـ' : 'Ended with');
     box.innerHTML = `
-        <span style="font-weight:700;color:var(--text-muted);">${isAr ? 'إجمالي كميات كل الأصناف في الدورة دي:' : 'All items in this cycle:'}</span>
+        <span style="font-weight:700;color:var(--text-muted);">${isAr ? 'إجمالي كميات كل الأصناف في هذه الدورة:' : 'All items in this cycle:'}</span>
         <span class="css-chip css-start">${isAr ? 'بدأت بـ' : 'Started with'} <b>${n(t.opening)}</b></span>
         <span class="css-chip">${isAr ? 'مرحّل' : 'Carried'} <b>${n(t.carry)}</b> + ${isAr ? 'توريد' : 'Supplied'} <b>${n(t.supplied)}</b></span>
         <span class="css-chip">${isAr ? 'المنصرف' : 'Issued'} <b>${n(t.issued)}</b></span>
@@ -2460,7 +2460,7 @@ function openCycleStockDetails() {
     const title = document.getElementById('cycle-stock-title');
     if (title) title.textContent = `${isAr ? 'حركة المخزن في دورة' : 'Stock in cycle'} ${cycleShortLabel(activeCycleKey)} (${activeCycleKey})`;
     const endTh = document.getElementById('cycle-stock-end-th');
-    if (endTh) endTh.textContent = isCurrent ? (isAr ? 'المتاح دلوقتي' : 'Available now') : (isAr ? 'انتهت بـ' : 'Ended with');
+    if (endTh) endTh.textContent = isCurrent ? (isAr ? 'المتاح الآن' : 'Available now') : (isAr ? 'انتهت بـ' : 'Ended with');
     tbody.innerHTML = inventory.map(item => {
         const b = stockOf(map, item);
         return `<tr><td style="font-weight:700;">${trText(item.name)}</td><td style="text-align:center;color:var(--text-muted);">${trText(item.unit)}</td>
@@ -2934,7 +2934,7 @@ function renderIssueFloorStaff() {
     const cur = ((document.getElementById('issue-recipient') || {}).value || '').trim();
     box.innerHTML = ppl.length
         ? ppl.map(p => `<button type="button" class="chip-btn${p.name === cur ? ' active' : ''}" onclick="pickIssueRecipient(this.dataset.name)" data-name="${staffEsc(p.name)}">${staffEsc(p.name)}${p.sub ? ' <small>· بديل</small>' : ''}</button>`).join('')
-        : `<span class="issue-floor-staff-empty">مفيش موظفين متسجّلين للدور ده في «المستخدمين». اكتب الاسم.</span>`;
+        : `<span class="issue-floor-staff-empty">لا يوجد موظفون مسجلون لهذا الدور في «المستخدمين». اكتب الاسم.</span>`;
 }
 function pickIssueRecipient(name) {
     const inp = document.getElementById('issue-recipient');
@@ -3208,7 +3208,7 @@ function renderFloorsCompare() {
 
     const { months, rows, totals } = buildFloorsCompareData();
     if (months.length === 0) {
-        table.innerHTML = `<tbody><tr><td style="text-align:center; padding: 1.5rem; color: var(--text-muted);">${isAr ? 'اختار شهر أو أكتر من فوق للمقارنة' : 'Pick one or more months above'}</td></tr></tbody>`;
+        table.innerHTML = `<tbody><tr><td style="text-align:center; padding: 1.5rem; color: var(--text-muted);">${isAr ? 'اختر شهراً أو أكثر من الأعلى للمقارنة' : 'Pick one or more months above'}</td></tr></tbody>`;
         return;
     }
     const multi = months.length >= 2;
@@ -3233,7 +3233,7 @@ function renderFloorsCompare() {
         body += `<tr><td style="font-weight:700;">${trText(r.item.name)}</td><td style="text-align:center; color: var(--text-muted);">${trText(r.item.unit)}</td>`;
         r.cells.forEach(c => {
             body += `<td style="text-align:center; font-weight:${c.qty ? 700 : 400}; color:${c.qty ? 'var(--text-primary)' : 'var(--text-muted)'};">${c.qty}</td>`;
-            body += `<td style="text-align:center; ${c.exact ? '' : 'color: var(--text-muted);'}" title="${c.exact ? '' : (isAr ? 'مفيش سعر متسجل للشهر ده، ده آخر سعر قبله' : 'Last known price')}">${c.price ? fmtMoney(c.price) : '—'}</td>`;
+            body += `<td style="text-align:center; ${c.exact ? '' : 'color: var(--text-muted);'}" title="${c.exact ? '' : (isAr ? 'لا يوجد سعر مسجل لهذا الشهر، وهذا آخر سعر قبله' : 'Last known price')}">${c.price ? fmtMoney(c.price) : '—'}</td>`;
             body += `<td style="text-align:center; font-weight:800; color: var(--primary);">${c.total ? fmtMoney(c.total) : '—'}</td>`;
         });
         if (multi) {
@@ -3454,7 +3454,7 @@ function renderHistoryTable() {
     groups.forEach(g => {
         const tb = document.createElement('tbody');
         tb.className = 'hist-grp' + (g.rows[0].date === today ? ' today' : '') + (canEdit ? ' can-edit' : '');
-        if (canEdit) { tb.title = currentLang === 'ar' ? 'دوس علشان تعدّل أو تحذف' : 'Click to edit or delete'; tb.onclick = ev => { if (ev.target.closest('button, a, input, select')) return; openGroupEditModal(g.rows.map(r => r.id)); }; }
+        if (canEdit) { tb.title = currentLang === 'ar' ? 'اضغط للتعديل أو الحذف' : 'Click to edit or delete'; tb.onclick = ev => { if (ev.target.closest('button, a, input, select')) return; openGroupEditModal(g.rows.map(r => r.id)); }; }
         g.rows.forEach(log => {
             const item = inventory.find(i => i.id === log.itemId);
             const tr = document.createElement('tr');
@@ -3463,7 +3463,7 @@ function renderHistoryTable() {
             <td style="color: var(--text-muted);">${n}</td>
             <td style="white-space: nowrap;">${log.date || '—'}</td>
             <td><strong style="color: var(--primary);">${trText(log.floor)}</strong></td>
-            <td style="font-weight: 700;">${item ? trText(item.name) : (currentLang === 'ar' ? 'صنف غير معرف' : 'Unknown Item')}${log.addedLater ? ` <span class="badge badge-secondary" title="${currentLang === 'ar' ? 'اتضاف بعد التسجيل' : 'Added later'}">${currentLang === 'ar' ? 'مضاف' : 'added'}</span>` : ''}</td>
+            <td style="font-weight: 700;">${item ? trText(item.name) : (currentLang === 'ar' ? 'صنف غير معرف' : 'Unknown Item')}${log.addedLater ? ` <span class="badge badge-secondary" title="${currentLang === 'ar' ? 'أُضيف بعد التسجيل' : 'Added later'}">${currentLang === 'ar' ? 'مضاف' : 'added'}</span>` : ''}</td>
             <td style="text-align: center; color: var(--text-muted);">${item ? trText(item.unit) : '—'}</td>
             <td style="text-align: center; font-weight: 800; color: var(--warning);">${log.qty}</td>
             <td>${trText(log.recipient || '')}</td>
@@ -3534,7 +3534,7 @@ function geRender() {
             </div>
             <div class="ge-scope">التاريخ والدور والمستلم يتغيّروا على:
                 <label><input type="radio" name="ge-scope" value="all"${GE.scope === 'all' ? ' checked' : ''} onchange="geSync(); GE.scope='all'; geRender();"> كل الأصناف</label>
-                <label${picked ? '' : ' class="dim"'}><input type="radio" name="ge-scope" value="picked"${GE.scope === 'picked' ? ' checked' : ''} onchange="geSync(); GE.scope='picked'; geRender();"> المعلَّم بس (${picked})</label>
+                <label${picked ? '' : ' class="dim"'}><input type="radio" name="ge-scope" value="picked"${GE.scope === 'picked' ? ' checked' : ''} onchange="geSync(); GE.scope='picked'; geRender();"> المعلَّم فقط (${picked})</label>
             </div>
             <div class="table-responsive"><table class="data-table ge-table"><thead><tr>
                 <th style="width:34px;"><input type="checkbox" title="علّم الكل" ${live.length && picked === live.length ? 'checked' : ''} onchange="geSync(); GE.rows.forEach(r => { if (!r.del) r.on = this.checked; }); geRender();"></th>
@@ -3542,18 +3542,18 @@ function geRender() {
                 ${GE.rows.map((r, i) => r.del ? '' : `<tr data-ge-row="${i}" class="${r.on ? 'on' : ''}"><td><input type="checkbox" class="ge-on" ${r.on ? 'checked' : ''} onchange="geSync(); geRender();"></td>
                     <td><select class="form-control ge-item">${geItemOptions(r.itemId)}</select></td>
                     <td><input type="number" min="0" class="form-control ge-qty" value="${r.qty}"></td>
-                    <td><button type="button" class="btn btn-sm btn-danger" title="حذف الصنف ده" onclick="geSync(); GE.rows[${i}].del = true; geRender();">✖</button></td></tr>`).join('')}
+                    <td><button type="button" class="btn btn-sm btn-danger" title="حذف هذا الصنف" onclick="geSync(); GE.rows[${i}].del = true; geRender();">✖</button></td></tr>`).join('')}
                 ${GE.extras.map((r, i) => `<tr data-ge-x="${i}" class="new"><td><span class="badge badge-secondary">جديد</span></td>
                     <td><select class="form-control ge-item">${geItemOptions(r.itemId)}</select></td>
                     <td><input type="number" min="0" class="form-control ge-qty" value="${r.qty || ''}" placeholder="0"></td>
                     <td><button type="button" class="btn btn-sm btn-danger" onclick="geSync(); GE.extras.splice(${i}, 1); geRender();">✖</button></td></tr>`).join('')}
-                ${!live.length && !GE.extras.length ? '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">كل الأصناف هتتحذف لما تدوس «حفظ».</td></tr>' : ''}
+                ${!live.length && !GE.extras.length ? '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">كل الأصناف ستُحذف عند الضغط على «حفظ».</td></tr>' : ''}
             </tbody></table></div>
             <div class="ge-acts">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="geSync(); GE.extras.push({ itemId: (inventory[0] || {}).id, qty: 0 }); geRender();">+ ضيف صنف</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="geSync(); GE.extras.push({ itemId: (inventory[0] || {}).id, qty: 0 }); geRender();">+ أضف صنفاً</button>
                 <button type="button" class="btn btn-danger btn-sm" ${picked ? '' : 'disabled'} onclick="geSync(); GE.rows.forEach(r => { if (r.on) { r.del = true; r.on = false; } }); if (GE.scope === 'picked') GE.scope = 'all'; geRender();">حذف المعلَّم (${picked})</button>
             </div>
-            ${GE.rows.some(r => r.del) ? `<div class="ge-note">${GE.rows.filter(r => r.del).length} صنف هيتحذف ويرجع رصيده للمخزن لما تدوس «حفظ». <button type="button" class="cg-link" onclick="geSync(); GE.rows.forEach(r => r.del = false); geRender();">رجّعهم</button></div>` : ''}
+            ${GE.rows.some(r => r.del) ? `<div class="ge-note">${GE.rows.filter(r => r.del).length} صنف سيُحذف ويعود رصيده للمخزن عند الضغط على «حفظ». <button type="button" class="cg-link" onclick="geSync(); GE.rows.forEach(r => r.del = false); geRender();">رجّعهم</button></div>` : ''}
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-danger" style="margin-inline-end:auto;" onclick="geDeleteAll()">حذف الطلب كله</button>
@@ -3567,7 +3567,7 @@ function geSave() {
     if (!GE.date) { showToast('اكتب التاريخ', 'warning'); return; }
     const recipient = String(GE.recipient || '').trim();
     const zero = GE.rows.some(r => !r.del && r.qty <= 0);
-    if (zero) { showToast('فيه صنف كميته صفر. اكتب الكمية أو احذف الصنف بـ ✖', 'warning'); return; }
+    if (zero) { showToast('يوجد صنف كميته صفر. اكتب الكمية أو احذف الصنف بـ ✖', 'warning'); return; }
     const extras = GE.extras.filter(x => x.itemId && x.qty > 0);
     const dels = new Set(GE.rows.filter(r => r.del).map(r => r.id));
     const nowIso = new Date().toISOString();
@@ -3589,16 +3589,16 @@ function geSave() {
     if (!changed && !dels.size && !extras.length) { closeModal('modal-edit-group'); return; }
     persistState();
     closeModal('modal-edit-group');
-    showToast([changed ? `اتعدّل ${changed} صنف` : '', dels.size ? `اتحذف ${dels.size}` : '', extras.length ? `اتضاف ${extras.length}` : ''].filter(Boolean).join(' · '), 'success');
+    showToast([changed ? `عُدّل ${changed} صنف` : '', dels.size ? `حُذف ${dels.size}` : '', extras.length ? `أُضيف ${extras.length}` : ''].filter(Boolean).join(' · '), 'success');
 }
 function geDeleteAll() {
     if (currentUserRole === 'viewer') return;
     const ids = new Set(GE.rows.map(r => r.id));
-    if (!confirm(`حذف كل مصروفات ${GE.orig.floor} يوم ${GE.orig.date} (${ids.size} صنف)؟ الكميات هترجع للمخزن.`)) return;
+    if (!confirm(`حذف كل مصروفات ${GE.orig.floor} يوم ${GE.orig.date} (${ids.size} صنف)؟ ستعود الكميات للمخزن.`)) return;
     transactions = transactions.filter(t => !ids.has(t.id));
     persistState();
     closeModal('modal-edit-group');
-    showToast(`اتحذف ${ids.size} صنف`, 'info');
+    showToast(`تم حذف ${ids.size} صنف`, 'info');
 }
 
 // --- Edit a saved issue (rows are locked; changes go through this window) ---
@@ -3627,7 +3627,7 @@ function addEditTransExtra() {
     const itemId = Number(document.getElementById('et-add-item').value);
     const qty = Number(document.getElementById('et-add-qty').value) || 0;
     if (!itemId || qty <= 0) {
-        showToast(currentLang === 'ar' ? 'اختار الصنف واكتب الكمية' : 'Choose an item and a quantity', 'warning');
+        showToast(currentLang === 'ar' ? 'اختر الصنف واكتب الكمية' : 'Choose an item and a quantity', 'warning');
         return;
     }
     editTransExtras.push({ itemId, qty });
@@ -4210,13 +4210,13 @@ const COMPARE_INVOICE_TOTALS = { prev: 51495.5, prevDate: '20/10/2026', cur: 551
 function cmpPrev(key) { const p = COMPARE_PREV[key]; return p ? { qty: p[0], price: p[1], note: p[2] || '' } : null; }
 const COMPARE_INVOICE = { 6: [6, 62], 7: [24, 71], 8: [5, 28], 9: [30, 45], 10: [30, 30], 14: [18, 110], 16: [60, 40], 18: [8, 65], 19: [24, 25], 20: [3, 70], 21: [18, 70], 22: [20, 97], 24: [2, 40], 25: [24, 20], 26: [12, 15] };
 const COMPARE_DEFAULT_NOTES = {
-    dettol: 'العلبة بتكفّي الحمام 4 أيام. كل دور فيه حمام رجالي (4 تواليت) وحريمي (3 تواليت)، والرابع فيه 2 رجالي و2 حريمي (كل واحد 2 تواليت): 14 حمام و43 تواليت',
-    soap: 'الـ 40 لتر بتتوزع على الأدوار حسب احتياج كل دور، وبتخلص حوالي يوم 25 من الشهر',
+    dettol: 'العلبة تكفي الحمام 4 أيام. في كل دور حمام رجال (4 مراحيض) وحمام سيدات (3 مراحيض)، وفي الدور الرابع حمامان للرجال وحمامان للسيدات (2 مرحاض لكل منها): 14 حماماً و43 مرحاضاً',
+    soap: 'تُوزّع الـ 40 لتر على الأدوار حسب احتياج كل دور، وتنفد تقريباً يوم 25 من الشهر',
     coffee: 'ربع كيلو لكل دور في اليوم: 6 أدوار × 21 يوم × ربع = 31.5 كيلو، ومابيكفّيش كل الموظفين',
     tea: 'الفاتورة: 8 عبوات × 500 جرام',
-    green: 'بيخلص قبل آخر الشهر',
-    hibiscus: 'بيخلص بدري لأنه بيتعمل مشروب ساقع',
-    anise: 'مش كل الموظفين بيشربوه، والمتعاقد عليه بيكفّي فعلياً'
+    green: 'ينفد قبل نهاية الشهر',
+    hibiscus: 'ينفد مبكراً لأنه يُستخدم في مشروب بارد',
+    anise: 'لا يشربه كل الموظفين، والمتعاقد عليه يكفي فعلياً'
 };
 let compareSettings = (() => { try { return JSON.parse(localStorage.getItem('buffet_v9_compare')) || null; } catch (e) { return null; } })();
 function cmpS() {
@@ -4281,10 +4281,10 @@ function cmpCalc(r) {
         how = isAr ? `${r.places} ${r.placeLbl} × (${D} يوم ÷ ${r.everyDays} أيام للعلبة)` : `${r.places} × (${D} days ÷ ${r.everyDays} days per bottle)`;
     } else if (r.method === 'lasts') {
         need = r.places * r.perPlace * D / (r.lastsDays || 1);
-        how = isAr ? `${r.places} ${r.placeLbl} × ${r.perPlace} ${r.unit}، بتكفّي ${r.lastsDays} يوم من ${D}` : `${r.places} × ${r.perPlace}, lasts ${r.lastsDays} of ${D} days`;
+        how = isAr ? `${r.places} ${r.placeLbl} × ${r.perPlace} ${r.unit}، تكفي ${r.lastsDays} يوم من ${D}` : `${r.places} × ${r.perPlace}, lasts ${r.lastsDays} of ${D} days`;
     } else if (r.method === 'lastsContract') {
         need = r.contract * D / (r.lastsDays || 1);
-        how = isAr ? `المتعاقد عليه ${cmpFmt(r.contract)} ${r.unit} بيخلص بعد ${r.lastsDays} يوم شغل من ${D}، يعني الشهر محتاج ${cmpFmt(r.contract)} × ${D} ÷ ${r.lastsDays}` : `${cmpFmt(r.contract)} runs out after ${r.lastsDays} of ${D} work days: ${cmpFmt(r.contract)} × ${D} ÷ ${r.lastsDays}`;
+        how = isAr ? `المتعاقد عليه ${cmpFmt(r.contract)} ${r.unit} ينفد بعد ${r.lastsDays} يوم عمل من ${D}، أي أن الشهر يحتاج ${cmpFmt(r.contract)} × ${D} ÷ ${r.lastsDays}` : `${cmpFmt(r.contract)} runs out after ${r.lastsDays} of ${D} work days: ${cmpFmt(r.contract)} × ${D} ÷ ${r.lastsDays}`;
     } else if (r.method === 'drink') {
         const cups = s.employees * s.drinksPerDay * D * (r.share / 100);
         need = cups / (r.perUnit || 1);
@@ -4294,7 +4294,7 @@ function cmpCalc(r) {
         const per = (r.contract * r.perUnit) / s.employees;
         short = isAr ? `${cmpFmt(all)} مشروب في الشهر × ${r.share}% = ${cmpFmt(Math.round(cups))} ${r.servLbl} ÷ ${r.perUnit}. المتعاقد عليه = ${cmpFmt(per.toFixed(1))} ${r.servLbl} للموظف في الشهر`
                      : `${cmpFmt(all)} drinks × ${r.share}% = ${cmpFmt(Math.round(cups))} ÷ ${r.perUnit}. Contract = ${cmpFmt(per.toFixed(1))} per employee a month`;
-        extra = isAr ? `المتعاقد عليه = ${cmpFmt(Math.round(r.contract * r.perUnit))} ${r.servLbl} في الشهر، يعني ${cmpFmt(per.toFixed(1))} للموظف في الشهر`
+        extra = isAr ? `المتعاقد عليه = ${cmpFmt(Math.round(r.contract * r.perUnit))} ${r.servLbl} في الشهر، أي ${cmpFmt(per.toFixed(1))} للموظف في الشهر`
                      : `Contracted = ${cmpFmt(Math.round(r.contract * r.perUnit))} a month, ${cmpFmt(per.toFixed(1))} per employee a month`;
     }
     need = Math.ceil(need - 1e-9);
@@ -4327,7 +4327,7 @@ function cmpAllRows() {
         const man = cmpS().manual[item.id];
         const need = (man !== undefined && man !== null && man !== '') ? Number(man) : auto;
         const res = cmpResult(need, contract);
-        const how = isAr ? (cycles ? `متوسط المنصرف الفعلي${partial ? ' (الدورة الحالية لحد النهارده)' : ` في ${cycles} دورة`}: ${cmpFmt(auto)}` : 'مافيش صرف متسجل')
+        const how = isAr ? (cycles ? `متوسط المنصرف الفعلي${partial ? ' (الدورة الحالية حتى اليوم)' : ` في ${cycles} دورة`}: ${cmpFmt(auto)}` : 'لا يوجد صرف مسجل')
                          : (cycles ? `Average issued${partial ? ' (this cycle so far)' : ` over ${cycles} cycle(s)`}: ${cmpFmt(auto)}` : 'No issues recorded');
         out.push({ key: 'item-' + item.id, item, group: 'actual', name: trText(item.name), unit: trText(item.unit), how, extra: '', need, auto, contract, prev: cmpPrev(item.id), diff: res.diff, cover: res.cover, price, cost: Math.max(0, res.diff) * price, note: cmpS().notes['item-' + item.id] || '' });
     });
@@ -4373,15 +4373,15 @@ function cmpSummary(rows) {
     const s = cmpS();
     const lines = [];
     if (isAr) {
-        lines.push(`على أساس ${s.employees} موظف و${s.workDays} يوم شغل في الشهر، فيه ${short.length} صنف الكمية المتعاقد عليها فيهم أقل من احتياج الشغل الفعلي.`);
-        if (key.length) lines.push('أهمهم: ' + key.slice(0, 6).map(x => `${x.row.name.split(' (')[0]} (المتعاقد عليه بيغطي ${x.cover}% بس)`).join('، ') + '.');
+        lines.push(`على أساس ${s.employees} موظف و${s.workDays} يوم عمل في الشهر، يوجد ${short.length} صنف كميته المتعاقد عليها أقل من احتياج العمل الفعلي.`);
+        if (key.length) lines.push('أهمهم: ' + key.slice(0, 6).map(x => `${x.row.name.split(' (')[0]} (المتعاقد عليه يغطي ${x.cover}% فقط)`).join('، ') + '.');
         const t = cmpTotals(rows);
-        if (t.extra > 0) lines.push(`تكلفة التعاقد الحالي حوالي ${cmpFmt(Math.round(t.now))} ج.م في الشهر، والكميات الناقصة محتاجة زيادة حوالي ${cmpFmt(Math.round(t.extra))} ج.م في الشهر${t.missing ? ' (من غير الأصناف اللي مالهاش سعر)' : ''}.`);
+        if (t.extra > 0) lines.push(`تكلفة التعاقد الحالي حوالي ${cmpFmt(Math.round(t.now))} ج.م في الشهر، والكميات الناقصة تحتاج زيادة حوالي ${cmpFmt(Math.round(t.extra))} ج.م في الشهر${t.missing ? ' (بدون الأصناف التي ليس لها سعر)' : ''}.`);
         const T = COMPARE_INVOICE_TOTALS;
         const wc = rows.find(x => x.key === 'wc3');
-        if (wc && wc.prev) lines.push(`الدورة اللي فاتت كانت الكميات أقل كمان (مناديل الحمامات ${cmpFmt(wc.prev.qty)} بدل ${cmpFmt(wc.contract)})، وفاتورتها ${cmpFmt(T.prev)} ج.م، والدورة دي ${cmpFmt(T.cur)} ج.م: الزيادة ${cmpFmt(+(T.cur - T.prev).toFixed(2))} ج.م جاية من زيادة الكميات المتعاقد عليها، ولسه أقل من الاحتياج.`);
-        if (rows.some(x => x.prev && x.contract < x.prev.qty)) lines.push('الأصناف اللي عليها ▼ اتطلبت أقل لأن كان فيه متبقي منها من الدورة اللي فاتت، فاتطلب على قد الناقص بس (ولو مفيش متبقي بتتطلب الكمية كاملة). يعني ده مش معناه إن الاستهلاك قل.');
-        lines.push('يعني الاستهلاك مش عالي، لكن الكميات المتعاقد عليها أصلاً أقل من المفترض، والمطلوب زيادة الكميات في التعاقد.');
+        if (wc && wc.prev) lines.push(`في الدورة السابقة كانت الكميات أقل أيضاً (مناديل الحمامات ${cmpFmt(wc.prev.qty)} بدلاً من ${cmpFmt(wc.contract)})، وفاتورتها ${cmpFmt(T.prev)} ج.م، وهذه الدورة ${cmpFmt(T.cur)} ج.م: الزيادة ${cmpFmt(+(T.cur - T.prev).toFixed(2))} ج.م سببها زيادة الكميات المتعاقد عليها، وما زالت أقل من الاحتياج.`);
+        if (rows.some(x => x.prev && x.contract < x.prev.qty)) lines.push('الأصناف التي عليها ▼ طُلبت بكمية أقل لوجود متبقٍ منها من الدورة السابقة، فطُلب الناقص فقط (وإذا لم يوجد متبقٍ تُطلب الكمية كاملة). هذا لا يعني أن الاستهلاك قلّ.');
+        lines.push('أي أن الاستهلاك ليس مرتفعاً، لكن الكميات المتعاقد عليها أقل من المفترض، والمطلوب زيادة الكميات في التعاقد.');
     } else {
         lines.push(`Based on ${s.employees} employees and ${s.workDays} work days a month, ${short.length} items have a contracted quantity below the actual need.`);
         if (key.length) lines.push('Main ones: ' + key.slice(0, 6).map(x => `${x.row.nameEn.split(' (')[0]} (contract covers only ${x.cover}%)`).join(', ') + '.');
@@ -4403,9 +4403,9 @@ function cmpParamsHtml(x) {
     if (x.group === 'actual') return '';
     if (r.method === 'count') return `${cmpInput(k, 'places', r.places)} ${L(r.placeLbl, '')} × ${cmpInput(k, 'times', r.times, 48)} ${L('مرة في اليوم', 'a day')}`;
     if (r.method === 'perEmp') return `${cmpInput(k, 'perEmp', r.perEmp, 52, 0.5)} ${L(r.unit + ' للموظف في الشهر', 'per employee a month')}`;
-    if (r.method === 'every') return `${cmpInput(k, 'places', r.places)} ${L(r.placeLbl, '')} ، ${L('العلبة بتكفّي', 'one lasts')} ${cmpInput(k, 'everyDays', r.everyDays, 48)} ${L('أيام', 'days')}`;
-    if (r.method === 'lasts') return `${cmpInput(k, 'places', r.places, 48)} ${L(r.placeLbl, '')} × ${cmpInput(k, 'perPlace', r.perPlace, 52, 0.5)} ${L(r.unit + '، بتكفّي', ', lasts')} ${cmpInput(k, 'lastsDays', r.lastsDays, 48)} ${L('يوم', 'days')}`;
-    if (r.method === 'lastsContract') return `${L('المتعاقد عليه بيخلص بعد', 'contract runs out after')} ${cmpInput(k, 'lastsDays', r.lastsDays, 48)} ${L('يوم شغل', 'work days')}`;
+    if (r.method === 'every') return `${cmpInput(k, 'places', r.places)} ${L(r.placeLbl, '')} ، ${L('العلبة تكفي', 'one lasts')} ${cmpInput(k, 'everyDays', r.everyDays, 48)} ${L('أيام', 'days')}`;
+    if (r.method === 'lasts') return `${cmpInput(k, 'places', r.places, 48)} ${L(r.placeLbl, '')} × ${cmpInput(k, 'perPlace', r.perPlace, 52, 0.5)} ${L(r.unit + '، تكفي', ', lasts')} ${cmpInput(k, 'lastsDays', r.lastsDays, 48)} ${L('يوم', 'days')}`;
+    if (r.method === 'lastsContract') return `${L('المتعاقد عليه ينفد بعد', 'contract runs out after')} ${cmpInput(k, 'lastsDays', r.lastsDays, 48)} ${L('يوم شغل', 'work days')}`;
     if (r.method === 'drink') return `${L('نصيبه من المشروبات', 'share')} ${cmpInput(k, 'share', r.share, 52)}% ، ${cmpInput(k, 'perUnit', r.perUnit, 60)} ${L(r.servLbl + ' في ' + (r.unit === 'كيلو' ? 'الكيلو' : 'العلبة'), 'per unit')}`;
     return '';
 }
@@ -4422,7 +4422,7 @@ function renderCompareView() {
             lastGroup = x.group;
             html += `<tr class="cmp-group-row"><td colspan="12">${x.group === 'formula'
                 ? (isAr ? 'أصناف محسوبة بعدد الحمامات والموظفين والأيام' : 'Items worked out from bathrooms, employees and days')
-                : (isAr ? 'باقي الأصناف: المفترض = متوسط المنصرف الفعلي في الشهر (تقدر تكتب رقم تاني)' : 'Other items: needed = average monthly issued (you can type another number)')}</td></tr>`;
+                : (isAr ? 'باقي الأصناف: المفترض = متوسط المنصرف الفعلي في الشهر (يمكنك كتابة رقم آخر)' : 'Other items: needed = average monthly issued (you can type another number)')}</td></tr>`;
         }
         n++;
         const needCell = x.group === 'actual'
@@ -4458,7 +4458,7 @@ function cmpShareWarning() {
     const sum = COMPARE_ROWS.filter(d => d.method === 'drink').reduce((a, d) => a + (Number(cmpRow(d).share) || 0), 0);
     if (Math.round(sum) === 100) return '';
     const isAr = currentLang === 'ar';
-    return `<p style="color: var(--danger); font-weight: 800; margin: 0 0 0.6rem 0;">${isAr ? `نصيب المشروبات مع بعض = ${cmpFmt(sum)}%، والمفروض يبقى 100% (الـ ${cmpS().drinksPerDay} مشروبات بتتقسم على كل الأنواع).` : `Drink shares add up to ${cmpFmt(sum)}%; they should make 100%.`}</p>`;
+    return `<p style="color: var(--danger); font-weight: 800; margin: 0 0 0.6rem 0;">${isAr ? `مجموع نسب المشروبات = ${cmpFmt(sum)}%، ويجب أن يكون 100% (تُقسم الـ ${cmpS().drinksPerDay} مشروبات على كل الأنواع).` : `Drink shares add up to ${cmpFmt(sum)}%; they should make 100%.`}</p>`;
 }
 function cmpRenderSummary(rows) {
     const box = document.getElementById('cmp-summary');
@@ -4622,7 +4622,7 @@ function renderCompareFloors() {
         <div class="cmp-floors-head">
             <h3>${isAr ? 'الاستهلاك لكل دور حسب السحب' : 'Consumption per floor from the issue records'}</h3>
             <p>${isAr
-                ? `الدورة اللي فوق: ${cycleShortLabel(D.key)}. أيام الشغل اللي اتحسبت: ${D.days} يوم${D.running ? ' (الدورة لسه شغالة، فاتحسبت لحد النهارده)' : ''}. اللي اتسحب لكل دور من سجل الصرف، متقسم على عدد موظفين الدور.`
+                ? `الدورة المختارة: ${cycleShortLabel(D.key)}. أيام العمل المحسوبة: ${D.days} يوم${D.running ? ' (الدورة لم تنتهِ بعد، فحُسبت حتى اليوم)' : ''}. ما صُرف لكل دور من سجل الصرف، مقسوماً على عدد موظفي الدور.`
                 : `Cycle: ${cycleShortLabel(D.key)}. Work days counted: ${D.days}${D.running ? ' (running cycle, up to today)' : ''}. What each floor took, divided by its employees.`}
             ${empSum !== s.employees ? `<br><span style="color: var(--danger); font-weight:800;">${isAr ? `مجموع موظفين الأدوار ${empSum}، وفوق مكتوب ${s.employees}.` : `Floors add up to ${empSum} employees; ${s.employees} is set above.`}</span>` : ''}</p>
         </div>
@@ -4670,9 +4670,9 @@ function cmpFloorsPrintHtml() {
         <table class="print-table cmp-print">
             <thead><tr><th colspan="${D.drinks.length + 4}" style="background:white !important; border:none !important; border-bottom:1.5px solid #2a2722 !important; padding:0 0 0.4rem 0 !important; white-space:normal !important;">
                 ${buildCenteredPrintHeader(isAr ? 'الاستهلاك لكل دور حسب السحب' : 'Consumption per floor from the issue records',
-            `${isAr ? 'الدورة:' : 'Cycle:'} ${cycleShortLabel(D.key)} | ${isAr ? 'أيام الشغل اللي اتحسبت:' : 'Work days counted:'} ${D.days}${D.running ? (isAr ? ' (لحد النهارده)' : ' (up to today)') : ''}`)}
+            `${isAr ? 'الدورة:' : 'Cycle:'} ${cycleShortLabel(D.key)} | ${isAr ? 'أيام العمل المحسوبة:' : 'Work days counted:'} ${D.days}${D.running ? (isAr ? ' (حتى اليوم)' : ' (up to today)') : ''}`)}
             </th></tr>
-            <tr><th colspan="${D.drinks.length + 4}" style="background:white !important; border:none !important; text-align:start !important; font-weight:400 !important; padding:4px 0 !important;"><span style="font-size:0.78rem; color:#55524b; margin:6px 0;">${isAr ? 'في كل خانة: الكمية اللي اتسحبت للدور، وتحتها نصيب الموظف (المشروبات بالكوباية في اليوم).' : 'Each cell: quantity issued to the floor, and under it the share per employee (drinks in cups a day).'}</span></th></tr>
+            <tr><th colspan="${D.drinks.length + 4}" style="background:white !important; border:none !important; text-align:start !important; font-weight:400 !important; padding:4px 0 !important;"><span style="font-size:0.78rem; color:#55524b; margin:6px 0;">${isAr ? 'في كل خانة: الكمية المصروفة للدور، وتحتها نصيب الموظف (المشروبات بالكوب في اليوم).' : 'Each cell: quantity issued to the floor, and under it the share per employee (drinks in cups a day).'}</span></th></tr>
             <tr><th>${isAr ? 'الدور' : 'Floor'}</th><th style="text-align:center !important;">${isAr ? 'الموظفين' : 'Employees'}</th>
                 ${D.drinks.map(d => `<th style="text-align:center !important;">${escHtml(d.name)} (${escHtml(d.unit)})</th>`).join('')}
                 <th style="text-align:center !important;">${isAr ? 'مشروبات للموظف في اليوم' : 'Drinks per employee a day'}</th><th style="text-align:center !important;">${isAr ? `من الـ ${s.drinksPerDay}` : `Of ${s.drinksPerDay}`}</th></tr></thead>
@@ -4685,7 +4685,7 @@ function cmpFloorsPrintHtml() {
             <tbody>${D.floors.map(f => `<tr><td style="font-weight:800;">${trText(f.fl)}</td><td style="text-align:center !important;">${f.emp}</td>${f.other.map(x => `<td style="text-align:center !important;">${o(x)}</td>`).join('')}</tr>`).join('')}</tbody>
             <tfoot><tr><th>${isAr ? 'كل الأدوار' : 'All floors'}</th><th style="text-align:center !important;">${D.tot.emp}</th>${D.tot.other.map(x => `<th style="text-align:center !important;">${o(x)}</th>`).join('')}</tr></tfoot>
         </table>
-        <p style="font-size:0.72rem; color:#8a8b8c; margin-top:4px;">${isAr ? 'الجدول التاني: تحت كل كمية نصيب الموظف في الشهر.' : 'Second table: under each quantity, the share per employee a month.'}</p>`;
+        <p style="font-size:0.72rem; color:#8a8b8c; margin-top:4px;">${isAr ? 'الجدول الثاني: تحت كل كمية نصيب الموظف في الشهر.' : 'Second table: under each quantity, the share per employee a month.'}</p>`;
 }
 function cmpFloorsSheet() {
     const D = cmpFloorData();
@@ -4694,7 +4694,7 @@ function cmpFloorsSheet() {
     D.drinks.forEach(d => { cols.push({ h: `${d.name} (${d.unit})`, w: 12 }); cols.push({ h: `${d.name}: كوباية للموظف في اليوم`, w: 14 }); });
     cols.push({ h: 'مشروبات للموظف في اليوم', w: 14 }, { h: `من الـ ${s.drinksPerDay} المفروضين`, w: 13 });
     CMP_FLOOR_OTHER.forEach(o => { cols.push({ h: o.name, w: 12 }); cols.push({ h: `${o.name}: للموظف في الشهر`, w: 14 }); });
-    const sh = CGX.report({ name: 'الاستهلاك لكل دور', title: 'الاستهلاك لكل دور حسب السحب', subtitle: `الدورة: ${D.key}   |   أيام الشغل اللي اتحسبت: ${D.days}${D.running ? ' (لحد النهارده)' : ''}   |   أيام الشغل في الشهر: ${s.workDays}`, columns: cols, landscape: true });
+    const sh = CGX.report({ name: 'الاستهلاك لكل دور', title: 'الاستهلاك لكل دور حسب السحب', subtitle: `الدورة: ${D.key}   |   أيام العمل المحسوبة: ${D.days}${D.running ? ' (حتى اليوم)' : ''}   |   أيام الشغل في الشهر: ${s.workDays}`, columns: cols, landscape: true });
     const add = (label, emp, dr, totalPerEmpDay, cover, other, st) => {
         const cells = [{ v: label, s: st ? 'totLabel' : 'textBold' }, { v: emp, s: st ? 'totInt' : 'int' }];
         dr.forEach(x => { cells.push({ v: x.qty, s: st ? 'totInt' : 'int' }); cells.push({ v: +x.perEmpDay.toFixed(2), s: st ? 'totMoney' : 'money' }); });
@@ -4751,7 +4751,7 @@ function printCompareReport() {
                         <th style="text-align:center !important;">${isAr ? 'الوحدة' : 'Unit'}</th>
                         <th>${isAr ? 'طريقة الحساب' : 'How it is worked out'}</th>
                         <th style="text-align:center !important;">${isAr ? 'المفترض في الشهر' : 'Needed a month'}</th>
-                        <th style="text-align:center !important;">${isAr ? 'الدورة اللي فاتت' : 'Last cycle'}</th>
+                        <th style="text-align:center !important;">${isAr ? 'الدورة السابقة' : 'Last cycle'}</th>
                         <th style="text-align:center !important;">${isAr ? 'المتعاقد عليه (الحالية)' : 'Contracted (now)'}</th>
                         <th style="text-align:center !important;">${isAr ? 'الفرق' : 'Difference'}</th>
                         <th style="text-align:center !important;">${isAr ? 'التغطية' : 'Coverage'}</th>
@@ -4781,7 +4781,7 @@ function exportCompareExcel() {
     const sh = CGX.report({
         name: 'مقارنة المتعاقد عليه', title: 'مقارنة الكميات المتعاقد عليها بالاحتياج الفعلي',
         subtitle: `عدد الموظفين: ${s.employees}   |   أيام الشغل في الشهر: ${s.workDays}   |   إجمالي المشروبات للموظف في اليوم (كل الأنواع): ${s.drinksPerDay}   |   تاريخ التقرير: ${cgxToday()}`,
-        columns: [{ h: 'م', w: 6 }, { h: 'الصنف', w: 34 }, { h: 'الوحدة', w: 9 }, { h: 'طريقة الحساب', w: 52 }, { h: 'المفترض في الشهر', w: 14 }, { h: 'الدورة اللي فاتت', w: 13 }, { h: 'المتعاقد عليه (الحالية)', w: 13 }, { h: 'الفرق (ناقص)', w: 13 }, { h: 'التغطية', w: 10 }, { h: 'سعر الوحدة', w: 12 }, { h: 'تكلفة الناقص', w: 14 }, { h: 'ملاحظات', w: 34 }],
+        columns: [{ h: 'م', w: 6 }, { h: 'الصنف', w: 34 }, { h: 'الوحدة', w: 9 }, { h: 'طريقة الحساب', w: 52 }, { h: 'المفترض في الشهر', w: 14 }, { h: 'الدورة السابقة', w: 13 }, { h: 'المتعاقد عليه (الحالية)', w: 13 }, { h: 'الفرق (ناقص)', w: 13 }, { h: 'التغطية', w: 10 }, { h: 'سعر الوحدة', w: 12 }, { h: 'تكلفة الناقص', w: 14 }, { h: 'ملاحظات', w: 34 }],
         landscape: true
     });
     rows.forEach((x, i) => {
@@ -4789,7 +4789,7 @@ function exportCompareExcel() {
         sh.add([{ v: i + 1, s: 'center' }, { v: x.name, s: 'textBold' }, { v: x.unit, s: 'center' }, { v: x.how + (x.extra ? ' — ' + x.extra : ''), s: 'text' },
             { v: x.need, s: 'int' }, x.prev ? { v: x.prev.qty, s: 'money' } : { v: '—', s: 'center' }, { v: x.contract, s: 'money' }, { f: `E${r}-G${r}`, v: x.diff, s: x.diff > 0 ? 'moneyBad' : 'money' },
             { f: `IF(E${r}>0,G${r}/E${r},1)`, v: x.need > 0 ? x.contract / x.need : 1, s: 'pct' }, { v: x.price || 0, s: 'input' },
-            { f: `MAX(0,H${r})*J${r}`, v: x.cost, s: 'gold' }, { v: [x.note, x.prev && x.prev.note ? 'الدورة اللي فاتت: ' + x.prev.note : ''].filter(Boolean).join(' — '), s: 'text' }]);
+            { f: `MAX(0,H${r})*J${r}`, v: x.cost, s: 'gold' }, { v: [x.note, x.prev && x.prev.note ? 'الدورة السابقة: ' + x.prev.note : ''].filter(Boolean).join(' — '), s: 'text' }]);
     });
     const L = sh.row() - 1;
     const wc2 = rows.findIndex(x => x.key === 'wc2') + F;
@@ -5162,7 +5162,7 @@ function openEditFurnitureModal(itemId) {
     const bNote = document.getElementById('ef-batches-note');
     bNote.style.display = hasBatches ? '' : 'none';
     bNote.innerHTML = hasBatches
-        ? `الصنف ده متسجل له ${item.purchases.length} دفعات شراء بأسعار وتواريخ مختلفة. <button type="button" class="btn btn-sm btn-secondary" onclick="closeModal('modal-edit-furniture'); openFurniturePurchasesModal(${itemId});">إدارة دفعات الشراء</button>`
+        ? `هذا الصنف مسجّل له ${item.purchases.length} دفعات شراء بأسعار وتواريخ مختلفة. <button type="button" class="btn btn-sm btn-secondary" onclick="closeModal('modal-edit-furniture'); openFurniturePurchasesModal(${itemId});">إدارة دفعات الشراء</button>`
         : '';
 
     document.getElementById('ef-floor-label').textContent = selectedFurnitureFloor;
@@ -5237,7 +5237,7 @@ function renderEditFurnitureAlloc(item) {
     document.getElementById('ef-alloc-floor').textContent = fl;
     const places = (typeof deptLayout !== 'undefined' ? deptLayout : []).filter(d => d.floor === fl);
     if (!places.length) {
-        box.innerHTML = `<div class="cg-edit-hint" style="margin:0;">مفيش أقسام متسجلة في ${fl}. ضيف الأقسام من "تحليل الطوابق بالأقسام".</div>`;
+        box.innerHTML = `<div class="cg-edit-hint" style="margin:0;">لا توجد أقسام مسجلة في ${fl}. أضف الأقسام من "تحليل الطوابق بالأقسام".</div>`;
         return;
     }
     const alloc = item.deptAlloc || {};
@@ -5254,7 +5254,7 @@ function updateEditFurnitureAllocSum() {
     const qInp = document.querySelector(`.ef-floor-qty[data-floor="${selectedFurnitureFloor}"]`);
     const total = qInp ? (Number(qInp.value) || 0) : 0;
     const diff = total - sum;
-    el.innerHTML = `اتوزع <strong>${sum}</strong> من <strong>${total}</strong> في ${selectedFurnitureFloor}${diff > 0 ? ` — <b style="color:var(--warning)">لسه ${diff} مش متوزعين</b>` : (diff < 0 ? ` — <b style="color:var(--danger)">الموزع أكتر من العدد بـ ${-diff}</b>` : ' ✓')}`;
+    el.innerHTML = `وُزّع <strong>${sum}</strong> من <strong>${total}</strong> في ${selectedFurnitureFloor}${diff > 0 ? ` — <b style="color:var(--warning)">ما زال ${diff} غير موزعين</b>` : (diff < 0 ? ` — <b style="color:var(--danger)">الموزّع أكثر من العدد بـ ${-diff}</b>` : ' ✓')}`;
 }
 function saveEditFurnitureAlloc(item) {
     const inputs = document.querySelectorAll('.ef-alloc-qty');
@@ -6338,7 +6338,7 @@ function renderHqView() {
         const tr = document.createElement('tr');
         const hqLocked = true; // rows are read-only; editing goes through the edit window
         tr.className = 'cg-sheet-row';
-        if (!isViewer) { tr.classList.add('hq-row-click'); tr.title = currentLang === 'ar' ? 'دوس للتعديل' : 'Click to edit'; tr.onclick = () => openEditHqModal(item.id); }
+        if (!isViewer) { tr.classList.add('hq-row-click'); tr.title = currentLang === 'ar' ? 'اضغط للتعديل' : 'Click to edit'; tr.onclick = () => openEditHqModal(item.id); }
         tr.innerHTML = `
             <td style="text-align: center; white-space: nowrap;">
                 <span class="wbs-code-badge">${wbsCode}</span>
@@ -6708,7 +6708,7 @@ function updateSupplyCycleNote() {
     if (!el) return;
     const key = getCycleKeyForDate(d);
     el.textContent = currentLang === 'ar'
-        ? `التوريد ده هيتحسب في دورة: ${cycleShortLabel(key)} (${key}). المتبقي من الدورة اللي قبلها بيترحّل لوحده.`
+        ? `سيُحسب هذا التوريد في دورة: ${cycleShortLabel(key)} (${key}). المتبقي من الدورة السابقة يُرحّل تلقائياً.`
         : `This supply counts in the cycle: ${key}. What was left from the cycle before is carried over automatically.`;
 }
 // Supplies already registered (newest first), each can be cancelled
@@ -6723,7 +6723,7 @@ function renderSupplyLog() {
             <td style="text-align:center;">${sp.date || ''}</td><td style="font-weight:700;">${trText(item.name)}</td>
             <td style="text-align:center;font-weight:800;">${sp.qty}</td><td style="text-align:center;color:var(--text-muted);font-size:0.8rem;">${cycleShortLabel(getCycleKeyForDate(sp.date))}</td>
             <td style="text-align:center;">${currentUserRole === 'viewer' ? '' : `<button type="button" onclick="cancelSupply(${item.id}, ${sp.id})" class="btn btn-sm btn-danger">${isAr ? 'إلغاء' : 'Cancel'}</button>`}</td></tr>`).join('')
-        : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">${isAr ? 'مفيش توريدات مسجلة لسه' : 'No supplies yet'}</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">${isAr ? 'لا توجد توريدات مسجلة بعد' : 'No supplies yet'}</td></tr>`;
 }
 function cancelSupply(itemId, supplyId) {
     if (currentUserRole === 'viewer') return;
@@ -6840,7 +6840,7 @@ function renderCycleRangesList() {
     box.innerHTML = R.length ? R.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.35rem 0;border-bottom:1px solid var(--border-subtle);">
             <span style="font-weight:700;">${r.from} → ${r.to}</span>
             <button type="button" onclick="removeCycleRange('${r.from}')" class="btn btn-sm btn-secondary">${isAr ? 'رجّعها تلقائي' : 'Back to automatic'}</button></div>`).join('')
-        : `<div style="color:var(--text-muted);font-size:0.85rem;">${isAr ? 'مفيش دورات متعدلة بإيد. كل الدورات ماشية بيوم البداية اللي فوق.' : 'No hand-set cycles.'}</div>`;
+        : `<div style="color:var(--text-muted);font-size:0.85rem;">${isAr ? 'لا توجد دورات معدّلة يدوياً. كل الدورات تتبع يوم البداية المحدد أعلاه.' : 'No hand-set cycles.'}</div>`;
 }
 function cycleRangeChanged(msg) {
     persistState();
@@ -6851,21 +6851,21 @@ function cycleRangeChanged(msg) {
 function saveCycleRange() {
     const isAr = currentLang === 'ar';
     const from = ymdNorm(document.getElementById('cycle-edit-from').value), to = ymdNorm(document.getElementById('cycle-edit-to').value);
-    if (!from || !to || from > to) { showToast(isAr ? 'تاريخ البداية لازم يكون قبل تاريخ النهاية' : 'Start must be before end', 'warning'); return; }
+    if (!from || !to || from > to) { showToast(isAr ? 'يجب أن يكون تاريخ البداية قبل تاريخ النهاية' : 'Start must be before end', 'warning'); return; }
     setCycleRange(from, to);
     activeCycleKey = `${from} / ${to}`;
-    cycleRangeChanged(isAr ? `الدورة بقت من ${from} لـ ${to}` : 'Cycle dates saved');
+    cycleRangeChanged(isAr ? `أصبحت الدورة من ${from} إلى ${to}` : 'Cycle dates saved');
 }
 // Close the running cycle the day before `start` and begin a new cycle on `start`
 function startNewCycleFrom() {
     const isAr = currentLang === 'ar';
     const start = ymdNorm(document.getElementById('cycle-new-start').value);
-    if (!start) { showToast(isAr ? 'اختار تاريخ بداية الدورة الجديدة' : 'Pick the start date', 'warning'); return; }
+    if (!start) { showToast(isAr ? 'اختر تاريخ بداية الدورة الجديدة' : 'Pick the start date', 'warning'); return; }
     const prev = getCycleKeyForDate(ymdAddDays(start, -1));
     const prevFrom = cycleFromOfKey(prev);
     // the new cycle ends where the automatic cycles line up again (at least two weeks long); it can be edited after
     const end = autoCycleRange(ymdAddDays(start, 14))[1];
-    if (!confirm(isAr ? `هتتقفل الدورة اللي بدأت ${prevFrom} يوم ${ymdAddDays(start, -1)}، وتبدأ دورة جديدة من ${start} لـ ${end}. المتبقي بس هو اللي هيترحّل. موافق؟` : `Close the cycle on ${ymdAddDays(start, -1)} and start a new one on ${start}?`)) return;
+    if (!confirm(isAr ? `ستُغلق الدورة التي بدأت ${prevFrom} يوم ${ymdAddDays(start, -1)}، وتبدأ دورة جديدة من ${start} إلى ${end}. يُرحّل المتبقي فقط. هل توافق؟` : `Close the cycle on ${ymdAddDays(start, -1)} and start a new one on ${start}?`)) return;
     if (prevFrom < start) setCycleRange(prevFrom, ymdAddDays(start, -1));
     setCycleRange(start, end);
     activeCycleKey = `${start} / ${end}`;
@@ -7015,7 +7015,7 @@ function exportFloorsMatrixToCSVLegacy() {
 }
 
 function downloadCSV(content, filename) {
-    if (currentUserRole === 'viewer') { showToast(currentLang === 'ar' ? 'الحساب ده للعرض بس' : 'View-only account', 'warning'); return; }
+    if (currentUserRole === 'viewer') { showToast(currentLang === 'ar' ? 'هذا الحساب للعرض فقط' : 'View-only account', 'warning'); return; }
     // Every export now downloads a real branded Excel file (.xlsx) instead of plain CSV text
     cgCsvToXlsx(content, filename);
 }
@@ -7624,7 +7624,7 @@ function cgOfflineUnlock(email, pw) {
     if (overlay) overlay.style.setProperty('display', 'none', 'important');
     updateCloudStatusBadge('offline', 'Offline');
     try { renderAll(); } catch (e) { console.warn(e); }
-    showToast('فتح على البيانات اللي على الجهاز ده. السيرفر مابيردّش دلوقتي، وأول ما يرد المزامنة هتشتغل لوحدها.', 'warning');
+    showToast('فُتح على البيانات الموجودة على هذا الجهاز. الخادم لا يستجيب الآن، وستبدأ المزامنة تلقائياً عند استجابته.', 'warning');
     clearInterval(cgOfflineRetry);
     const a = cgAuth();
     const tryNow = () => {
@@ -7637,7 +7637,7 @@ function cgOfflineUnlock(email, pw) {
                 cgMgrSignedIn = true;
                 try { localStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH); } catch (e) {}
                 initCloudSync();
-                showToast('السيرفر رد ✓ المزامنة شغالة دلوقتي', 'success');
+                showToast('استجاب الخادم ✓ المزامنة تعمل الآن', 'success');
             })
             .catch(er => { const c = (er && er.code) || ''; if (c && c !== 'cg/timeout' && c !== 'auth/network-request-failed' && c !== 'auth/internal-error' && c !== 'auth/too-many-requests') { clearInterval(cgOfflineRetry); cgOfflineRetry = null; pw = ''; console.warn('offline retry stopped:', c); } });
     };
@@ -7649,11 +7649,11 @@ async function handleUnlockSubmit(e) {
     const emEl = document.getElementById('lock-email-input');
     const pwEl = document.getElementById('lock-password-input');
     const email = (emEl && emEl.value || '').trim(), pw = pwEl ? pwEl.value : '';
-    if (!email) { cgLockMsg('اكتب الإيميل.'); if (emEl) emEl.focus(); return false; }
-    if (!pw) { cgLockMsg('اكتب الباسورد.'); if (pwEl) pwEl.focus(); return false; }
+    if (!email) { cgLockMsg('اكتب البريد الإلكتروني.'); if (emEl) emEl.focus(); return false; }
+    if (!pw) { cgLockMsg('اكتب كلمة المرور.'); if (pwEl) pwEl.focus(); return false; }
     const a = cgAuth();
-    if (!a) { cgLockMsg('محتاج نت أول مرة علشان تدخل.'); return false; }
-    cgLockMsg('⏳ بيدخل…');
+    if (!a) { cgLockMsg('يحتاج إلى الإنترنت في المرة الأولى لتسجيل الدخول.'); return false; }
+    cgLockMsg('⏳ جارٍ الدخول…');
     const btn = document.getElementById('lock-submit-btn'); if (btn) btn.disabled = true;
     try {
         // 2 Dec 2026: never wait forever without a word (the button looked like it did nothing)
@@ -7666,14 +7666,14 @@ async function handleUnlockSubmit(e) {
         if (c === 'cg/timeout' || c === 'auth/network-request-failed' || c === 'auth/internal-error') {
             const off = await cgMgrLocalCheck(email, pw);
             if (off === true) { if (btn) btn.disabled = false; if (pwEl) pwEl.value = ''; cgOfflineUnlock(email, pw); return false; }
-            if (off === false) { cgLockMsg('الباسورد غلط.'); if (btn) btn.disabled = false; if (pwEl) pwEl.focus(); return false; }
+            if (off === false) { cgLockMsg('كلمة المرور غير صحيحة.'); if (btn) btn.disabled = false; if (pwEl) pwEl.focus(); return false; }
         }
-        cgLockMsg(c === 'auth/network-request-failed' ? 'مفيش نت. اتأكد من النت وجرّب تاني.'
-            : c === 'auth/too-many-requests' ? 'محاولات كتير غلط. استنى شوية وجرّب تاني.'
-            : c === 'auth/invalid-email' ? 'الإيميل مكتوب غلط.'
-            : c === 'cg/timeout' ? 'السيرفر مابيردّش. اتأكد من النت وجرّب تاني.'
-            : c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-login-credentials' ? 'الإيميل أو الباسورد غلط.'
-            : 'مش قادر يدخل. ابعت الكود ده: ' + (c || (er && er.message) || 'unknown'));
+        cgLockMsg(c === 'auth/network-request-failed' ? 'لا يوجد إنترنت. تأكد من الإنترنت وحاول مرة أخرى.'
+            : c === 'auth/too-many-requests' ? 'محاولات خاطئة كثيرة. انتظر قليلاً وحاول مرة أخرى.'
+            : c === 'auth/invalid-email' ? 'البريد الإلكتروني غير صحيح.'
+            : c === 'cg/timeout' ? 'الخادم لا يستجيب. تأكد من الإنترنت وحاول مرة أخرى.'
+            : c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-login-credentials' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+            : 'تعذّر الدخول. أرسل هذا الرمز: ' + (c || (er && er.message) || 'unknown'));
         if (btn) btn.disabled = false;
         if (pwEl) pwEl.focus();
         return false;
@@ -7687,7 +7687,7 @@ async function handleUnlockSubmit(e) {
         cgUnlockSession('admin');
     } catch (er) {
         console.error('unlock:', er);
-        cgLockMsg('الإيميل والباسورد صح، بس حصل خطأ وهو بيفتح البرنامج. ابعت الرسالة دي: ' + ((er && er.message) || er));
+        cgLockMsg('البريد وكلمة المرور صحيحان، لكن حدث خطأ أثناء فتح البرنامج. أرسل هذه الرسالة: ' + ((er && er.message) || er));
         return false;
     }
     try { cgMgrBioOffer('admin'); } catch (er) { console.warn('bio offer:', er); }
@@ -8067,8 +8067,8 @@ async function cgInvoicesPush() {
         }
         if (cgInvReady) cgInvIdbPut(custodyInvoicesMap).catch(() => {});
     } finally { cgInvPushing = false; }
-    if (skipped) showToast(currentLang === 'ar' ? `فيه ${skipped} فاتورة حجمها كبير جداً، فضلت على الجهاز ده بس` : `${skipped} invoice file(s) too large to share; kept on this device only`, 'warning');
-    if (failed) { showToast(currentLang === 'ar' ? 'تعذّر رفع صورة فاتورة دلوقتي، هتترفع لوحدها لما النت يرجع' : 'Could not upload an invoice now; it will retry automatically', 'warning'); cgInvSchedulePush(120000); }
+    if (skipped) showToast(currentLang === 'ar' ? `يوجد ${skipped} فاتورة حجمها كبير جداً، بقيت على هذا الجهاز فقط` : `${skipped} invoice file(s) too large to share; kept on this device only`, 'warning');
+    if (failed) { showToast(currentLang === 'ar' ? 'تعذّر رفع صورة الفاتورة الآن، وسترفع تلقائياً عند عودة الإنترنت' : 'Could not upload an invoice now; it will retry automatically', 'warning'); cgInvSchedulePush(120000); }
 }
 
 // Listen for invoices added/changed/deleted on other devices (only newer than what this device has seen)
@@ -8371,7 +8371,7 @@ function openShareModal() {
                 : `🔒 <b>User / Viewer Mode Link (Read-Only):</b><br>The recipient <b>cannot edit or delete any data</b>, view and print only (viewer PIN required).`;
         } else {
             qrWarning.innerHTML = currentLang === 'ar'
-                ? `🔒 <b>رابط البرنامج:</b><br>بيفتح شاشة الدخول. محدش يقدر يشوف البيانات غير بإيميل وباسورد حساب مدير المرافق.`
+                ? `🔒 <b>رابط البرنامج:</b><br>تفتح شاشة الدخول. لا يمكن لأحد رؤية البيانات إلا ببريد وكلمة مرور حساب مدير المرافق.`
                 : `👑 <b>Admin Mode Link (Full Control):</b><br>Scan QR code or share link. Admin password required.`;
         }
     }
@@ -8732,7 +8732,7 @@ function saveRoleSwitch() {
         const ok = pin && u && u.email ? a.signInWithEmailAndPassword(u.email, pin).then(() => true, () => false)
             : (cgBioId('mgr') ? cgBioVerify('mgr').catch(() => false) : Promise.resolve(false));
         ok.then(yes => {
-            if (!yes) { showToast(pin ? 'الباسورد غلط' : 'اكتب باسورد حسابك، أو أكّد بالبصمة', 'error'); if (pinInput) pinInput.focus(); return; }
+            if (!yes) { showToast(pin ? 'كلمة المرور غير صحيحة' : 'اكتب كلمة مرور حسابك، أو أكّد بالبصمة', 'error'); if (pinInput) pinInput.focus(); return; }
             cgRoleApply(targetRole);
         });
         return;
@@ -9521,12 +9521,12 @@ async function scanInvoiceFromPrinter(rowId) {
     if (currentUserRole === 'viewer') return;
     const isAr = currentLang === 'ar';
     if (IS_PHONE_DEVICE) {
-        showToast(isAr ? 'سكان الطابعة متاح من الكمبيوتر بس. هنفتحلك اختيار ملف بدلاً منه.' : 'Printer scan is only available on the office PC.', 'info');
+        showToast(isAr ? 'المسح الضوئي للطابعة متاح من الكمبيوتر فقط. سيُفتح لك اختيار ملف بدلاً منه.' : 'Printer scan is only available on the office PC.', 'info');
         triggerDirectRowFileAttach(rowId);
         return;
     }
     if (printerScanInProgress) {
-        showToast(isAr ? 'فيه سكان شغال دلوقتي، استنى لحد ما يخلص.' : 'A scan is already in progress.', 'info');
+        showToast(isAr ? 'يوجد مسح ضوئي جارٍ الآن، انتظر حتى ينتهي.' : 'A scan is already in progress.', 'info');
         return;
     }
 
@@ -9539,12 +9539,12 @@ async function scanInvoiceFromPrinter(rowId) {
         clearTimeout(t);
         scanners = st.ok ? (st.scanners || [{ id: '', name: st.scanner || 'Scanner' }]) : [];
     } catch (e) {
-        showToast(isAr ? 'سكان الطابعة بيشتغل لما تفتح البرنامج من أيقونة "Consultancy Group - إدارة المرافق" على سطح المكتب. اختار ملف الفاتورة بدلاً منه.' : 'Open the app from the desktop icon to use printer scan. Attach a file instead.', 'warning');
+        showToast(isAr ? 'يعمل المسح الضوئي للطابعة عند فتح البرنامج من أيقونة "Consultancy Group - إدارة المرافق" على سطح المكتب. اختر ملف الفاتورة بدلاً منه.' : 'Open the app from the desktop icon to use printer scan. Attach a file instead.', 'warning');
         triggerDirectRowFileAttach(rowId);
         return;
     }
     if (!scanners.length) {
-        showToast(isAr ? 'مش لاقي أي طابعة فيها سكانر متعرّفة على الكمبيوتر ده. اختار ملف الفاتورة بدلاً منه.' : 'No scanner found. Please attach a file instead.', 'warning');
+        showToast(isAr ? 'لا توجد طابعة بها ماسح ضوئي معرّفة على هذا الكمبيوتر. اختر ملف الفاتورة بدلاً منه.' : 'No scanner found. Please attach a file instead.', 'warning');
         triggerDirectRowFileAttach(rowId);
         return;
     }
@@ -9555,7 +9555,7 @@ async function scanInvoiceFromPrinter(rowId) {
 
     // 3) Scan: every page in the feeder, or one page from the glass.
     printerScanInProgress = true;
-    showToast(isAr ? `🖨️ جاري سحب الفاتورة من (${chosen.name})... استنى شوية لحد ما الورق يخلص.` : `Scanning from ${chosen.name}...`, 'info');
+    showToast(isAr ? `🖨️ جارٍ سحب الفاتورة من (${chosen.name})... انتظر قليلاً حتى ينتهي الورق.` : `Scanning from ${chosen.name}...`, 'info');
     try {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 600000);
@@ -9580,7 +9580,7 @@ async function scanInvoiceFromPrinter(rowId) {
             row = saveCustodyInvoiceDataUrl(rowId, dataUrl, mime, `printer_scan_${Date.now()}.${mime === 'application/pdf' ? 'pdf' : 'jpg'}`);
         } catch (storageErr) {
             delete custodyInvoicesMap[rowId];
-            showToast(isAr ? 'الفاتورة اتسحبت بس حجمها كبير ومساحة الحفظ في البرنامج اتملت. جرب تسحب صفحات أقل.' : 'Scanned, but the app storage is full. Try fewer pages.', 'warning');
+            showToast(isAr ? 'تم سحب الفاتورة لكن حجمها كبير ومساحة الحفظ في البرنامج ممتلئة. جرّب سحب صفحات أقل.' : 'Scanned, but the app storage is full. Try fewer pages.', 'warning');
             return;
         }
         if (!row) return;
@@ -9590,7 +9590,7 @@ async function scanInvoiceFromPrinter(rowId) {
     } catch (e) {
         const paperEmpty = String(e && e.message || '').includes('paper_empty');
         showToast(isAr
-            ? (paperEmpty ? 'مفيش ورق في الطابعة. حط الفاتورة في الفيدر أو على الزجاج وجرب تاني.' : 'السكان مانجحش. اتأكد إن الطابعة شغالة والورق جواها وجرب تاني، أو اختار ملف الفاتورة.')
+            ? (paperEmpty ? 'لا يوجد ورق في الطابعة. ضع الفاتورة في الفيدر أو على الزجاج وحاول مرة أخرى.' : 'فشل المسح الضوئي. تأكد أن الطابعة تعمل وبها ورق وحاول مرة أخرى، أو اختر ملف الفاتورة.')
             : 'Scan failed. Check the printer and try again.', 'warning');
     } finally {
         printerScanInProgress = false;
@@ -9617,7 +9617,7 @@ function choosePrinterScanner(scanners) {
                 <div style="font-weight:900; font-size:1.05rem; margin-bottom:0.8rem;">${isAr ? 'سحب الفاتورة من الطابعة' : 'Scan invoice from printer'}</div>
                 <div style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:0.8rem;">${options}</div>
                 <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.6;">
-                    ${isAr ? '📄 لو الفاتورة أكتر من ورقة: حطهم كلهم في الفيدر (اللي فوق) وهيتسحبوا كلهم في ملف واحد.<br>📄 لو ورقة واحدة: حطها في الفيدر أو على الزجاج.' : 'Several pages: put them all in the feeder. One page: feeder or glass.'}
+                    ${isAr ? '📄 إذا كانت الفاتورة أكثر من ورقة: ضعها كلها في الفيدر (في الأعلى) وستُسحب كلها في ملف واحد.<br>📄 لو ورقة واحدة: حطها في الفيدر أو على الزجاج.' : 'Several pages: put them all in the feeder. One page: feeder or glass.'}
                 </div>
                 <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
                     <button type="button" class="btn btn-secondary btn-sm" data-act="cancel">${isAr ? 'إلغاء' : 'Cancel'}</button>
@@ -9681,7 +9681,7 @@ function shareSingleCustodyRowByIdEmail(rowId) {
         a.href = inv.dataUrl;
         a.download = `${inv.name}.${ext}`;
         a.click();
-        showToast(currentLang === 'ar' ? `تم تجهيز ملف (${inv.name}.${ext}) لإرفاقه في الإيميل (للملفات التي تتعدى مساحة الواتساب)` : 'Invoice downloaded for email attachment', 'info');
+        showToast(currentLang === 'ar' ? `تم تجهيز ملف (${inv.name}.${ext}) لإرفاقه في البريد الإلكتروني (للملفات التي تتعدى مساحة الواتساب)` : 'Invoice downloaded for email attachment', 'info');
     }
 
     const subject = `المجموعة الإستشارية | فاتورة وحركة عهدة رقم #${row.serialNum} - ${row.desc}`;
@@ -9997,7 +9997,7 @@ async function startCustodyScannerCamera() {
         video.srcObject = custodyCameraStream;
         box.style.display = 'block';
     } catch (err) {
-        showToast(currentLang === 'ar' ? 'مفيش كاميرا شغالة على الجهاز ده. صوّر الفاتورة من الموبايل، أو اختار ملف الفاتورة.' : 'No camera available on this device. Attach a file instead.', 'warning');
+        showToast(currentLang === 'ar' ? 'لا توجد كاميرا تعمل على هذا الجهاز. صوّر الفاتورة من الهاتف، أو اختر ملف الفاتورة.' : 'No camera available on this device. Attach a file instead.', 'warning');
         document.getElementById('cust-inv-upload-input')?.click();
     }
 }
@@ -10073,7 +10073,7 @@ function removeCustodyInvoice() {
 // name with its number, then the invoice picture from the top of the page and as big as the page allows
 function printSingleCustodyInvoice() {
     const r = cgCustodyInvoicePrintArea(false);
-    if (r === 'none') { showToast('مفيش فاتورة مرفقة للبند ده. ارفقها الأول.', 'warning'); return; }
+    if (r === 'none') { showToast('لا توجد فاتورة مرفقة لهذا البند. أرفقها أولاً.', 'warning'); return; }
     if (r === 'pdf') { downloadCustodyInvoiceFile(); return; } // already a PDF
     if (r) safeWindowPrint(r); // the PDF is saved as «فاتورة عهدة رقم 370»
 }
@@ -10414,8 +10414,8 @@ function supPoDueClass(iso) {
 function supPoDueText(iso) {
     const n = daysUntil(iso);
     if (n < 0) return `متأخرة ${-n} يوم`;
-    if (n === 0) return 'النهارده';
-    if (n === 1) return 'بكره';
+    if (n === 0) return 'اليوم';
+    if (n === 1) return 'غداً';
     if (n === 2) return 'بعد يومين';
     return `بعد ${n} ${n <= 10 ? 'أيام' : 'يوم'}`;
 }
@@ -10458,7 +10458,7 @@ function renderSupplierPaymentReminders() {
     if (portalBox) {
         portalBox.innerHTML = due.length ? `
             <div class="portal-pay-rem" onclick="enterPortalSection('custody'); switchCustodySubtab('suppliers');">
-                🔔 عندك ${due.length} ${due.length === 1 ? 'دفعة مورد مستحقة' : 'دفعات موردين مستحقة'} خلال أسبوع — أقربها: ${esc(due[0].po.item)} ${fmtInstDate(due[0].inst.date)} (${supPoDueText(due[0].inst.date)})
+                🔔 لديك ${due.length} ${due.length === 1 ? 'دفعة مورد مستحقة' : 'دفعات موردين مستحقة'} خلال أسبوع — أقربها: ${esc(due[0].po.item)} ${fmtInstDate(due[0].inst.date)} (${supPoDueText(due[0].inst.date)})
                 <span>اضغط للعرض</span>
             </div>` : '';
     }
@@ -10493,17 +10493,17 @@ function renderSupPoInstallments() {
     const list = document.getElementById('sup-po-inst-list');
     if (!list) return;
     if (!supPoInstDraft.length) {
-        list.innerHTML = `<div class="inst-empty">لسه مفيش دفعات. اكتب عدد الدفعات وتاريخ أول دفعة واضغط "توزيع الدفعات"، أو أضف دفعة بدفعة.</div>`;
+        list.innerHTML = `<div class="inst-empty">لا توجد دفعات بعد. اكتب عدد الدفعات وتاريخ أول دفعة واضغط "توزيع الدفعات"، أو أضف دفعة بدفعة.</div>`;
     } else {
         list.innerHTML = `
-            <div class="inst-row inst-row-head"><span>#</span><span>تاريخ الدفعة</span><span>المبلغ (ج.م)</span><span>اتدفعت؟</span><span></span></div>
+            <div class="inst-row inst-row-head"><span>#</span><span>تاريخ الدفعة</span><span>المبلغ (ج.م)</span><span>مدفوعة؟</span><span></span></div>
             ${supPoInstDraft.map((it, i) => `
             <div class="inst-row ${it.paid ? 'is-paid' : supPoDueClass(it.date)}">
                 <span>${i + 1}</span>
                 <input type="date" class="form-control" value="${it.date || ''}" onchange="onSupPoInstChange(${i}, 'date', this.value)">
                 <input type="number" class="form-control" min="0" step="0.01" value="${it.amount ?? ''}" oninput="onSupPoInstChange(${i}, 'amount', this.value)">
                 <span class="inst-paid">
-                    <label><input type="checkbox" ${it.paid ? 'checked' : ''} onchange="onSupPoInstChange(${i}, 'paid', this.checked)"> ${it.paid ? 'مدفوعة' : 'لسه'}</label>
+                    <label><input type="checkbox" ${it.paid ? 'checked' : ''} onchange="onSupPoInstChange(${i}, 'paid', this.checked)"> ${it.paid ? 'مدفوعة' : 'لم يتم'}</label>
                     ${it.paid ? `<input type="date" class="form-control" title="تاريخ الدفع الفعلي" value="${it.paidOn || ''}" onchange="onSupPoInstChange(${i}, 'paidOn', this.value)">` : ''}
                 </span>
                 <button type="button" class="btn btn-sm btn-secondary" onclick="removeSupPoInstallment(${i})" title="حذف الدفعة">✖</button>
@@ -10526,7 +10526,7 @@ function generateSupPoInstallments() {
     const every = Math.max(1, parseInt(document.getElementById('sup-po-inst-every')?.value, 10) || 1);
     const first = document.getElementById('sup-po-inst-first')?.value;
     if (!first) { showToast('اكتب تاريخ أول دفعة الأول', 'warning'); return; }
-    if (supPoInstDraft.some(i => i.paid) && !confirm('فيه دفعات متسجلة إنها اتدفعت. إعادة التوزيع هتمسح الجدول الحالي. تكمل؟')) return;
+    if (supPoInstDraft.some(i => i.paid) && !confirm('توجد دفعات مسجلة كمدفوعة. إعادة التوزيع ستمسح الجدول الحالي. هل تريد المتابعة؟')) return;
     const base = Math.floor((total / count) * 100) / 100;
     supPoInstDraft = Array.from({ length: count }, (_, i) => ({
         date: addMonthsIso(first, i * every),
@@ -10741,7 +10741,7 @@ function saveSupplierPOItem() {
             return;
         }
         const instSum = +installments.reduce((s, i) => s + i.amount, 0).toFixed(2);
-        if (Math.abs(instSum - total) > 0.5 && !confirm(`مجموع الدفعات (${instSum.toLocaleString()}) مش مساوي لإجمالي الصفقة (${total.toLocaleString()}). تحفظ كده؟`)) return;
+        if (Math.abs(instSum - total) > 0.5 && !confirm(`مجموع الدفعات (${instSum.toLocaleString()}) لا يساوي إجمالي الصفقة (${total.toLocaleString()}). هل تريد الحفظ هكذا؟`)) return;
     }
 
     const editId = Number(document.getElementById('sup-po-edit-id')?.value) || 0;
@@ -10796,7 +10796,7 @@ function supplierSchemePrintText(po) {
         const insts = po.installments;
         const paid = insts.filter(i => i.paid).length;
         const next = insts.filter(i => !i.paid && i.date).sort((a, b) => a.date.localeCompare(b.date))[0];
-        return `دفعات ${paid}/${insts.length}${next ? `<div style="font-size:0.75rem;">الدفعة الجاية: ${next.date} (${Number(next.amount || 0).toLocaleString()})</div>` : ''}`;
+        return `دفعات ${paid}/${insts.length}${next ? `<div style="font-size:0.75rem;">الدفعة القادمة: ${next.date} (${Number(next.amount || 0).toLocaleString()})</div>` : ''}`;
     }
     return po.scheme || '—';
 }
@@ -11161,11 +11161,11 @@ function deptCell(t) {
     const tag = t.fromAsset ? '<span class="dept-from-asset" title="الرقم مقروء من جرد أصول الشركة">من الجرد</span>' : '';
     // No required number set (e.g. a buffet item): just show what is there, never "من 0"
     if (!t.need) return `<span class="dept-cell-num">${t.have}</span><span class="dept-cell-sub">الحالي</span>${tag}`;
-    const num = t.counted ? t.have : '<span style="color: var(--text-muted);" title="لسه ماتعدّش">؟</span>';
+    const num = t.counted ? t.have : '<span style="color: var(--text-muted);" title="لم يُعدّ بعد">؟</span>';
     const sub = t.short ? `من ${t.need} · <b class="dept-short-inline">ناقص ${t.short}</b>` : (t.counted ? `من ${t.need} ✓` : `المفروض ${t.need}`);
     return `<span class="dept-cell-num">${num}</span><span class="dept-cell-sub">${sub}</span>${tag}`;
 }
-// "محتاج شراء" spelled out per item, e.g. "كرسي 2 · لوكر 3" (one department, or a whole floor)
+// "مطلوب شراؤه" spelled out per item, e.g. "كرسي 2 · لوكر 3" (one department, or a whole floor)
 function deptShortMap(d, depts) {
     const map = {};
     (d ? [d] : (depts || [])).forEach(x => (x.items || []).forEach(it => { const s = deptItemShort(x, it); if (s) map[it.name] = (map[it.name] || 0) + s; }));
@@ -11187,7 +11187,7 @@ function deptVacantHtml(d) {
     const c = deptContract(d);
     const extra = '';
     if (v === null) return `<span class="dept-hn">؟ / ${c || '—'}</span>${extra}`;
-    const tail = v > 0 ? `<div class="dept-sub">فاضي ${v} للتعاقد</div>` : (v < 0 ? `<div class="dept-short">زيادة ${-v} موظف عن المكاتب</div>` : '<div class="dept-sub">مكتمل</div>');
+    const tail = v > 0 ? `<div class="dept-sub">فارغ ${v} للتعاقد</div>` : (v < 0 ? `<div class="dept-short">زيادة ${-v} موظف عن المكاتب</div>` : '<div class="dept-sub">مكتمل</div>');
     return `<span class="dept-hn">${d.staff} / ${c}</span>${tail}${extra}`;
 }
 function getDeptBuyList() {
@@ -11216,13 +11216,13 @@ function renderDeptsView() {
         <div><span>المكاتب الحالية</span><b>${desks.have} <small>من ${desks.need}</small></b></div>
         <div><span>الكراسي الحالية</span><b>${chairs.have} <small>من ${chairs.need}</small></b></div>
         <div><span>اللوكرات الحالية</span><b>${lockers.have} <small>من ${lockers.need}</small></b></div>
-        <div><span>أقسام لسه ماتعدّتش</span><b>${notCounted}</b></div>`;
+        <div><span>أقسام لم تُعدّ بعد</span><b>${notCounted}</b></div>`;
 
     // What to buy
     const buy = getDeptBuyList();
     document.getElementById('depts-buy').innerHTML = buy.length
-        ? `<div class="depts-buy-title">محتاج يتشترى (الناقص في كل الأقسام)</div><div class="depts-buy-list">${buy.map(([n, q]) => `<span class="depts-buy-chip">${escHtml(n)}: <b>${q}</b></span>`).join('')}</div>`
-        : `<div class="depts-buy-title">محتاج يتشترى</div><div class="cg-edit-hint" style="margin:0;">مفيش نواقص لحد دلوقتي. اكتب "الموجود فعلاً" في كل قسم علشان البرنامج يحسب الناقص.</div>`;
+        ? `<div class="depts-buy-title">مطلوب شراؤه (الناقص في كل الأقسام)</div><div class="depts-buy-list">${buy.map(([n, q]) => `<span class="depts-buy-chip">${escHtml(n)}: <b>${q}</b></span>`).join('')}</div>`
+        : `<div class="depts-buy-title">مطلوب شراؤه</div><div class="cg-edit-hint" style="margin:0;">لا توجد نواقص حتى الآن. اكتب "الموجود فعلاً" في كل قسم ليحسب البرنامج الناقص.</div>`;
 
     // One block per floor
     wrap.innerHTML = DEPT_FLOORS.map(fl => {
@@ -11233,8 +11233,8 @@ function renderDeptsView() {
         // Every office item used on this floor gets its own column
         const itemCols = deptItemColumns(depts);
         const buffetCols = deptItemColumns(buffets);
-        const nameCell = (d, span) => `<td class="dept-l-name" rowspan="${span || 1}"><strong>${escHtml(d.name)}</strong>${d.group ? `<div class="dept-sub">${currentLang === 'en' ? 'Under: ' : 'تابع: '}${escHtml(d.group)}</div>` : ''}${d.notes ? `<div class="dept-sub">${escHtml(d.notes)}</div>` : ''}${isViewer ? '' : `<button type="button" class="btn btn-sm btn-secondary dept-edit-btn no-print" onclick="event.stopPropagation(); openDeptModal(${d.id})"><i data-lucide="pencil" style="width:12px;height:12px;"></i> تعديل المحتويات</button><span class="dept-move no-print"><button type="button" class="btn btn-sm btn-secondary" title="لأعلى" onclick="event.stopPropagation(); moveDept(${d.id}, -1)">▲</button><button type="button" class="btn btn-sm btn-secondary" title="لأسفل" onclick="event.stopPropagation(); moveDept(${d.id}, 1)">▼</button></span>`}<button type="button" class="btn btn-sm cg-dl dept-pdf-btn no-print" onclick="event.stopPropagation(); printDeptsReport({ deptId: ${d.id} })" title="PDF للجزء ده بس"><b class="cg-dl-arrow">⬇</b> PDF</button></td>`;
-        const head = (first, withOffices) => `<thead><tr><th class="dept-l-name">${first}</th>${withOffices ? '<th class="dept-l-off">إجمالي المكاتب<br><small>المتفق عليه</small></th>' : ''}<th class="dept-l-item">الغرض</th><th class="dept-l-num">العدد المطلوب</th><th class="dept-l-num">الموجود حالياً</th><th class="dept-l-num">محتاج شراء</th></tr></thead>`;
+        const nameCell = (d, span) => `<td class="dept-l-name" rowspan="${span || 1}"><strong>${escHtml(d.name)}</strong>${d.group ? `<div class="dept-sub">${currentLang === 'en' ? 'Under: ' : 'تابع: '}${escHtml(d.group)}</div>` : ''}${d.notes ? `<div class="dept-sub">${escHtml(d.notes)}</div>` : ''}${isViewer ? '' : `<button type="button" class="btn btn-sm btn-secondary dept-edit-btn no-print" onclick="event.stopPropagation(); openDeptModal(${d.id})"><i data-lucide="pencil" style="width:12px;height:12px;"></i> تعديل المحتويات</button><span class="dept-move no-print"><button type="button" class="btn btn-sm btn-secondary" title="لأعلى" onclick="event.stopPropagation(); moveDept(${d.id}, -1)">▲</button><button type="button" class="btn btn-sm btn-secondary" title="لأسفل" onclick="event.stopPropagation(); moveDept(${d.id}, 1)">▼</button></span>`}<button type="button" class="btn btn-sm cg-dl dept-pdf-btn no-print" onclick="event.stopPropagation(); printDeptsReport({ deptId: ${d.id} })" title="PDF لهذا الجزء فقط"><b class="cg-dl-arrow">⬇</b> PDF</button></td>`;
+        const head = (first, withOffices) => `<thead><tr><th class="dept-l-name">${first}</th>${withOffices ? '<th class="dept-l-off">إجمالي المكاتب<br><small>المتفق عليه</small></th>' : ''}<th class="dept-l-item">الغرض</th><th class="dept-l-num">العدد المطلوب</th><th class="dept-l-num">الموجود حالياً</th><th class="dept-l-num">مطلوب شراؤه</th></tr></thead>`;
         const foot = (label, list, withOffices) => { const t = deptListTotals(list); return `<tfoot><tr><th class="dept-l-name">${label}</th>${withOffices ? `<th class="dept-l-off">${flOffices}</th>` : ''}<th class="dept-l-item">${deptShortListHtml(null, list)}</th><th class="dept-l-num">${t.need}</th><th class="dept-l-num">${t.have}</th><th class="dept-l-num">${t.short ? `<b class="dept-short-inline">${t.short}</b>` : '0'}</th></tr></tfoot>`; };
         const buffetSection = buffets.length ? `
             <div class="dept-sub-head"><span class="dept-sub-title">البوفيه</span></div>
@@ -11248,14 +11248,14 @@ function renderDeptsView() {
             <div class="dept-floor-head">
                 <h3>${fl}</h3>
                 <span>${depts.length} قسم · ${flOffices} مكتب</span>
-                ${all.length ? `<button type="button" class="btn cg-dl btn-sm" onclick="printDeptsReport({ floor: '${fl}' })" title="PDF للدور ده بس"><span><b class="cg-dl-arrow">⬇</b> PDF ${fl}</span></button>` : ''}
+                ${all.length ? `<button type="button" class="btn cg-dl btn-sm" onclick="printDeptsReport({ floor: '${fl}' })" title="PDF لهذا الدور فقط"><span><b class="cg-dl-arrow">⬇</b> PDF ${fl}</span></button>` : ''}
                 ${isViewer ? '' : `<button type="button" class="btn btn-secondary btn-sm" onclick="openDeptModal(null, '${fl}')">+ قسم</button><button type="button" class="btn btn-secondary btn-sm" onclick="openDeptModal(null, '${fl}', 'buffet')">+ بوفيه</button>`}
             </div>
             ${buffets.length ? '<div class="dept-sub-head"><span class="dept-sub-title">المكاتب والأقسام</span></div>' : ''}
             <div class="table-responsive">
                 <table class="data-table dept-table dept-list-table">
                     ${head('القسم / المكتب', true)}
-                    <tbody>${depts.length ? deptListRowsHtml(depts, true, isViewer, nameCell) : `<tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 1rem;">مفيش أقسام في الدور ده</td></tr>`}</tbody>
+                    <tbody>${depts.length ? deptListRowsHtml(depts, true, isViewer, nameCell) : `<tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 1rem;">لا توجد أقسام في هذا الدور</td></tr>`}</tbody>
                     ${depts.length ? foot(`إجمالي ${fl}`, depts, true) : ''}
                 </table>
             </div>
@@ -11270,15 +11270,15 @@ function deptListRowsHtml(list, withOffices, isViewer, nameCell) {
     return list.map(d => {
         const items = (d.items || []).filter(it => it.name);
         const n = Math.max(items.length, 1);
-        const attrs = isViewer ? 'class="dept-first"' : `class="dept-row dept-first" onclick="openDeptModal(${d.id})" title="دوس للتعديل"`;
-        const attrs2 = isViewer ? '' : `class="dept-row" onclick="openDeptModal(${d.id})" title="دوس للتعديل"`;
-        const head = `${nameCell(d, n)}${withOffices ? `<td rowspan="${n}" class="dept-l-off">${Number(d.offices) || '<span style="color: var(--text-muted);" title="العدد لسه ماتحددش">—</span>'}</td>` : ''}`;
-        if (!items.length) return `<tr ${attrs}>${head}<td colspan="4" style="text-align:center; color: var(--text-muted);">مفيش محتويات لسه</td></tr>`;
+        const attrs = isViewer ? 'class="dept-first"' : `class="dept-row dept-first" onclick="openDeptModal(${d.id})" title="اضغط للتعديل"`;
+        const attrs2 = isViewer ? '' : `class="dept-row" onclick="openDeptModal(${d.id})" title="اضغط للتعديل"`;
+        const head = `${nameCell(d, n)}${withOffices ? `<td rowspan="${n}" class="dept-l-off">${Number(d.offices) || '<span style="color: var(--text-muted);" title="لم يُحدد العدد بعد">—</span>'}</td>` : ''}`;
+        if (!items.length) return `<tr ${attrs}>${head}<td colspan="4" style="text-align:center; color: var(--text-muted);">لا توجد محتويات بعد</td></tr>`;
         return items.map((it, k) => {
             const need = deptItemNeed(d, it);
             const h = deptItemHaveInfo(d, it);
             const s = deptItemShort(d, it);
-            const have = h ? `${h.src !== 'manual' ? `<span title="الرقم مقروء من جرد أصول الشركة">${h.have}</span>` : h.have}` : '<span style="color: var(--text-muted);" title="لسه ماتعدّش">؟</span>';
+            const have = h ? `${h.src !== 'manual' ? `<span title="الرقم مقروء من جرد أصول الشركة">${h.have}</span>` : h.have}` : '<span style="color: var(--text-muted);" title="لم يُعدّ بعد">؟</span>';
             const short = s === null ? '<span style="color: var(--text-muted);">—</span>' : (s ? `<b class="dept-short-inline">${s}</b>` : '<span style="color: var(--text-muted);">0</span>');
             return `<tr ${k === 0 ? attrs : attrs2}>${k === 0 ? head : ''}<td class="dept-l-item">${escHtml(it.name)}</td><td class="dept-l-num">${need}</td><td class="dept-l-num">${have}</td><td class="dept-l-num">${short}</td></tr>`;
         }).join('');
@@ -11451,9 +11451,9 @@ function drawDeptItemsDraft() {
     const body = document.getElementById('dept-items-body');
     if (!body) return;
     body.innerHTML = deptItemsDraft.map((it, i) => `<tr>
-            <td><input type="text" class="form-control di-name" list="dept-item-names" value="${escHtml(it.name)}" placeholder="اكتب اسم أي غرض أو اختار" title="اكتب أي اسم (مثلاً ترابيزة مدورة) أو اختار من القايمة" style="min-width:190px;"><input type="hidden" class="di-per" value="${it.per}"></td>
-            <td class="di-need" style="text-align:center;"><div class="elec-new"><input type="number" class="form-control di-need-in ${deptItemNeedIsManual(it) ? 'is-manual' : ''}" min="0" step="1" data-manual="${deptItemNeedIsManual(it) ? '1' : ''}" value="${deptItemNeedIsManual(it) ? it.need : ''}" oninput="onDeptNeedInput(this)" style="width:80px; text-align:center; font-weight:800;" title="اكتب العدد المطلوب بنفسك، أو سيبه للحساب"><button type="button" class="cg-x di-need-reset" title="رجّعه للحساب (المكاتب × لكل مكتب)" onclick="resetDeptNeed(${i})">↺</button></div></td>
-            <td><input type="number" class="form-control di-have" min="0" value="${isUncounted(it.have) ? '' : it.have}" placeholder="${(() => { const cur = deptLayout.find(x => x.id === Number(document.getElementById('dept-id').value)); const h = cur && it.name ? deptItemHaveInfo(cur, { name: it.name, have: null }) : null; return h ? `${h.have} من الجرد` : '؟'; })()}" title="سيبه فاضي علشان يتقري من جرد الأصول، أو اكتب الرقم بنفسك" oninput="renderDeptItemsDraft()" style="width:100px; text-align:center;"></td>
+            <td><input type="text" class="form-control di-name" list="dept-item-names" value="${escHtml(it.name)}" placeholder="اكتب اسم أي غرض أو اختر" title="اكتب أي اسم (مثلاً طاولة مستديرة) أو اختر من القائمة" style="min-width:190px;"><input type="hidden" class="di-per" value="${it.per}"></td>
+            <td class="di-need" style="text-align:center;"><div class="elec-new"><input type="number" class="form-control di-need-in ${deptItemNeedIsManual(it) ? 'is-manual' : ''}" min="0" step="1" data-manual="${deptItemNeedIsManual(it) ? '1' : ''}" value="${deptItemNeedIsManual(it) ? it.need : ''}" oninput="onDeptNeedInput(this)" style="width:80px; text-align:center; font-weight:800;" title="اكتب العدد المطلوب بنفسك، أو اتركه للحساب"><button type="button" class="cg-x di-need-reset" title="رجّعه للحساب (المكاتب × لكل مكتب)" onclick="resetDeptNeed(${i})">↺</button></div></td>
+            <td><input type="number" class="form-control di-have" min="0" value="${isUncounted(it.have) ? '' : it.have}" placeholder="${(() => { const cur = deptLayout.find(x => x.id === Number(document.getElementById('dept-id').value)); const h = cur && it.name ? deptItemHaveInfo(cur, { name: it.name, have: null }) : null; return h ? `${h.have} من الجرد` : '؟'; })()}" title="اتركه فارغاً ليُقرأ من جرد الأصول، أو اكتب الرقم بنفسك" oninput="renderDeptItemsDraft()" style="width:100px; text-align:center;"></td>
             <td class="di-short" style="text-align:center;"></td>
             <td><button type="button" class="btn btn-sm btn-danger-outline" onclick="removeDeptItemDraft(${i})">✖</button></td>
         </tr>`).join('');
@@ -11534,7 +11534,7 @@ function deleteDept() {
 
 function exportDeptsToCSVLegacy() {
     const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
-    let csv = '﻿' + ['الدور', 'القسم / المكتب', 'تابع لقسم', 'إجمالي مكاتب القسم', 'الموظفين الموجودين', 'مكاتب فاضية للتعاقد', 'الغرض', 'لكل مكتب', 'المطلوب', 'الموجود فعلاً', 'محتاج شراء', 'ملاحظات'].map(q).join(',') + '\n';
+    let csv = '﻿' + ['الدور', 'القسم / المكتب', 'تابع لقسم', 'إجمالي مكاتب القسم', 'الموظفين الموجودين', 'مكاتب فارغة للتعاقد', 'الغرض', 'لكل مكتب', 'المطلوب', 'الموجود فعلاً', 'مطلوب شراؤه', 'ملاحظات'].map(q).join(',') + '\n';
     DEPT_FLOORS.forEach(fl => deptLayout.filter(d => d.floor === fl).forEach(d => {
         const items = (d.items || []).length ? d.items : [{ name: '', per: '', have: null }];
         items.forEach(it => {
@@ -11542,7 +11542,7 @@ function exportDeptsToCSVLegacy() {
             csv += [fl, d.name, d.group || '', Number(d.offices) || 0, isUncounted(d.staff) ? '' : d.staff, deptVacant(d) === null ? '' : deptVacant(d), it.name, it.per, it.name ? deptItemNeed(d, it) : '', isUncounted(it.have) ? 'لم يُعد' : it.have, s === null ? '' : s, d.notes || ''].map(q).join(',') + '\n';
         });
     }));
-    csv += '\n' + q('محتاج يتشترى') + '\n';
+    csv += '\n' + q('مطلوب شراؤه') + '\n';
     getDeptBuyList().forEach(([n, c]) => { csv += [n, c].map(q).join(',') + '\n'; });
     downloadCSV(csv, `تحليل_الطوابق_بالأقسام_${localTodayStr()}.csv`);
 }
@@ -11561,13 +11561,13 @@ function printDeptsReportLegacy() {
         depts.forEach(d => {
             const shortAll = (d.items || []).reduce((s, it) => s + (deptItemShort(d, it) || 0), 0);
             const vac = deptVacant(d);
-            body += `<tr><td style="text-align:right !important; font-size:0.78rem !important;">${escHtml(d.name)}${d.notes ? ` <small>(${escHtml(d.notes)})</small>` : ''}</td><td style="${cellStyle}">${Number(d.offices) || '—'}</td><td style="${cellStyle}">${isUncounted(d.staff) ? '؟' : d.staff} / ${deptContract(d)}${vac ? ` (فاضي ${vac})` : ''}</td>${cols.map(n => `<td style="${cellStyle}">${deptItemCellText(d, n)}</td>`).join('')}<td style="${cellStyle}">${shortAll || '—'}</td></tr>`;
+            body += `<tr><td style="text-align:right !important; font-size:0.78rem !important;">${escHtml(d.name)}${d.notes ? ` <small>(${escHtml(d.notes)})</small>` : ''}</td><td style="${cellStyle}">${Number(d.offices) || '—'}</td><td style="${cellStyle}">${isUncounted(d.staff) ? '؟' : d.staff} / ${deptContract(d)}${vac ? ` (فارغ ${vac})` : ''}</td>${cols.map(n => `<td style="${cellStyle}">${deptItemCellText(d, n)}</td>`).join('')}<td style="${cellStyle}">${shortAll || '—'}</td></tr>`;
         });
     });
     const buy = getDeptBuyList();
-    const foot = `<tr><th colspan="${N}" style="text-align:right !important;">محتاج يتشترى: ${buy.length ? buy.map(([n, q]) => `${escHtml(n)} ${q}`).join(' · ') : 'لا يوجد'}</th></tr>`;
+    const foot = `<tr><th colspan="${N}" style="text-align:right !important;">مطلوب شراؤه: ${buy.length ? buy.map(([n, q]) => `${escHtml(n)} ${q}`).join(' · ') : 'لا يوجد'}</th></tr>`;
     const hs = 'text-align:center; font-size:0.72rem !important;';
-    const head = `<tr><th style="font-size:0.74rem !important;">القسم / المكتب</th><th style="${hs}">إجمالي المكاتب</th><th style="${hs}">الموظفين (موجود/المكاتب)</th>${cols.map(n => `<th style="${hs}">${escHtml(n)}<br><small>موجود/مطلوب</small></th>`).join('')}<th style="${hs}">محتاج شراء</th></tr>`;
+    const head = `<tr><th style="font-size:0.74rem !important;">القسم / المكتب</th><th style="${hs}">إجمالي المكاتب</th><th style="${hs}">الموظفين (موجود/المكاتب)</th>${cols.map(n => `<th style="${hs}">${escHtml(n)}<br><small>موجود/مطلوب</small></th>`).join('')}<th style="${hs}">مطلوب شراؤه</th></tr>`;
     printCgTable('تحليل الطوابق بالأقسام', `${isAr ? 'تاريخ التقرير:' : 'Date:'} ${getFormattedTodayDate(isAr)}`, N, head, body, foot);
 }
 
@@ -11590,7 +11590,7 @@ function shareDeptsWhatsApp() {
     });
     const buy = getDeptBuyList();
     lines.push('--------------------------------');
-    lines.push(`*محتاج يتشترى:* ${buy.length ? buy.map(([n, q]) => `${n} ${q}`).join('، ') : 'لا يوجد'}`);
+    lines.push(`*مطلوب شراؤه:* ${buy.length ? buy.map(([n, q]) => `${n} ${q}`).join('، ') : 'لا يوجد'}`);
     lines.push(`رابط للاطلاع فقط (بدون تعديل): ${getShareableUrl('viewer')}`);
     window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
 }
@@ -11676,15 +11676,15 @@ function renderElecView() {
     if (badge) {
         const show = due && due.left <= 2;
         badge.style.display = show ? '' : 'none';
-        if (show) badge.textContent = due.left < 0 ? 'متأخر' : (due.left === 0 ? 'النهارده' : `بعد ${due.left}`);
+        if (show) badge.textContent = due.left < 0 ? 'متأخر' : (due.left === 0 ? 'اليوم' : `بعد ${due.left}`);
     }
     const dueEl = document.getElementById('elec-due');
     if (dueEl) {
-        if (!due) dueEl.innerHTML = `<span>الشحن كل ${ELEC_EVERY_DAYS} يوم. احفظ أول شحنة علشان البرنامج يحسب ميعاد الشحنة الجاية.</span>`;
+        if (!due) dueEl.innerHTML = `<span>الشحن كل ${ELEC_EVERY_DAYS} يوم. احفظ أول شحنة ليحسب البرنامج موعد الشحنة القادمة.</span>`;
         else {
             const cls = due.left < 0 ? 'bad' : (due.left <= 2 ? 'warn' : '');
-            const txt = due.left < 0 ? `متأخرة ${-due.left} يوم` : (due.left === 0 ? 'النهارده' : `فاضل ${due.left} يوم`);
-            dueEl.innerHTML = `<span>آخر شحنة: <b>${due.last}</b></span><span>الشحنة الجاية (كل ${ELEC_EVERY_DAYS} يوم): <b class="${cls}">${due.next} — ${txt}</b></span>`;
+            const txt = due.left < 0 ? `متأخرة ${-due.left} يوم` : (due.left === 0 ? 'اليوم' : `متبقٍ ${due.left} يوم`);
+            dueEl.innerHTML = `<span>آخر شحنة: <b>${due.last}</b></span><span>الشحنة القادمة (كل ${ELEC_EVERY_DAYS} يوم): <b class="${cls}">${due.next} — ${txt}</b></span>`;
         }
     }
 
@@ -11712,7 +11712,7 @@ function renderElecView() {
                 <td style="text-align:center;">${ro ? elecMoney2(r.debt) : `<input type="number" class="form-control elec-in" step="0.01" min="0" value="${r.debt === '' || r.debt === null ? '' : r.debt}" oninput="updateElecRow(${i}, 'debt', this.value)">`}</td>
                 <td class="admin-only" style="text-align:center;"><button type="button" class="btn btn-sm btn-danger-outline" title="حذف العداد" onclick="removeElecMeter(${m.id})">✖</button></td>
             </tr>`;
-        }).join('') || `<tr><td colspan="8" style="text-align:center; color: var(--text-muted); padding: 1rem;">مفيش عدادات. دوس "+ عداد".</td></tr>`;
+        }).join('') || `<tr><td colspan="8" style="text-align:center; color: var(--text-muted); padding: 1rem;">لا توجد عدادات. اضغط "+ عداد".</td></tr>`;
     }
     refreshElecComputed();
     renderElecHistory();
@@ -11728,7 +11728,7 @@ function refreshElecComputed() {
             const ae = document.activeElement;
             if (!(ae && ae.id === `elec-new-in-${r.idx}`)) {
                 nc.innerHTML = ro ? `<b>${elecMoney(r.newBal)}</b>` :
-                    `<div class="elec-new"><input type="number" id="elec-new-in-${r.idx}" class="form-control elec-in ${r.manual ? 'is-manual' : ''}" step="0.01" value="${r.newBal}" oninput="updateElecRow(${r.idx}, 'manualNew', this.value)" title="${r.manual ? `مكتوب بالإيد (الحساب: ${elecMoney(r.auto)})` : 'محسوب لوحده'}">${r.manual ? `<button type="button" class="cg-x" title="رجّعه للحساب (${elecMoney(r.auto)})" onclick="updateElecRow(${r.idx}, 'manualNew', ''); renderElecView();">↺</button>` : ''}</div>`;
+                    `<div class="elec-new"><input type="number" id="elec-new-in-${r.idx}" class="form-control elec-in ${r.manual ? 'is-manual' : ''}" step="0.01" value="${r.newBal}" oninput="updateElecRow(${r.idx}, 'manualNew', this.value)" title="${r.manual ? `مكتوب بالإيد (الحساب: ${elecMoney(r.auto)})` : 'يُحسب تلقائياً'}">${r.manual ? `<button type="button" class="cg-x" title="رجّعه للحساب (${elecMoney(r.auto)})" onclick="updateElecRow(${r.idx}, 'manualNew', ''); renderElecView();">↺</button>` : ''}</div>`;
             }
         }
         const tc = document.getElementById(`elec-total-${r.idx}`);
@@ -11784,7 +11784,7 @@ function addElecMeter() {
 function removeElecMeter(id) {
     if (currentUserRole === 'viewer') return;
     const m = elecData.meters.find(x => x.id === id);
-    if (!m || !confirm(`حذف عداد ${m.floor} (${m.meter || 'بدون رقم'}) من الشيت؟ الشحنات المحفوظة قبل كده مش هتتأثر.`)) return;
+    if (!m || !confirm(`حذف عداد ${m.floor} (${m.meter || 'بدون رقم'}) من الملف؟ الشحنات المحفوظة سابقاً لن تتأثر.`)) return;
     elecData.meters = elecData.meters.filter(x => x.id !== id);
     elecData.draft.rows = elecData.draft.rows.filter(r => r.meterId !== id);
     saveElecLocal();
@@ -11808,9 +11808,9 @@ function snapshotElecDraft() {
 function saveElecCharge() {
     if (currentUserRole === 'viewer') return;
     const d = elecData.draft;
-    if (!d.rows.length) { showToast('مفيش عدادات في الشيت', 'warning'); return; }
+    if (!d.rows.length) { showToast('لا توجد عدادات في الملف', 'warning'); return; }
     if (d.rows.some(r => r.current === '' || r.current === null)) {
-        if (!confirm('فيه عداد رصيده الحالي فاضي (هيتحسب صفر). تكمل الحفظ؟')) return;
+        if (!confirm('يوجد عداد رصيده الحالي فارغ (سيُحسب صفراً). هل تريد متابعة الحفظ؟')) return;
     }
     const snap = snapshotElecDraft();
     if (!elecData.history) elecData.history = [];
@@ -11819,7 +11819,7 @@ function saveElecCharge() {
     elecData.history.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     d.id = snap.id;
     persistState();
-    showToast(`تم حفظ شحنة ${snap.date}. الشحنة الجاية ${elecAddDays(snap.date, ELEC_EVERY_DAYS)}`, 'success');
+    showToast(`تم حفظ شحنة ${snap.date}. الشحنة القادمة ${elecAddDays(snap.date, ELEC_EVERY_DAYS)}`, 'success');
 }
 function newElecCharge() {
     if (currentUserRole === 'viewer') return;
@@ -11834,7 +11834,7 @@ function newElecCharge() {
     };
     saveElecLocal();
     renderElecView();
-    showToast('شحنة جديدة: اكتب رصيد الكارت الحالي لكل عداد، وعدّل المديونية لو اتغيرت', 'info');
+    showToast('شحنة جديدة: اكتب رصيد الكارت الحالي لكل عداد، وعدّل المديونية إن تغيّرت', 'info');
 }
 function openElecCharge(id) {
     const h = (elecData.history || []).find(x => x.id === id);
@@ -11864,7 +11864,7 @@ function renderElecHistory() {
     tb.innerHTML = list.map(h => {
         const c = computeElec(h, h.rows.map(r => ({ id: r.meterId, floor: r.floor, meter: r.meter })));
         const active = elecData.draft && elecData.draft.id === h.id;
-        return `<tr class="cg-sheet-row ${active ? 'elec-active' : ''}" onclick="openElecCharge(${h.id})" title="دوس لعرضها أو تعديلها">
+        return `<tr class="cg-sheet-row ${active ? 'elec-active' : ''}" onclick="openElecCharge(${h.id})" title="اضغط للعرض أو التعديل">
             <td style="font-weight:700;">${h.date}${active ? ' <span class="badge badge-secondary">معروضة</span>' : ''}</td>
             <td style="text-align:center;">${elecMoney2(c.totalCharge)}</td>
             <td style="text-align:center;">${elecMoney2(c.totalDebt)}</td>
@@ -11875,7 +11875,7 @@ function renderElecHistory() {
                 ${ro ? '' : `<button type="button" class="btn btn-sm btn-danger" onclick="deleteElecCharge(${h.id})" title="حذف"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>`}
             </td>
         </tr>`;
-    }).join('') || `<tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 1rem;">لسه مفيش شحنات محفوظة</td></tr>`;
+    }).join('') || `<tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 1rem;">لا توجد شحنات محفوظة بعد</td></tr>`;
     if (window.lucide) window.lucide.createIcons();
 }
 
@@ -11916,7 +11916,7 @@ function printElecCharge(historyId) {
     printArea.innerHTML = `
         <div class="voucher-print-container elec-print" dir="rtl">
             ${buildCenteredPrintHeader('بيان شحن عدادات الكهرباء للأدوار', '')}
-            <div class="elec-meta"><div><span>تاريخ الشحن</span><b class="en">${charge.date || elecToday()}</b></div><div><span>الإجمالي المطلوب لكل عداد</span><b class="en">${elecMoney(c.target)} ج.م</b></div><div><span>الشحنة الجاية</span><b class="en">${elecAddDays(charge.date || elecToday(), ELEC_EVERY_DAYS)}</b></div></div>
+            <div class="elec-meta"><div><span>تاريخ الشحن</span><b class="en">${charge.date || elecToday()}</b></div><div><span>الإجمالي المطلوب لكل عداد</span><b class="en">${elecMoney(c.target)} ج.م</b></div><div><span>الشحنة القادمة</span><b class="en">${elecAddDays(charge.date || elecToday(), ELEC_EVERY_DAYS)}</b></div></div>
             <table class="elec-print-table">
                 <thead><tr>
                     <th class="ec" style="width:6%;">م</th>
@@ -11952,16 +11952,16 @@ function printElecCharge(historyId) {
 const PREQ_T = {
     ar: {
         nav: 'طلب شراء', title: 'طلب شراء', doc: 'طلب شراء',
-        hint: 'اكتب البيانات والأصناف، والإجمالي بيتحسب لوحده. الـ PDF بيطلع بنفس لغة البرنامج.',
+        hint: 'اكتب البيانات والأصناف، والإجمالي يُحسب تلقائياً. يصدر ملف PDF بلغة البرنامج نفسها.',
         save: 'حفظ طلب الشراء', saveEdit: 'حفظ التعديل', newOrder: 'طلب شراء جديد',
         from: 'من', employee: 'الاسم', position: 'الوظيفة', reqFrom: 'إلى', place: 'مكان الشراء',
         orderNo: 'رقم الطلب', orderBox: 'بيانات الطلب', delivery: 'التسليم', date: 'التاريخ',
         item: 'م', qty: 'الكمية المطلوبة', desc: 'الوصف', reason: 'السبب', price: 'سعر الوحدة', total: 'الإجمالي',
         addItem: '+ صنف', grand: 'الإجمالي', cur: 'ج.م',
-        director: 'المدير الإقليمي', approver: 'المعتمد', signature: 'التوقيع', sigsBox: 'مسميات التوقيعات (تقدر تغيّرها)', sig1: 'التوقيع الأول', sig2: 'التوقيع التاني',
+        director: 'المدير الإقليمي', approver: 'المعتمد', signature: 'التوقيع', sigsBox: 'مسميات التوقيعات (يمكنك تغييرها)', sig1: 'التوقيع الأول', sig2: 'التوقيع التاني',
         history: 'طلبات الشراء السابقة', items: 'الأصناف', del: 'حذف',
-        none: 'مفيش طلبات شراء محفوظة لسه', saved: 'تم حفظ طلب الشراء', delAsk: n => `حذف طلب الشراء رقم ${n}؟`,
-        empty: 'اكتب صنف واحد على الأقل', reasonDefault: 'احتياج عمل', editing: n => `بتعدّل طلب الشراء رقم ${n}`,
+        none: 'لا توجد طلبات شراء محفوظة بعد', saved: 'تم حفظ طلب الشراء', delAsk: n => `حذف طلب الشراء رقم ${n}؟`,
+        empty: 'اكتب صنفاً واحداً على الأقل', reasonDefault: 'احتياج عمل', editing: n => `أنت تعدّل طلب الشراء رقم ${n}`,
         dept: 'إدارة المرافق'
     },
     en: {
@@ -12524,7 +12524,7 @@ const CGX = (() => {
     }
 
     function download(sheets, filename) {
-        if (currentUserRole === 'viewer') { showToast(currentLang === 'ar' ? 'الحساب ده للعرض بس' : 'View-only account', 'warning'); return; }
+        if (currentUserRole === 'viewer') { showToast(currentLang === 'ar' ? 'هذا الحساب للعرض فقط' : 'View-only account', 'warning'); return; }
         const blob = build(Array.isArray(sheets) ? sheets : [sheets]);
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -12588,7 +12588,7 @@ function exportElecToCSV(only) {
     const sh = CGX.report({
         name: 'شحن الكهرباء',
         title: 'بيان شحن عدادات الكهرباء للأدوار',
-        subtitle: `تاريخ الشحن: ${d.date || elecToday()}   |   الشحنة الجاية: ${elecAddDays(d.date || elecToday(), ELEC_EVERY_DAYS)}`,
+        subtitle: `تاريخ الشحن: ${d.date || elecToday()}   |   الشحنة القادمة: ${elecAddDays(d.date || elecToday(), ELEC_EVERY_DAYS)}`,
         columns: [{ h: 'م', w: 6 }, { h: 'الدور', w: 16 }, { h: 'رقم العداد', w: 15 }, { h: 'رصيد الكارت الحالي', w: 18 }, { h: 'الرصيد الجديد (الشحن)', w: 20 }, { h: 'إجمالي الرصيد بالعداد', w: 20 }, { h: 'المديونية', w: 16 }]
     });
     const last = F + c.rows.length - 1;
@@ -12620,7 +12620,7 @@ function exportElecToCSV(only) {
     ];
     block.forEach((cells, i) => { const r = sh.add(cells, i === block.length - 1 ? 30 : 24); sh.merge(`A${r}:D${r}`); });
     sh.add([]);
-    const nr = sh.add([{ v: 'الخانات بالخلفية الفاتحة بتتكتب بالإيد (الرصيد الحالي، المديونية، الإجمالي المطلوب، النسبة). الرصيد الجديد = الإجمالي المطلوب − الرصيد الحالي، وكل الإجماليات بتتحسب لوحدها.', s: 'note' }], 34);
+    const nr = sh.add([{ v: 'الخانات ذات الخلفية الفاتحة تُكتب يدوياً (الرصيد الحالي، المديونية، الإجمالي المطلوب، النسبة). الرصيد الجديد = الإجمالي المطلوب − الرصيد الحالي، وكل الإجماليات تُحسب تلقائياً.', s: 'note' }], 34);
     sh.merge(`A${nr}:G${nr}`);
     if (only) return sh;
     CGX.download(sh, `شحن_عدادات_الكهرباء_${d.date || elecToday()}`);
@@ -12740,7 +12740,7 @@ function cgxFloorIssueSheet(fl) {
     const F = CGX.FIRST;
     const sh = CGX.report({
         name: fl, title: `صرف ${fl}`,
-        subtitle: `الدورة: ${activeCycleKey}   |   اكتب الكمية اللي الدور أخدها، وهتتسمّع في المخزن واستهلاك الأدوار وأمر الشراء`,
+        subtitle: `الدورة: ${activeCycleKey}   |   اكتب الكمية التي استلمها الدور، وستظهر في المخزن واستهلاك الأدوار وأمر الشراء`,
         columns: [{ h: 'م', w: 6 }, { h: 'اسم الصنف', w: 26 }, { h: 'الوحدة', w: 10 }, { h: 'الكمية المنصرفة خلال الدورة', w: 22 }, { h: 'ملاحظات', w: 26 }]
     });
     inventory.forEach((item, i) => {
@@ -12947,7 +12947,7 @@ function exportDeptsToCSVNow(only) {
     const sh = CGX.report({
         name: 'الأقسام', title: 'تحليل الطوابق بالأقسام',
         subtitle: `تاريخ التقرير: ${cgxToday()}`,
-        columns: [{ h: 'الدور', w: 14 }, { h: 'القسم / المكتب', w: 26 }, { h: 'إجمالي المكاتب (المتفق عليه)', w: 16 }, { h: 'الغرض', w: 22 }, { h: 'العدد المطلوب', w: 13 }, { h: 'الموجود حالياً', w: 13 }, { h: 'محتاج شراء', w: 12 }, { h: 'ملاحظات', w: 24 }],
+        columns: [{ h: 'الدور', w: 14 }, { h: 'القسم / المكتب', w: 26 }, { h: 'إجمالي المكاتب (المتفق عليه)', w: 16 }, { h: 'الغرض', w: 22 }, { h: 'العدد المطلوب', w: 13 }, { h: 'الموجود حالياً', w: 13 }, { h: 'مطلوب شراؤه', w: 12 }, { h: 'ملاحظات', w: 24 }],
         landscape: true
     });
     DEPT_FLOORS.forEach(fl => {
@@ -13053,8 +13053,8 @@ function printDeptsReportNow(opts) {
         }).join('');
         const info = `<tr><td colspan="5" style="text-align:right !important; background:#fef2ce; font-weight:600;">${isBuffetArea(d) ? 'بوفيه' : `إجمالي المكاتب (المتفق عليه): ${Number(d.offices) || '—'}`}${d.group ? `   ·   ${currentLang === 'en' ? 'Under: ' : 'تابع: '}${escHtml(d.group)}` : ''}${d.notes ? `   ·   ${escHtml(d.notes)}` : ''}</td></tr>`;
         const buy = deptShortMap(d);
-        const foot = `<tr><th colspan="5" style="text-align:right !important;">محتاج يتشترى: ${buy.length ? buy.map(([n, q]) => `${escHtml(n)} ${q}`).join(' · ') : 'لا يوجد'}</th></tr>`;
-        const head = `<tr><th style="text-align:center; width:40px;">م</th><th>الغرض</th><th style="text-align:center;">العدد المطلوب</th><th style="text-align:center;">الموجود حالياً</th><th style="text-align:center;">محتاج شراء</th></tr>`;
+        const foot = `<tr><th colspan="5" style="text-align:right !important;">مطلوب شراؤه: ${buy.length ? buy.map(([n, q]) => `${escHtml(n)} ${q}`).join(' · ') : 'لا يوجد'}</th></tr>`;
+        const head = `<tr><th style="text-align:center; width:40px;">م</th><th>الغرض</th><th style="text-align:center;">العدد المطلوب</th><th style="text-align:center;">الموجود حالياً</th><th style="text-align:center;">مطلوب شراؤه</th></tr>`;
         printCgTable(title, `${isAr ? 'تاريخ التقرير:' : 'Date:'} ${getFormattedTodayDate(isAr)}`, 5, head, info + body, foot);
         return;
     }
@@ -13092,8 +13092,8 @@ function printDeptsReportNow(opts) {
         if (cmp) body += `<tr><td colspan="${N}" style="text-align:right !important; font-size:0.72rem !important; color:#55524b;">${cmp.replace(/<\/span><span class="dept-cmp-chip">/g, '</span>   ·   <span>').replace(/class="warn"/g, 'style="color:#b26a00;"').replace(/class="bad"/g, 'style="color:#b3261e;"')}</td></tr>`;
     });
     const buyAll = deptShortMap(null, list);
-    const foot = `<tr><th colspan="${N}" style="text-align:right !important;">محتاج يتشترى: ${buyAll.length ? buyAll.map(([n, q]) => `${escHtml(n)} ${q}`).join(' · ') : 'لا يوجد'}</th></tr>`;
-    const head = `<tr><th style="width:24%;">القسم / المكتب</th><th style="${c} width:12%;">إجمالي المكاتب<br><small>المتفق عليه</small></th><th style="width:22%;">الغرض</th><th style="${c} width:14%;">العدد المطلوب</th><th style="${c} width:14%;">الموجود حالياً</th><th style="${c} width:14%;">محتاج شراء</th></tr>`;
+    const foot = `<tr><th colspan="${N}" style="text-align:right !important;">مطلوب شراؤه: ${buyAll.length ? buyAll.map(([n, q]) => `${escHtml(n)} ${q}`).join(' · ') : 'لا يوجد'}</th></tr>`;
+    const head = `<tr><th style="width:24%;">القسم / المكتب</th><th style="${c} width:12%;">إجمالي المكاتب<br><small>المتفق عليه</small></th><th style="width:22%;">الغرض</th><th style="${c} width:14%;">العدد المطلوب</th><th style="${c} width:14%;">الموجود حالياً</th><th style="${c} width:14%;">مطلوب شراؤه</th></tr>`;
 
     // Buffet table (same item rows, no offices column), printed under the offices with its own heading
     let extra = '';
@@ -13106,9 +13106,9 @@ function printDeptsReportNow(opts) {
         extra = `
             <div class="cg-print-section-title">البوفيه</div>
             <table class="print-table cg-fit-table" style="margin-top:4px;">
-                <thead><tr><th style="width:30%;">البوفيه</th><th style="width:28%;">الغرض</th><th style="${c} width:14%;">العدد المطلوب</th><th style="${c} width:14%;">الموجود حالياً</th><th style="${c} width:14%;">محتاج شراء</th></tr></thead>
+                <thead><tr><th style="width:30%;">البوفيه</th><th style="width:28%;">الغرض</th><th style="${c} width:14%;">العدد المطلوب</th><th style="${c} width:14%;">الموجود حالياً</th><th style="${c} width:14%;">مطلوب شراؤه</th></tr></thead>
                 <tbody>${bbody}</tbody>
-                <tfoot><tr><th colspan="5" style="text-align:right !important;">محتاج يتشترى للبوفيه: ${bbuy.length ? bbuy.map(([n, q]) => `${escHtml(n)} ${q}`).join(' · ') : 'لا يوجد'}</th></tr></tfoot>
+                <tfoot><tr><th colspan="5" style="text-align:right !important;">مطلوب شراؤه للبوفيه: ${bbuy.length ? bbuy.map(([n, q]) => `${escHtml(n)} ${q}`).join(' · ') : 'لا يوجد'}</th></tr></tfoot>
             </table>`;
     }
     const subtitle = `${isAr ? 'تاريخ التقرير:' : 'Date:'} ${getFormattedTodayDate(isAr)}`;
@@ -13122,7 +13122,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 8';
+const APP_BUILD = '2026-12-02 · 9';
 // filled in by tools/build.mjs: when this copy was built (ms) and a hash of its sources; version.json on the live site holds the newest
 const APP_BUILD_T = Number('__CG_BUILD_T__') || 0;
 document.addEventListener('DOMContentLoaded', () => {
@@ -13208,7 +13208,7 @@ function cgSectionHome() { return ({ buffet: 'm-home', furniture: 'm-assets', hq
 
 function cgShowExitHint() {
     cgExitArmedUntil = Date.now() + 2500;
-    showToast(currentLang === 'ar' ? 'ارجع مرة تانية للخروج من البرنامج' : 'Go Back again to exit', 'info');
+    showToast(currentLang === 'ar' ? 'اضغط رجوع مرة أخرى للخروج من البرنامج' : 'Go Back again to exit', 'info');
 }
 
 // ---- Way 1: CloseWatcher ----
@@ -13369,7 +13369,7 @@ function staffPublishViews(force) {
         let w; // JSON round trip drops undefined values, which Firestore refuses (it throws before sending)
         try { w = ref.doc(s.code).set(JSON.parse(JSON.stringify(Object.assign({ authKey: EXPECTED_PASSWORD_HASH, updated: new Date().toISOString() }, view)))); } catch (e) { w = Promise.reject(e); }
         w.then(() => { pub[s.code] = h; try { localStorage.setItem('buffet_v9_staff_pub', JSON.stringify(pub)); } catch (e) {} })
-            .catch(err => { console.warn('staff view publish:', err); if (!staffPubErrShown) { staffPubErrShown = true; showToast(`صفحات الموظفين مااتبعتتش للسيرفر (${(err && err.code) || 'خطأ'})`, 'danger'); } });
+            .catch(err => { console.warn('staff view publish:', err); if (!staffPubErrShown) { staffPubErrShown = true; showToast(`صفحات الموظفين لم تُرسل للخادم (${(err && err.code) || 'خطأ'})`, 'danger'); } });
     });
     // the list of names the login screen on the phones shows (one shared link for everyone)
     const dir = { list: buffetStaff.filter(s => s.code).map(s => ({ id: s.id, name: s.name, floor: s.floor, code: s.code })) };
@@ -13399,7 +13399,7 @@ function staffStartRequests() {
             .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
         const ids = new Set(staffPending.map(r => r.id));
         if (staffSeenReq === null) {
-            if (staffPending.length) showToast(`فيه ${staffPending.length} طلب صرف من الموبايل مستني موافقتك`, 'info');
+            if (staffPending.length) showToast(`يوجد ${staffPending.length} طلب صرف من الهاتف ينتظر موافقتك`, 'info');
         } else {
             const fresh = staffPending.filter(r => !staffSeenReq.has(r.id));
             if (fresh.length) {
@@ -13431,8 +13431,8 @@ function staffReqTime(r) {
 function renderStaffRequests() {
     const box = document.getElementById('staff-req-list');
     if (!box) return;
-    if (!cloudDb) { box.innerHTML = `<div class="staff-empty">الطلبات بتظهر هنا لما البرنامج يكون متصل بالنت.</div>`; return; }
-    if (!staffPending.length) { box.innerHTML = `<div class="staff-empty">مفيش طلبات مستنية موافقتك.</div>`; return; }
+    if (!cloudDb) { box.innerHTML = `<div class="staff-empty">تظهر الطلبات هنا عندما يكون البرنامج متصلاً بالإنترنت.</div>`; return; }
+    if (!staffPending.length) { box.innerHTML = `<div class="staff-empty">لا توجد طلبات تنتظر موافقتك.</div>`; return; }
     const stock = getStockBalances('CURRENT');
     box.innerHTML = staffPending.map(r => {
         const editing = staffEditingReq === r.id;
@@ -13444,15 +13444,15 @@ function renderStaffRequests() {
             const over = Number(it.qty) > avail;
             return `<tr><td>${staffEsc(inv ? inv.name : it.name)}</td>
                 <td style="text-align:center;">${editing ? `<input type="number" min="0" class="form-control staff-qty-in" data-i="${i}" value="${Number(it.qty) || 0}" onchange="staffEditDraft['${staffEsc(r.id)}'][${i}].qty = Math.max(0, Math.floor(Number(this.value) || 0))">` : `<b>${Number(it.qty) || 0}</b>`} <small>${staffEsc(inv ? inv.unit : it.unit)}</small></td>
-                <td style="text-align:center;" class="${over ? 'staff-over' : ''}">${avail}${over ? ' · مش كفاية' : ''}</td></tr>`;
+                <td style="text-align:center;" class="${over ? 'staff-over' : ''}">${avail}${over ? ' · غير كافٍ' : ''}</td></tr>`;
         }).join('');
         return `<div class="staff-req" data-req="${staffEsc(r.id)}">
             <div class="staff-req-h"><div><b>${staffEsc(r.floor)} · ${staffEsc(r.staffName)}</b><span>يرغب في تسجيل مصروفات بوفيه${r.bio ? ' · <em class="cg-bio-tag">🔒 مؤكد بالبصمة</em>' : ''}</span></div><time>${staffReqTime(r)}</time></div>
             ${cgVoiceHtml(r)}
-            ${list.length ? `<div class="table-responsive"><table class="data-table"><thead><tr><th>الصنف</th><th style="text-align:center;">العدد</th><th style="text-align:center;">الرصيد في المخزن</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="staff-empty">مفيش أصناف في الطلب. اسمع الرسالة، واضغط «تعديل» وضيف الأصناف.</div>`}
-            ${editing ? `<div class="staff-req-add"><select class="form-control" id="staff-add-${staffEsc(r.id)}"><option value="">+ ضيف صنف للطلب…</option>${staffInvOptions()}</select><button type="button" class="btn btn-secondary" onclick="staffReqAddItem('${staffEsc(r.id)}')">إضافة</button></div>` : ''}
+            ${list.length ? `<div class="table-responsive"><table class="data-table"><thead><tr><th>الصنف</th><th style="text-align:center;">العدد</th><th style="text-align:center;">الرصيد في المخزن</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="staff-empty">لا توجد أصناف في الطلب. استمع للرسالة، واضغط «تعديل» وأضف الأصناف.</div>`}
+            ${editing ? `<div class="staff-req-add"><select class="form-control" id="staff-add-${staffEsc(r.id)}"><option value="">+ أضف صنفاً للطلب…</option>${staffInvOptions()}</select><button type="button" class="btn btn-secondary" onclick="staffReqAddItem('${staffEsc(r.id)}')">إضافة</button></div>` : ''}
             <div class="staff-req-acts admin-only">${editing
-                ? `<button type="button" class="btn btn-primary" onclick="staffDecide('${staffEsc(r.id)}', true)">حفظ وموافقة</button><button type="button" class="btn btn-secondary" onclick="delete staffEditDraft['${staffEsc(r.id)}']; staffEditingReq=null; renderStaffRequests();">إلغاء التعديل</button><span class="staff-hint">عدد صفر = الصنف يتشال من الطلب.</span>`
+                ? `<button type="button" class="btn btn-primary" onclick="staffDecide('${staffEsc(r.id)}', true)">حفظ وموافقة</button><button type="button" class="btn btn-secondary" onclick="delete staffEditDraft['${staffEsc(r.id)}']; staffEditingReq=null; renderStaffRequests();">إلغاء التعديل</button><span class="staff-hint">العدد صفر = يُحذف الصنف من الطلب.</span>`
                 : `<button type="button" class="btn staff-ok" onclick="staffDecide('${staffEsc(r.id)}', true)">موافق</button><button type="button" class="btn btn-secondary" onclick="staffEditingReq='${staffEsc(r.id)}'; renderStaffRequests();">تعديل</button><button type="button" class="btn staff-no" onclick="staffDecide('${staffEsc(r.id)}', false)">رفض</button>`}</div>
         </div>`;
     }).join('');
@@ -13473,27 +13473,27 @@ function staffReqAddItem(id) {
     renderStaffRequests();
 }
 function staffDecide(id, approve, overrideItems) {
-    if (currentUserRole !== 'admin') { showToast('الموافقة من وضع المسؤول بس', 'warning'); return; }
+    if (currentUserRole !== 'admin') { showToast('الموافقة متاحة في وضع المسؤول فقط', 'warning'); return; }
     const r = staffPending.find(x => x.id === id);
     const ref = staffRef('staff_requests');
     if (!r || !ref) return;
     let items = (staffEditingReq === id && staffEditDraft[id] ? staffEditDraft[id] : (r.items || [])).map(it => Object.assign({}, it));
     const edited = staffEditingReq === id || Array.isArray(overrideItems);
-    if (approve && !edited && !items.length) { showToast('الطلب ده رسالة صوتية بس. اضغط «تعديل» وضيف الأصناف الأول.', 'warning'); return; }
+    if (approve && !edited && !items.length) { showToast('هذا الطلب رسالة صوتية فقط. اضغط «تعديل» وأضف الأصناف أولاً.', 'warning'); return; }
     if (Array.isArray(overrideItems)) { // phone screen: the edited counts come from its own editor
         items = overrideItems.map(it => Object.assign({}, it, { qty: Math.max(0, Math.floor(Number(it.qty) || 0)) })).filter(it => it.qty > 0);
-        if (!items.length) { showToast('كل الأعداد صفر. لو مش عايز الطلب اضغط «رفض».', 'warning'); return; }
+        if (!items.length) { showToast('كل الأعداد صفر. إذا كنت لا تريد الطلب اضغط «رفض».', 'warning'); return; }
     } else if (edited) {
         document.querySelectorAll(`.staff-req[data-req="${CSS.escape(id)}"] .staff-qty-in`).forEach(inp => {
             items[Number(inp.dataset.i)].qty = Math.max(0, Math.floor(Number(inp.value) || 0));
         });
         items = items.filter(it => it.qty > 0);
-        if (!items.length) { showToast('كل الأعداد صفر. لو مش عايز الطلب اضغط «رفض».', 'warning'); return; }
+        if (!items.length) { showToast('كل الأعداد صفر. إذا كنت لا تريد الطلب اضغط «رفض».', 'warning'); return; }
     }
     if (approve) {
         const stock = getStockBalances('CURRENT');
         const short = items.filter(it => { const inv = inventory.find(x => x.id === it.itemId); return !inv || it.qty > stockOf(stock, inv).available; });
-        if (short.length) { showToast('فيه أصناف أكتر من الرصيد اللي في المخزن. اضغط «تعديل» وقلّل العدد.', 'danger'); return; }
+        if (short.length) { showToast('توجد أصناف أكبر من الرصيد الموجود في المخزن. اضغط «تعديل» وقلّل العدد.', 'danger'); return; }
     }
     const docRef = ref.doc(id);
     cloudDb.runTransaction(tx => tx.get(docRef).then(snap => {
@@ -13508,21 +13508,21 @@ function staffDecide(id, approve, overrideItems) {
         if (approve) {
             const date = r.date || localTodayStr();
             const now = Date.now();
-            items.forEach((it, i) => transactions.unshift({ id: now + i, itemId: it.itemId, qty: it.qty, floor: r.floor, date, recipient: r.staffName, notes: edited ? 'طلب من الموبايل (اتعدّل)' : 'طلب من الموبايل' }));
+            items.forEach((it, i) => transactions.unshift({ id: now + i, itemId: it.itemId, qty: it.qty, floor: r.floor, date, recipient: r.staffName, notes: edited ? 'طلب من الهاتف (معدّل)' : 'طلب من الموبايل' }));
             if (r.staffName && !recipientsList.includes(r.staffName)) recipientsList.push(r.staffName);
             persistState();
-            showToast(`اتسجّل على ${r.floor} واتخصم من المخزن`, 'success');
-            cgPushStaff(r.staffId, 'طلب الصرف اتوافق عليه', `${items.length} صنف على ${r.floor}${edited ? ' (اتعدّل)' : ''}`);
+            showToast(`سُجّل على ${r.floor} وخُصم من المخزن`, 'success');
+            cgPushStaff(r.staffId, 'تمت الموافقة على طلب الصرف', `${items.length} صنف على ${r.floor}${edited ? ' (معدّل)' : ''}`);
         } else {
-            showToast('الطلب اترفض', 'info');
-            cgPushStaff(r.staffId, 'طلب الصرف اترفض', `طلب ${r.floor || ''}. كلّم مدير المرافق.`);
+            showToast('رُفض الطلب', 'info');
+            cgPushStaff(r.staffId, 'رُفض طلب الصرف', `طلب ${r.floor || ''}. تواصل مع مدير المرافق.`);
         }
         staffPending = staffPending.filter(x => x.id !== id);
         staffUpdateBadges();
         renderStaffRequests();
     }).catch(err => {
-        if (err && err.message === 'already-decided') showToast('الطلب ده اتعمله موافقة أو رفض من جهاز تاني', 'info');
-        else showToast('مااتحفظش، اتأكد إن النت شغال وجرّب تاني', 'danger');
+        if (err && err.message === 'already-decided') showToast('تمت الموافقة على هذا الطلب أو رفضه من جهاز آخر', 'info');
+        else showToast('لم يُحفظ، تأكد من اتصال الإنترنت وحاول مرة أخرى', 'danger');
     });
 }
 
@@ -13537,22 +13537,22 @@ function renderStaffView() {
         const ppl = buffetStaff.filter(s => s.floor === f);
         const rows = ppl.map(p => {
             const covering = buffetStaff.filter(x => x.leave && x.sub === p.id).map(x => x.floor);
-            let st = staffPwSet.has(p.id) ? `<small>موبايله متوافق عليه ✓</small>` : `<small>لسه مادخلش التطبيق</small>`;
-            if (p.leave) st = `<small class="staff-lv">إجازة${p.until ? ' لحد ' + staffEsc(p.until) : ''}</small>`;
-            else if (covering.length) st += `<small class="staff-cv">بيغطّي ${covering.join(' و')} كمان</small>`;
+            let st = staffPwSet.has(p.id) ? `<small>تمت الموافقة على هاتفه ✓</small>` : `<small>لم يدخل التطبيق بعد</small>`;
+            if (p.leave) st = `<small class="staff-lv">إجازة${p.until ? ' حتى ' + staffEsc(p.until) : ''}</small>`;
+            else if (covering.length) st += `<small class="staff-cv">يغطي ${covering.join(' و')} أيضاً</small>`;
             const sub = p.leave ? `<div class="staff-subrow admin-only">
                     <label>مكانه:</label>
-                    <select class="form-control" onchange="staffSet('${p.id}','sub',this.value)"><option value="">مفيش بديل</option>${buffetStaff.filter(x => x.id !== p.id && !x.leave).map(x => `<option value="${x.id}"${x.id === p.sub ? ' selected' : ''}>${staffEsc(x.name)} (${x.floor.replace('الدور ', '')})</option>`).join('')}</select>
-                    <label>لحد:</label><input type="date" class="form-control" value="${staffEsc(p.until || '')}" onchange="staffSet('${p.id}','until',this.value)">
+                    <select class="form-control" onchange="staffSet('${p.id}','sub',this.value)"><option value="">لا يوجد بديل</option>${buffetStaff.filter(x => x.id !== p.id && !x.leave).map(x => `<option value="${x.id}"${x.id === p.sub ? ' selected' : ''}>${staffEsc(x.name)} (${x.floor.replace('الدور ', '')})</option>`).join('')}</select>
+                    <label>حتى:</label><input type="date" class="form-control" value="${staffEsc(p.until || '')}" onchange="staffSet('${p.id}','until',this.value)">
                 </div>` : '';
             return `<div class="staff-emp${p.leave ? ' on-leave' : ''}">
                 <div class="staff-nm">${staffEsc(p.name)}${st}</div>
                 <div class="staff-ctl admin-only">
                     <select class="form-control" onchange="staffSet('${p.id}','floor',this.value)" aria-label="دور ${staffEsc(p.name)}">${floorOpts(f)}</select>
                     <button type="button" class="btn btn-primary btn-sm" onclick="staffShowQr('${p.id}')" title="كود يصوّره الموظف بكاميرا موبايله">QR</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="staffSendLink('${p.id}')" title="بيفتح واتساب ويبعت له رابط التطبيق باسمه">واتساب</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="staffSendLink('${p.id}')" title="يفتح واتساب ويرسل له رابط التطبيق باسمه">واتساب</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="staffToggleLeave('${p.id}')">${p.leave ? 'رجع' : 'إجازة'}</button>
-                    ${staffPwSet.has(p.id) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="staffResetPw('${p.id}')" title="لو غيّر موبايله أو ضاع: مش هيفتح غير لما توافق تاني">إلغاء الموبايل</button>` : ''}
+                    ${staffPwSet.has(p.id) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="staffResetPw('${p.id}')" title="إذا غيّر هاتفه أو فقده: لن يفتح إلا بعد موافقتك مرة أخرى">إلغاء الموبايل</button>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm staff-del" onclick="staffDelete('${p.id}')" title="حذف">×</button>
                 </div>${sub}</div>`;
         }).join('');
@@ -13562,9 +13562,9 @@ function renderStaffView() {
         }).join('');
         const slot = ppl.length < 2 ? (staffAddingFloor === f
             ? `<div class="staff-emp staff-add admin-only"><input type="text" id="staff-new-name" class="form-control" placeholder="اسم الموظف" autocomplete="off" oninput="staffRenderNameSuggest()" onfocus="staffRenderNameSuggest()" onkeydown="if(event.key==='Enter')staffAdd()"><div id="staff-name-suggest" class="staff-suggest"></div><div class="staff-ctl"><button type="button" class="btn btn-primary btn-sm" onclick="staffAdd()">إضافة</button><button type="button" class="btn btn-secondary btn-sm" onclick="staffAddingFloor=null; renderStaffView();">إلغاء</button></div></div>`
-            : `<div class="staff-emp staff-none"><span>لا يوجد ${ppl.length ? 'موظف تاني' : 'موظفين'}</span><button type="button" class="btn btn-secondary btn-sm admin-only" onclick="staffAddingFloor='${f}'; renderStaffView(); const i=document.getElementById('staff-new-name'); if(i) i.focus(); staffRenderNameSuggest();">+ إضافة موظف</button></div>`) : '';
+            : `<div class="staff-emp staff-none"><span>لا يوجد ${ppl.length ? 'موظف آخر' : 'موظفين'}</span><button type="button" class="btn btn-secondary btn-sm admin-only" onclick="staffAddingFloor='${f}'; renderStaffView(); const i=document.getElementById('staff-new-name'); if(i) i.focus(); staffRenderNameSuggest();">+ إضافة موظف</button></div>`) : '';
         const n = ppl.length;
-        return `<div class="staff-floor"><h3>${f}<small>${n === 1 ? 'موظف واحد' : n + ' موظف'}${subs ? ' + بديل' : ''}</small></h3>${rows}${subs}${slot}${n > 2 ? '<span class="staff-warn">فيه أكتر من 2. انقل حد لدور تاني أو احذفه.</span>' : ''}</div>`;
+        return `<div class="staff-floor"><h3>${f}<small>${n === 1 ? 'موظف واحد' : n + ' موظف'}${subs ? ' + بديل' : ''}</small></h3>${rows}${subs}${slot}${n > 2 ? '<span class="staff-warn">يوجد أكثر من 2. انقل أحدهم لدور آخر أو احذفه.</span>' : ''}</div>`;
     }).join('');
 }
 // Names already used in the program (recipients of issues), minus people already on the list: tap one to pick it
@@ -13590,7 +13590,7 @@ function staffAdd() {
     const inp = document.getElementById('staff-new-name');
     const name = inp ? inp.value.trim() : '';
     if (!name) { if (inp) inp.focus(); return; }
-    if (buffetStaff.some(s => s.name === name)) { showToast('الاسم ده موجود قبل كده', 'warning'); return; }
+    if (buffetStaff.some(s => s.name === name)) { showToast('هذا الاسم موجود من قبل', 'warning'); return; }
     buffetStaff.push({ id: 's' + Date.now().toString(36), name, floor: staffAddingFloor, code: staffNewCode(), leave: false, sub: '', until: '' });
     staffAddingFloor = null;
     staffSave();
@@ -13609,7 +13609,7 @@ function staffToggleLeave(id) {
 }
 function staffDelete(id) {
     const s = staffById(id); if (!s) return;
-    if (!staffConfirm(`حذف ${s.name}؟ الرابط بتاعه هيبطّل يشتغل.`)) return;
+    if (!staffConfirm(`حذف ${s.name}؟ سيتوقف رابطه عن العمل.`)) return;
     buffetStaff = buffetStaff.filter(x => x.id !== id);
     buffetStaff.forEach(x => { if (x.sub === id) x.sub = ''; });
     staffSave();
@@ -13618,12 +13618,12 @@ function staffConfirm(msg) { try { return window.confirm(msg); } catch (e) { ret
 // One link for every staff member: they open it, pick their name and make their own password the first time
 const STAFF_APP_URL = PUBLIC_WEB_URL + 'staff/?app=staff'; // the staff page has only the staff code (staff/, built by tools/build.mjs)
 function staffAppMessage() {
-    return `ده رابط تطبيق صرف البوفيه:\n${STAFF_APP_URL}\n\n1. افتحه من الموبايل.\n2. من قايمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n3. افتح التطبيق، واختار اسمك، واعمل باسورد تفتكره.`;
+    return `هذا رابط تطبيق صرف البوفيه:\n${STAFF_APP_URL}\n\n1. افتحه من الهاتف.\n2. من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n3. افتح التطبيق، واختر اسمك، وأنشئ كلمة مرور تتذكرها.`;
 }
 function staffShareApp(how) {
     const text = staffAppMessage();
     if (how === 'copy') {
-        try { navigator.clipboard.writeText(text).then(() => showToast('اتنسخت الرسالة والرابط', 'success'), () => showToast(STAFF_APP_URL, 'info')); } catch (e) { showToast(STAFF_APP_URL, 'info'); }
+        try { navigator.clipboard.writeText(text).then(() => showToast('تم نسخ الرسالة والرابط', 'success'), () => showToast(STAFF_APP_URL, 'info')); } catch (e) { showToast(STAFF_APP_URL, 'info'); }
         return;
     }
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
@@ -13648,7 +13648,7 @@ function cgQrShow(title, link) {
         box.innerHTML = `<div class="cg-qr-box"><b>${staffEsc(title)}</b><div class="cg-qr-code">${cgQrMake(link).createSvgTag({ cellSize: 8, margin: 2, scalable: true })}</div>
             <p>خلّيه يفتح كاميرا موبايله ويوجّهها على الكود، ويدوس على الرابط. وبعدها وافق على طلب دخوله.</p>
             <button type="button" class="btn btn-primary" onclick="document.getElementById('cg-qr').hidden = true">قفل</button></div>`;
-    }).catch(() => showToast('الكود مااتعملش، جرّب تاني', 'danger'));
+    }).catch(() => showToast('لم يُنشأ الرمز، حاول مرة أخرى', 'danger'));
 }
 function staffSendLink(id) {
     const s = staffById(id); if (!s) return;
@@ -13666,7 +13666,7 @@ function staffAccStart() {
         db.collection('cg_access_requests').onSnapshot(snap => {
             staffAccReq = snap.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
             const ids = new Set(staffAccReq.map(r => r.uid));
-            if (staffAccSeen && staffAccReq.some(r => !staffAccSeen.has(r.uid))) { staffPlayChime(); showToast('فيه موظف عايز يدخل تطبيق البوفيه. وافق عليه من «طلبات الصرف».', 'warning'); }
+            if (staffAccSeen && staffAccReq.some(r => !staffAccSeen.has(r.uid))) { staffPlayChime(); showToast('يوجد موظف يطلب الدخول إلى تطبيق البوفيه. وافق عليه من «طلبات الصرف».', 'warning'); }
             staffAccSeen = ids;
             staffAccRender();
         }, err => console.warn('access requests:', err)),
@@ -13687,9 +13687,9 @@ function staffAccGuess(r) {
 }
 function staffAccHtml() {
     if (!staffAccReq.length) return '';
-    const opts = sel => `<option value="">مين ده؟ اختار الموظف…</option>` + buffetStaff.map(s => `<option value="${staffEsc(s.id)}"${s.id === sel ? ' selected' : ''}>${staffEsc(s.name)} · ${staffEsc(s.floor || '')}</option>`).join('');
+    const opts = sel => `<option value="">من هذا؟ اختر الموظف…</option>` + buffetStaff.map(s => `<option value="${staffEsc(s.id)}"${s.id === sel ? ' selected' : ''}>${staffEsc(s.name)} · ${staffEsc(s.floor || '')}</option>`).join('');
     return `<div class="staff-acc">${staffAccReq.map(r => `<div class="staff-acc-row">
-        <div class="staff-acc-t"><b>«${staffEsc(r.name || '')}» عايز يدخل تطبيق البوفيه</b><small>${r.at ? staffEsc(staffReqTime({ createdAt: r.at })) : ''}</small></div>
+        <div class="staff-acc-t"><b>«${staffEsc(r.name || '')}» يطلب الدخول إلى تطبيق البوفيه</b><small>${r.at ? staffEsc(staffReqTime({ createdAt: r.at })) : ''}</small></div>
         <select class="form-control" id="acc-${staffEsc(r.uid)}">${opts(staffAccGuess(r))}</select>
         <div class="staff-acc-b"><button type="button" class="btn staff-ok" onclick="staffAccApprove('${staffEsc(r.uid)}')">موافق</button><button type="button" class="btn staff-no" onclick="staffAccReject('${staffEsc(r.uid)}')">رفض</button></div>
     </div>`).join('')}</div>`;
@@ -13700,18 +13700,18 @@ function staffAccRender() {
     if (typeof mOnStaffUpdate === 'function') mOnStaffUpdate();
 }
 function staffAccApprove(uid) {
-    if (currentUserRole !== 'admin') { showToast('الموافقة من وضع المسؤول بس', 'warning'); return; }
+    if (currentUserRole !== 'admin') { showToast('الموافقة متاحة في وضع المسؤول فقط', 'warning'); return; }
     const sel = document.getElementById('acc-' + uid); const s = sel && staffById(sel.value);
-    if (!s) { showToast('اختار الموظف الأول', 'warning'); if (sel) sel.focus(); return; }
+    if (!s) { showToast('اختر الموظف أولاً', 'warning'); if (sel) sel.focus(); return; }
     const db = staffAccDb(); if (!db) return;
     db.collection('cg_access').doc(uid).set({ role: 'staff', staffId: s.id, code: s.code, name: s.name, at: new Date().toISOString() })
         .then(() => db.collection('cg_access_requests').doc(uid).delete())
-        .then(() => { staffPublishViews(true); showToast(`اتوافق على موبايل ${s.name}`, 'success'); })
+        .then(() => { staffPublishViews(true); showToast(`تمت الموافقة على هاتف ${s.name}`, 'success'); })
         .catch(err => {
             console.warn('approve:', err);
             if (err && err.code === 'permission-denied') {
-                cgAuthUser().then(u => alert(`السيرفر رفض الحفظ (permission-denied).\nالحساب اللي داخل بيه البرنامج دلوقتي: ${u ? (u.email || 'مجهول، مش حساب المدير') : 'مفيش حساب داخل'}\n\nلازم الإيميل ده يكون هو نفسه اللي مكتوب في قواعد Firestore (Rules) بالظبط، بنفس الحروف الصغيرة.`));
-            } else showToast(`مااتحفظش (${(err && err.code) || (err && err.message) || 'خطأ'})`, 'danger');
+                cgAuthUser().then(u => alert(`رفض الخادم الحفظ (permission-denied).\nالحساب المسجّل به البرنامج الآن: ${u ? (u.email || 'مجهول، ليس حساب المدير') : 'لا يوجد حساب مسجّل'}\n\nيجب أن يكون هذا البريد هو نفسه المكتوب في قواعد Firestore (Rules) تماماً، وبالحروف الصغيرة نفسها.`));
+            } else showToast(`لم يُحفظ (${(err && err.code) || (err && err.message) || 'خطأ'})`, 'danger');
         });
 }
 function staffAccReject(uid) {
@@ -13725,9 +13725,9 @@ function staffResetPw(id) {
     if (!s || !db) return;
     const mine = staffAcc.filter(a => a.staffId === id);
     if (!mine.length) return;
-    if (!staffConfirm(`تلغي موبايل ${s.name}؟ مش هيقدر يفتح التطبيق غير لما توافق تاني.`)) return;
+    if (!staffConfirm(`إلغاء هاتف ${s.name}؟ لن يستطيع فتح التطبيق إلا بعد موافقتك مرة أخرى.`)) return;
     Promise.all(mine.map(a => db.collection('cg_access').doc(a.uid).delete()))
-        .then(() => showToast('اتلغى', 'success')).catch(() => showToast('مااتلغاش، اتأكد إن النت شغال', 'danger'));
+        .then(() => showToast('أُلغي', 'success')).catch(() => showToast('لم يُلغَ، تأكد من اتصال الإنترنت', 'danger'));
 }
 
 // ---------- staff phone app ----------
@@ -13833,29 +13833,29 @@ async function slSend() {
     try {
         await firebase.firestore().collection('cg_access_requests').doc(SL.uid).set({ name: name.slice(0, 60), hint: SL.hint || '', at: new Date().toISOString() });
         SL.step = 'wait'; slWatch();
-    } catch (e) { SL.err = 'مااتبعتش. اتأكد من النت وجرّب تاني.'; }
+    } catch (e) { SL.err = 'لم يُرسل. تأكد من الإنترنت وحاول مرة أخرى.'; }
     SL.busy = false; slRender();
 }
 async function slBioSetup() {
     try { await cgBioRegister('staff_' + SL.staffId, 'موظف البوفيه'); location.href = location.pathname; }
-    catch (e) { SL.err = 'البصمة مااتسجّلتش. جرّب تاني، أو دوس «بعدين».'; slRender(); }
+    catch (e) { SL.err = 'لم تُسجّل البصمة. حاول مرة أخرى، أو اضغط «لاحقاً».'; slRender(); }
 }
 function slRender() {
     const root = document.getElementById('staff-app'); if (!root) return;
-    const head = `<header class="sa-bar"><div><b>تطبيق صرف البوفيه</b><small>المجموعة الاستشارية</small></div><span class="sa-net ${navigator.onLine ? 'on' : 'off'}">● ${navigator.onLine ? 'متصل' : 'مفيش نت'}</span></header>`;
+    const head = `<header class="sa-bar"><div><b>تطبيق صرف البوفيه</b><small>المجموعة الاستشارية</small></div><span class="sa-net ${navigator.onLine ? 'on' : 'off'}">● ${navigator.onLine ? 'متصل' : 'لا يوجد إنترنت'}</span></header>`;
     const err = SL.err ? `<div class="sa-toast no">${staffEsc(SL.err)}</div>` : '';
     let body;
     if (SL.step === 'bio') body = `${err}<button type="button" class="sa-send" onclick="slBioSetup()">تفعيل البصمة</button><button type="button" class="sa-link" onclick="location.href=location.pathname">بعدين</button>`;
-    else if (SL.step === 'ask') body = `<h2 class="sa-h">أول مرة على الموبايل ده</h2>
+    else if (SL.step === 'ask') body = `<h2 class="sa-h">أول مرة على هذا الهاتف</h2>
         <label class="sa-lbl" for="sl-name">اكتب اسمك (عربي أو إنجليزي)</label>
         <input type="text" id="sl-name" class="sa-in" autocomplete="name" value="${staffEsc(SL.name)}" onkeydown="if(event.key==='Enter')slSend()">
-        ${err}<button type="button" class="sa-send" onclick="slSend()">ابعت لمدير المرافق</button>`;
-    else if (SL.step === 'wait') body = `<h2 class="sa-h">اتبعت ✓</h2><div class="sa-empty">مستني موافقة مدير المرافق. أول ما يوافق، التطبيق هيفتح لوحده.</div>`;
+        ${err}<button type="button" class="sa-send" onclick="slSend()">إرسال لمدير المرافق</button>`;
+    else if (SL.step === 'wait') body = `<h2 class="sa-h">تم الإرسال ✓</h2><div class="sa-empty">في انتظار موافقة مدير المرافق. بعد الموافقة سيفتح التطبيق تلقائياً.</div>`;
     else if (SL.step === 'offline') body = (navigator.onLine && SL.why && SL.why !== 'auth/network-request-failed' && SL.why !== 'unavailable')
-        ? `<div class="sa-empty">النت شغال، بس الدخول اترفض من السيرفر. ابعت الكود ده لمدير المرافق: <b dir="ltr">${staffEsc(SL.why)}</b></div><button type="button" class="sa-send" onclick="location.reload()">جرّب تاني</button>`
-        : `<div class="sa-empty">محتاج نت أول مرة. اتأكد من النت وافتح التطبيق تاني.</div><button type="button" class="sa-send" onclick="location.reload()">جرّب تاني</button>`;
+        ? `<div class="sa-empty">الإنترنت يعمل، لكن الخادم رفض الدخول. أرسل هذا الرمز لمدير المرافق: <b dir="ltr">${staffEsc(SL.why)}</b></div><button type="button" class="sa-send" onclick="location.reload()">حاول مرة أخرى</button>`
+        : `<div class="sa-empty">يحتاج إلى الإنترنت في المرة الأولى. تأكد من الإنترنت وافتح التطبيق مرة أخرى.</div><button type="button" class="sa-send" onclick="location.reload()">حاول مرة أخرى</button>`;
     else body = `<div class="sa-empty">لحظة…</div>`;
-    root.innerHTML = head + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname.replace(/staff\/(index\.html)?$/,'')+'?staff=off';">مش موظف بوفيه؟ ارجع للبرنامج</button></main>`;
+    root.innerHTML = head + `<main class="sa-body">${body}<button type="button" class="sa-link" onclick="try{localStorage.removeItem('buffet_v9_staff_mode')}catch(e){}; location.href=location.pathname.replace(/staff\/(index\.html)?$/,'')+'?staff=off';">لست موظف بوفيه؟ ارجع للبرنامج</button></main>`;
 }
 const SA = { sec: 'exp', ev: 'today', evDay: null, evYm: null, cnotes: [], cext: [], fixPhoto: {}, code: '', view: null, tab: 'new', qty: {}, floor: '', q: '', range: 'month', mine: [], msg: null, viewMissing: false };
 function saOutbox() { try { return JSON.parse(localStorage.getItem('buffet_v9_staff_outbox') || '[]') || []; } catch (e) { return []; } }
@@ -13969,9 +13969,9 @@ function saCloudListen(code) {
 function saMsgFollow() {
     const m = SA.msg; if (!m || !m.reqId || !Array.isArray(SA.mine)) return;
     const r = SA.mine.find(x => x.id === m.reqId); if (!r) return;
-    if (r.status === 'approved') SA.msg = { kind: 'ok', text: r.edited ? 'مدير المرافق وافق على طلبك بعد ما عدّل فيه، واتسجّل ✓ (التفاصيل في «طلباتي»)' : 'مدير المرافق وافق على طلبك واتسجّل ✓' };
-    else if (r.status === 'rejected') SA.msg = { kind: 'no', text: 'مدير المرافق رفض الطلب ده. التفاصيل في «طلباتي».' };
-    else if (m.kind !== 'wait' || m.text !== 'اتبعت. مستني موافقة مدير المرافق.') SA.msg = { kind: 'wait', reqId: m.reqId, text: 'اتبعت. مستني موافقة مدير المرافق.' };
+    if (r.status === 'approved') SA.msg = { kind: 'ok', text: r.edited ? 'وافق مدير المرافق على طلبك بعد تعديله، وتم تسجيله ✓ (التفاصيل في «طلباتي»)' : 'وافق مدير المرافق على طلبك وتم تسجيله ✓' };
+    else if (r.status === 'rejected') SA.msg = { kind: 'no', text: 'رفض مدير المرافق هذا الطلب. التفاصيل في «طلباتي».' };
+    else if (m.kind !== 'wait' || m.text !== 'تم الإرسال. في انتظار موافقة مدير المرافق.') SA.msg = { kind: 'wait', reqId: m.reqId, text: 'تم الإرسال. في انتظار موافقة مدير المرافق.' };
 }
 let saFlushing = false;
 function saFlush() {
@@ -13991,7 +13991,7 @@ function saFlush() {
         if (done.size) {
             box.filter(r => done.has(r.id)).forEach(r => cgPush(saPushMgr(), 'طلب صرف جديد', `${r.staffName || ''} (${r.floor || ''}) ${(r.items || []).length ? `طالب ${(r.items || []).length} صنف` : 'بعت رسالة صوتية'}${r.voice && (r.items || []).length ? ' ومعاه رسالة صوتية' : ''}`, PUBLIC_WEB_URL));
             saSetOutbox(saOutbox().filter(r => !done.has(r.id)));
-            if (SA.msg && (SA.msg.kind === 'queued' || SA.msg.kind === 'wait') && done.has(SA.msg.reqId)) SA.msg = { kind: 'wait', reqId: SA.msg.reqId, text: 'اتبعت. مستني موافقة مدير المرافق.' };
+            if (SA.msg && (SA.msg.kind === 'queued' || SA.msg.kind === 'wait') && done.has(SA.msg.reqId)) SA.msg = { kind: 'wait', reqId: SA.msg.reqId, text: 'تم الإرسال. في انتظار موافقة مدير المرافق.' };
             saMsgFollow();
         }
     }).finally(() => { saFlushing = false; saRender(true); });
@@ -14003,7 +14003,7 @@ async function saSend() {
     const v = SA.view; if (!v || SA.sending) return;
     const floor = saCurFloor();
     if (!floor) return;
-    if (SV.rec || SV.listening) { SA.msg = { kind: 'no', text: 'وقّف التسجيل الأول، وبعدين ابعت.' }; saRender(); return; }
+    if (SV.rec || SV.listening) { SA.msg = { kind: 'no', text: 'أوقف التسجيل أولاً، ثم أرسل.' }; saRender(); return; }
     const items = saItems().filter(i => SA.qty[i.id] > 0).map(i => ({ itemId: i.id, name: i.name, unit: i.unit, qty: SA.qty[i.id] }));
     if (!items.length && !SV.dataUrl) return;
     // fingerprint: the first request turns it on, every request after that asks for it
@@ -14015,7 +14015,7 @@ async function saSend() {
         catch (e) { bio = false; }
         SA.sending = false;
         if (!bio) {
-            SA.msg = { kind: 'no', text: 'لازم تأكّد بصباعك علشان الطلب يتبعت. دوس «إرسال» تاني وحط صباعك.' + (cgBioId(key) ? ' <button type="button" class="sa-link" onclick="cgBioForget(\'staff_' + staffEsc(v.staffId) + '\'); saSend();">البصمة مش شغالة؟ سجّلها من جديد</button>' : '') };
+            SA.msg = { kind: 'no', text: 'يجب التأكيد ببصمتك ليُرسل الطلب. اضغط «إرسال» مرة أخرى وضع إصبعك.' + (cgBioId(key) ? ' <button type="button" class="sa-link" onclick="cgBioForget(\'staff_' + staffEsc(v.staffId) + '\'); saSend();">البصمة لا تعمل؟ سجّلها من جديد</button>' : '') };
             saRender(); return;
         }
     }
@@ -14030,8 +14030,8 @@ async function saSend() {
     saSetOutbox(saOutbox().concat([r]));
     SA.qty = {};
     svClear(); SV.result = null;
-    SA.msg = navigator.onLine ? { kind: 'wait', reqId: r.id, text: 'بيتبعت لمدير المرافق…' } : { kind: 'queued', reqId: r.id, text: 'اتحفظ على الموبايل. هيتبعت لمدير المرافق لوحده أول ما النت يرجع.' };
-    if (navigator.onLine) setTimeout(() => { if (saOutbox().some(x => x.id === r.id) && SA.msg && SA.msg.reqId === r.id) { SA.msg = { kind: 'queued', reqId: r.id, text: 'اتحفظ على الموبايل. هيتبعت لوحده أول ما النت يشتغل كويس.' }; saRender(true); } }, 10000);
+    SA.msg = navigator.onLine ? { kind: 'wait', reqId: r.id, text: 'جارٍ الإرسال لمدير المرافق…' } : { kind: 'queued', reqId: r.id, text: 'حُفظ على الهاتف. سيُرسل لمدير المرافق تلقائياً عند عودة الإنترنت.' };
+    if (navigator.onLine) setTimeout(() => { if (saOutbox().some(x => x.id === r.id) && SA.msg && SA.msg.reqId === r.id) { SA.msg = { kind: 'queued', reqId: r.id, text: 'حُفظ على الهاتف. سيُرسل تلقائياً عندما يتحسن الإنترنت.' }; saRender(true); } }, 10000);
     saRender();
     saFlush();
 }
@@ -14073,9 +14073,9 @@ function saRender(keepFocus) {
     const v = SA.view;
     const online = navigator.onLine;
     const head = `<header class="sa-bar"><div><b>${staffEsc(v ? v.name : 'تطبيق البوفيه')}</b><small>${v ? staffEsc(saFloors().join(' + ') || v.ownFloor) : ''}</small></div>
-        <span class="sa-net ${online ? 'on' : 'off'}">● ${online ? 'متصل' : 'مفيش نت'}</span></header>`;
+        <span class="sa-net ${online ? 'on' : 'off'}">● ${online ? 'متصل' : 'لا يوجد إنترنت'}</span></header>`;
     if (!v) {
-        root.innerHTML = head + `<main class="sa-body"><div class="sa-empty">${SA.viewMissing ? `بيانات الموظف ده مش موجودة على السيرفر (الكود <b dir="ltr">${staffEsc(SA.code || cgStaffCode())}</b>). كلّم مدير المرافق يفتح البرنامج على الكمبيوتر علشان تتحدّث.` : SA.loadErr ? `مش قادر يحمّل. ابعت الكود ده لمدير المرافق: <b dir="ltr">${staffEsc(SA.loadErr)}</b>` : !online ? 'محتاج نت أول مرة بس علشان التطبيق يحمّل الأصناف.' : SA.slow ? 'لسه بيحمّل… لو فضل كده دوس «جرّب تاني».' : 'بيحمّل…'}</div>${(SA.loadErr || SA.slow || SA.viewMissing) ? '<button type="button" class="sa-send" onclick="location.reload()">جرّب تاني</button>' : ''}
+        root.innerHTML = head + `<main class="sa-body"><div class="sa-empty">${SA.viewMissing ? `بيانات هذا الموظف غير موجودة على الخادم (الرمز <b dir="ltr">${staffEsc(SA.code || cgStaffCode())}</b>). اطلب من مدير المرافق فتح البرنامج على الكمبيوتر لتحديثها.` : SA.loadErr ? `تعذّر التحميل. أرسل هذا الرمز لمدير المرافق: <b dir="ltr">${staffEsc(SA.loadErr)}</b>` : !online ? 'يحتاج إلى الإنترنت في المرة الأولى فقط ليحمّل التطبيق الأصناف.' : SA.slow ? 'ما زال يحمّل… إذا استمر هكذا اضغط «حاول مرة أخرى».' : 'جارٍ التحميل…'}</div>${(SA.loadErr || SA.slow || SA.viewMissing) ? '<button type="button" class="sa-send" onclick="location.reload()">حاول مرة أخرى</button>' : ''}
             <button type="button" class="sa-link" onclick="saLogout()">خروج</button></main>`;
         return;
     }
@@ -14084,13 +14084,13 @@ function saRender(keepFocus) {
         root.innerHTML = head + `<main class="sa-body sa-has-nav">${saEvalHtml()}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
         return;
     }
-    const tabs = `<nav class="sa-tabs">${[['new', 'طلب جديد'], ['hist', 'اللي اتصرف'], ['mine', 'طلباتي']].map(([k, t]) => `<button type="button" class="${SA.tab === k ? 'on' : ''}" onclick="SA.tab='${k}'; saRender();">${t}</button>`).join('')}</nav>`;
+    const tabs = `<nav class="sa-tabs">${[['new', 'طلب جديد'], ['hist', 'المنصرف'], ['mine', 'طلباتي']].map(([k, t]) => `<button type="button" class="${SA.tab === k ? 'on' : ''}" onclick="SA.tab='${k}'; saRender();">${t}</button>`).join('')}</nav>`;
     let body = '';
     const fs = saFloors(), cf = saCurFloor();
     const floorPick = fs.length > 1 ? `<label class="sa-lbl" for="sa-floor">${SA.tab === 'new' ? 'الصرف لأي دور؟' : 'الدور'}</label><select id="sa-floor" onchange="SA.floor=this.value; saRender();">${fs.map(f => `<option value="${staffEsc(f)}"${f === cf ? ' selected' : ''}>${staffEsc(f)}${f === v.ownFloor ? ' (دورك)' : ' (بديل مؤقت)'}</option>`).join('')}</select>` : '';
     if (SA.tab === 'new') {
         if (!fs.length) {
-            body = `<div class="sa-empty">${v.onLeave ? 'إنت في إجازة دلوقتي' + (v.until ? ' لحد ' + staffEsc(v.until) : '') + '.' : 'مش متحدد لك دور. كلّم مدير المرافق.'}</div>`;
+            body = `<div class="sa-empty">${v.onLeave ? 'أنت في إجازة الآن' + (v.until ? ' حتى ' + staffEsc(v.until) : '') + '.' : 'لم يُحدَّد لك دور. تواصل مع مدير المرافق.'}</div>`;
         } else {
             const q = SA.q.trim();
             const items = saItems().filter(i => !q || String(i.name).includes(q));
@@ -14103,7 +14103,7 @@ function saRender(keepFocus) {
                 <div id="sa-voice-box" class="sa-voice-box">${svBoxHtml()}</div>
                 <div id="sa-sum">${saPickedSummary()}</div>
                 ${m}
-                <button type="button" class="sa-send" onclick="saSend()"${picked || SV.dataUrl ? '' : ' disabled'}>${online ? 'إرسال للمراجعة' : 'حفظ، وهيتبعت لما النت يرجع'}</button>`;
+                <button type="button" class="sa-send" onclick="saSend()"${picked || SV.dataUrl ? '' : ' disabled'}>${online ? 'إرسال للمراجعة' : 'حفظ، وسيُرسل عند عودة الإنترنت'}</button>`;
         }
     } else if (SA.tab === 'hist') {
         const logs = (((v.logs || {})[cf]) || []).map(l => Array.isArray(l) ? l : [l.d, l.b, l.i, l.q]);
@@ -14114,16 +14114,16 @@ function saRender(keepFocus) {
         rows.forEach(([d, by, id, q]) => { const k = d + '|' + by; if (!gi[k]) { gi[k] = { d, by, items: {} }; groups.push(gi[k]); } gi[k].items[id] = (gi[k].items[id] || 0) + q; });
         const tot = {}; rows.forEach(([, , id, q]) => tot[id] = (tot[id] || 0) + q);
         const toList = o => Object.keys(o).map(id => { const [n, u] = nameOf(isNaN(id) ? id : Number(id)); return [n, o[id], u]; });
-        body = `${floorPick}<div class="sa-seg"><button type="button" class="${SA.range === 'month' ? 'on' : ''}" onclick="SA.range='month'; saRender();">الشهر ده</button><button type="button" class="${SA.range === 'all' ? 'on' : ''}" onclick="SA.range='all'; saRender();">من أول السنة</button></div>
+        body = `${floorPick}<div class="sa-seg"><button type="button" class="${SA.range === 'month' ? 'on' : ''}" onclick="SA.range='month'; saRender();">هذا الشهر</button><button type="button" class="${SA.range === 'all' ? 'on' : ''}" onclick="SA.range='all'; saRender();">من أول السنة</button></div>
             <div class="sa-sum"><div><small>مرات الصرف</small><b>${groups.length}</b></div><div><small>عدد الأصناف</small><b>${Object.keys(tot).length}</b></div></div>
-            ${rows.length ? `<div class="sa-day">الإجمالي ${SA.range === 'all' ? 'من أول السنة' : 'الشهر ده'} · ${staffEsc(cf)}</div>${saList(toList(tot))}` + groups.map(g => `<div class="sa-day">${saFmtDay(g.d)} · ${staffEsc(g.by)}</div>${saList(toList(g.items))}`).join('') : '<div class="sa-empty">مفيش صرف على الدور في الفترة دي.</div>'}`;
+            ${rows.length ? `<div class="sa-day">الإجمالي ${SA.range === 'all' ? 'من أول السنة' : 'هذا الشهر'} · ${staffEsc(cf)}</div>${saList(toList(tot))}` + groups.map(g => `<div class="sa-day">${saFmtDay(g.d)} · ${staffEsc(g.by)}</div>${saList(toList(g.items))}`).join('') : '<div class="sa-empty">لا يوجد صرف على الدور في هذه الفترة.</div>'}`;
     } else {
         const pend = saOutbox().map(r => Object.assign({ _queued: true }, r));
         const all = pend.concat(SA.mine.filter(r => !pend.some(p => p.id === r.id)))
             .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 30);
-        const pill = r => r._queued ? '<span class="sa-pill wait">مستني النت</span>' : r.status === 'approved' ? `<span class="sa-pill ok">${r.edited ? 'اتعدّل واتسجّل' : 'اتسجّل'}</span>` : r.status === 'rejected' ? '<span class="sa-pill no">مرفوض</span>' : '<span class="sa-pill wait">في المراجعة</span>';
+        const pill = r => r._queued ? '<span class="sa-pill wait">في انتظار الإنترنت</span>' : r.status === 'approved' ? `<span class="sa-pill ok">${r.edited ? 'عُدّل وسُجّل' : 'تم التسجيل'}</span>` : r.status === 'rejected' ? '<span class="sa-pill no">مرفوض</span>' : '<span class="sa-pill wait">في المراجعة</span>';
         body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${r.said && !r.voice ? `<div class="sa-li sa-li-voice">🎤 «${staffEsc(r.said)}»</div>` : ''}${r.voice ? `<div class="sa-li sa-li-voice">🎤 رسالة صوتية${r.voice.sec ? ' · ' + svClock(Number(r.voice.sec) || 0) : ''}</div>` : ''}${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
-            : '<div class="sa-empty">لسه مابعتّش طلبات.</div>';
+            : '<div class="sa-empty">لم ترسل طلبات بعد.</div>';
     }
     root.innerHTML = head + tabs + `<main class="sa-body sa-has-nav">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
 }
@@ -14132,7 +14132,7 @@ function saPickerHtml(items) {
         const ph = saPhotoOf(i.id);
         return `<div class="sa-pk${n ? ' has' : ''}" id="sa-pk-${staffEsc(i.id)}">${ph ? `<img class="sa-ph" src="${ph}" alt="" loading="lazy" onclick="saPhotoBig(${JSON.stringify(i.id)})">` : ''}<span class="sa-nm">${staffEsc(i.name)} <small>${staffEsc(i.unit)}</small></span>
             <span class="sa-step"><button type="button" onclick="saStep(${JSON.stringify(i.id)},-1)" aria-label="قلّل">−</button><input type="number" inputmode="numeric" min="0" value="${n || ''}" placeholder="0" onchange="saSetQty(${JSON.stringify(i.id)}, this.value)" onblur="if(saRender.pending){saRender.pending=false; setTimeout(()=>saRender(true),0);}" aria-label="عدد ${staffEsc(i.name)}"><button type="button" onclick="saStep(${JSON.stringify(i.id)},1)" aria-label="زوّد">+</button></span></div>`;
-    }).join('') || '<div class="sa-empty">مفيش صنف بالاسم ده</div>';
+    }).join('') || '<div class="sa-empty">لا يوجد صنف بهذا الاسم</div>';
 }
 function saRenderPicker() {
     const box = document.getElementById('sa-picker'); if (!box) return;
@@ -14140,7 +14140,7 @@ function saRenderPicker() {
     box.innerHTML = saPickerHtml(saItems().filter(i => !q || String(i.name).includes(q)));
 }
 function saLogout() {
-    if (saOutbox().length && !staffConfirm('فيه طلب لسه مااتبعتش. لو خرجت مش هيتبعت. تخرج؟')) return;
+    if (saOutbox().length && !staffConfirm('يوجد طلب لم يُرسل بعد. إذا خرجت فلن يُرسل. هل تريد الخروج؟')) return;
     try { localStorage.removeItem(STAFF_CODE_KEY); localStorage.removeItem('buffet_v9_staff_view'); localStorage.removeItem('buffet_v9_staff_outbox'); localStorage.setItem(STAFF_MODE_KEY, '1'); } catch (e) {}
     location.href = location.pathname; // back to «اختار اسمك»
 }
@@ -14191,19 +14191,19 @@ function cgLockBioUi() {
 }
 async function cgMgrBioUnlock(auto) {
     const errEl = document.getElementById('lock-error-msg');
-    if (!cgMgrSignedIn) { if (!auto) cgLockMsg('ادخل بالإيميل والباسورد مرة على الجهاز ده.'); return; }
+    if (!cgMgrSignedIn) { if (!auto) cgLockMsg('سجّل الدخول بالبريد وكلمة المرور مرة على هذا الجهاز.'); return; }
     try {
         if (!(await cgBioVerify('mgr'))) throw new Error('no');
     } catch (e) {
         if (auto) return; // opened by itself: some phones only ask after a tap on «ادخل بالبصمة»
-        if (errEl) { errEl.style.display = 'block'; errEl.textContent = 'البصمة مااتقبلتش. جرّب تاني، أو ادخل بالباسورد.'; }
+        if (errEl) { errEl.style.display = 'block'; errEl.textContent = 'لم تُقبل البصمة. حاول مرة أخرى، أو ادخل بكلمة المرور.'; }
         return;
     }
     if (errEl) errEl.style.display = 'none';
     const savedToken = sessionStorage.getItem('buffet_v9_auth_token') || localStorage.getItem('buffet_v9_auth_token');
     if (savedToken === EXPECTED_PASSWORD_HASH) { try { sessionStorage.setItem('buffet_v9_bio_ok', '1'); } catch (e) {} initCloudSync(); return; }
     cgUnlockSession('admin'); // locked by «قفل»
-    showToast('🔓 اتفتح بالبصمة', 'success');
+    showToast('🔓 تم الفتح بالبصمة', 'success');
 }
 // after a password login: offer the fingerprint once on this device
 async function cgMgrBioOffer(role) {
@@ -14220,8 +14220,8 @@ async function cgMgrBioOffer(role) {
             await cgBioRegister('mgr', 'مدير المرافق');
             sessionStorage.setItem('buffet_v9_bio_ok', '1');
             bar.remove(); cgLockBioUi();
-            showToast('البصمة اتفعّلت. المرة الجاية افتح بصباعك.', 'success');
-        } catch (e) { showToast('البصمة مااتفعّلتش. جرّب تاني.', 'warning'); }
+            showToast('تم تفعيل البصمة. في المرة القادمة افتح ببصمتك.', 'success');
+        } catch (e) { showToast('لم تُفعّل البصمة. حاول مرة أخرى.', 'warning'); }
     };
 }
 
@@ -14304,8 +14304,8 @@ function svListen() {
         SV.live = (finalText + ' ' + interim).trim(); svRenderBox();
     };
     rec.onerror = ev => {
-        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) SA.msg = { kind: 'no', text: 'الميكروفون مقفول. اسمح للتطبيق يستخدم الميكروفون وجرّب تاني.' };
-        else if (ev && ev.error === 'network') SA.msg = { kind: 'no', text: 'تحويل الصوت لكلام محتاج نت. اتأكد من النت وجرّب تاني.' };
+        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) SA.msg = { kind: 'no', text: 'الميكروفون مغلق. اسمح للتطبيق باستخدام الميكروفون وحاول مرة أخرى.' };
+        else if (ev && ev.error === 'network') SA.msg = { kind: 'no', text: 'تحويل الصوت إلى كلام يحتاج إلى الإنترنت. تأكد من الإنترنت وحاول مرة أخرى.' };
     };
     rec.onend = () => {
         SV.listening = null;
@@ -14325,17 +14325,17 @@ function svSupported() { return !!(navigator.mediaDevices && navigator.mediaDevi
 function svClock(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function svBoxHtml() {
     if (svSR()) {
-        if (SV.listening) return `<button type="button" class="sa-mic rec" onclick="svListenStop()"><i></i>بسمعك… دوس هنا لما تخلص</button>${SV.live ? `<div class="sa-said">${staffEsc(SV.live)}</div>` : '<small class="sa-mic-hint">قول مثلاً: اتنين سكر وتلاتة شاي</small>'}`;
+        if (SV.listening) return `<button type="button" class="sa-mic rec" onclick="svListenStop()"><i></i>أستمع إليك… اضغط هنا عند الانتهاء</button>${SV.live ? `<div class="sa-said">${staffEsc(SV.live)}</div>` : '<small class="sa-mic-hint">قل مثلاً: اثنين سكر وثلاثة شاي</small>'}`;
         const r = SV.result;
         const res = r ? (r.found.length
-            ? `<div class="sa-heard"><b>فهمت:</b>${r.found.map(f => `<span>${staffEsc(f.name)} × ${f.qty}</span>`).join('')}<small>راجع الأعداد في القايمة فوق، وعدّلها لو فيها غلط.</small></div>`
-            : `<div class="sa-toast no">مافهمتش أصناف من كلامك. قول اسم الصنف زي ما هو مكتوب في القايمة، أو اختاره بإيدك.</div>`) + `<div class="sa-said">قلت: «${staffEsc(r.said)}»</div>` : '';
-        return res + `<button type="button" class="sa-mic" onclick="svListen()">${saIco('mic')}<span>${r ? 'قول تاني' : 'قول طلبك بصوتك'}</span></button>${r ? '' : '<small class="sa-mic-hint">قول مثلاً: اتنين سكر وتلاتة شاي</small>'}`;
+            ? `<div class="sa-heard"><b>فهمت:</b>${r.found.map(f => `<span>${staffEsc(f.name)} × ${f.qty}</span>`).join('')}<small>راجع الأعداد في القائمة أعلاه، وعدّلها إن كان فيها خطأ.</small></div>`
+            : `<div class="sa-toast no">لم أفهم أصنافاً من كلامك. قل اسم الصنف كما هو مكتوب في القائمة، أو اختره يدوياً.</div>`) + `<div class="sa-said">قلت: «${staffEsc(r.said)}»</div>` : '';
+        return res + `<button type="button" class="sa-mic" onclick="svListen()">${saIco('mic')}<span>${r ? 'قل مرة أخرى' : 'قل طلبك بصوتك'}</span></button>${r ? '' : '<small class="sa-mic-hint">قل مثلاً: اثنين سكر وثلاثة شاي</small>'}`;
     }
     if (!svSupported()) return '';
     if (SV.rec) return `<button type="button" class="sa-mic rec" onclick="svStop()"><i></i>وقّف التسجيل · ${svClock(Math.round((Date.now() - SV.t0) / 1000))}</button><small class="sa-mic-hint">الحد الأقصى دقيقة</small>`;
     if (SV.dataUrl) return `<div class="sa-voice"><audio controls preload="auto" src="${SV.url}"></audio><button type="button" class="sa-mic-x" onclick="svClear(); svRenderBox(); saUpdateRow();" aria-label="امسح التسجيل">امسح</button></div>`;
-    return `<button type="button" class="sa-mic" onclick="svStart()">${saIco('mic')}<span>سجّل بصوتك</span></button><small class="sa-mic-hint">قول الأصناف اللي محتاجها، أو أي حاجة عايز تقولها</small>`;
+    return `<button type="button" class="sa-mic" onclick="svStart()">${saIco('mic')}<span>سجّل بصوتك</span></button><small class="sa-mic-hint">قل الأصناف التي تحتاجها، أو أي شيء تريد قوله</small>`;
 }
 function svRenderBox() { const b = document.getElementById('sa-voice-box'); if (b) b.innerHTML = svBoxHtml(); }
 function svClear() {
@@ -14347,7 +14347,7 @@ async function svStart() {
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch (e) {
-        SA.msg = { kind: 'no', text: 'الميكروفون مقفول. اسمح للتطبيق يستخدم الميكروفون (من القفل اللي جنب العنوان فوق) وجرّب تاني.' };
+        SA.msg = { kind: 'no', text: 'الميكروفون مغلق. اسمح للتطبيق باستخدام الميكروفون (من القفل بجانب العنوان في الأعلى) وحاول مرة أخرى.' };
         saRender(); return;
     }
     const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
@@ -14366,7 +14366,7 @@ async function svStart() {
         if (blob.size < 400) { svRenderBox(); return; }
         const fr = new FileReader();
         fr.onload = () => {
-            if (String(fr.result).length > 900000) { SA.msg = { kind: 'no', text: 'التسجيل طويل. سجّل تاني أقصر.' }; saRender(); return; }
+            if (String(fr.result).length > 900000) { SA.msg = { kind: 'no', text: 'التسجيل طويل. سجّل مرة أخرى بمدة أقصر.' }; saRender(); return; }
             SV.dataUrl = fr.result; SV.sec = sec; SV.url = URL.createObjectURL(blob);
             svRenderBox(); saUpdateRow();
         };
@@ -14385,20 +14385,20 @@ function cgVoiceHtml(r) {
     if (!r.voice) return '';
     const id = staffEsc(r.id), url = cgVoiceCache[r.id];
     return `<div class="cg-voice" id="cg-voice-${id}">${url ? `<audio controls autoplay src="${url}"></audio>`
-        : `<button type="button" onclick="cgVoicePlay('${id}')">▶ اسمع رسالة ${staffEsc(r.staffName || 'الموظف')} الصوتية${r.voice.sec ? ` (${svClock(Number(r.voice.sec) || 0)})` : ''}</button>`}</div>`;
+        : `<button type="button" onclick="cgVoicePlay('${id}')">▶ استمع لرسالة ${staffEsc(r.staffName || 'الموظف')} الصوتية${r.voice.sec ? ` (${svClock(Number(r.voice.sec) || 0)})` : ''}</button>`}</div>`;
 }
 function cgVoicePlay(id) {
     const ref = staffRef('staff_voice');
     const boxes = () => document.querySelectorAll(`[id="cg-voice-${CSS.escape(id)}"]`);
-    if (!ref) { showToast('الصوت محتاج نت', 'warning'); return; }
-    boxes().forEach(b => { b.innerHTML = '<span>بيحمّل الصوت…</span>'; });
+    if (!ref) { showToast('الصوت يحتاج إلى الإنترنت', 'warning'); return; }
+    boxes().forEach(b => { b.innerHTML = '<span>جارٍ تحميل الصوت…</span>'; });
     ref.doc(id).get().then(d => {
         const url = d.exists ? (d.data() || {}).dataUrl : '';
-        if (!url) { boxes().forEach(b => { b.innerHTML = '<span>الصوت مش موجود (لسه بيتبعت أو اتمسح).</span>'; }); return; }
+        if (!url) { boxes().forEach(b => { b.innerHTML = '<span>الصوت غير موجود (ما زال يُرسل أو تم مسحه).</span>'; }); return; }
         cgVoiceCache[id] = url;
         let first = true;
         boxes().forEach(b => { b.innerHTML = `<audio controls${first ? ' autoplay' : ''} src="${url}"></audio>`; first = false; });
-    }).catch(() => boxes().forEach(b => { b.innerHTML = '<span>الصوت مااتحمّلش، اتأكد من النت.</span>'; }));
+    }).catch(() => boxes().forEach(b => { b.innerHTML = '<span>لم يُحمّل الصوت، تأكد من الإنترنت.</span>'; }));
 }
 
 // ---------- item photos (1 Dec 2026) ----------
@@ -14443,8 +14443,8 @@ function cgPhotosRender() {
     const p = document.getElementById('cg-photos'); if (!p) return;
     const list = inventory.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
     const done = list.filter(it => CGP.photos[String(it.id)]).length;
-    p.innerHTML = `<div class="cgp-box"><div class="cgp-head"><div><b>صور الأصناف</b><small>اتصوّر ${done} من ${list.length}</small></div><button type="button" class="cgp-x" onclick="cgPhotosClose()" aria-label="قفل">✕</button></div>
-        ${cloudDb ? '' : '<div class="cgp-warn">محتاج نت علشان الصور تتحفظ.</div>'}
+    p.innerHTML = `<div class="cgp-box"><div class="cgp-head"><div><b>صور الأصناف</b><small>تم تصوير ${done} من ${list.length}</small></div><button type="button" class="cgp-x" onclick="cgPhotosClose()" aria-label="قفل">✕</button></div>
+        ${cloudDb ? '' : '<div class="cgp-warn">يحتاج إلى الإنترنت لحفظ الصور.</div>'}
         <div class="cgp-list">${list.map(it => {
             const id = staffEsc(String(it.id)), ph = CGP.photos[String(it.id)] || [];
             return `<div class="cgp-row"><div class="cgp-thumbs">${ph.map((u, i) => `<img src="${u}" alt="" onclick="cgPhotoDel('${id}', ${i})">`).join('') || '<span class="cgp-none">📷</span>'}</div>
@@ -14455,14 +14455,14 @@ function cgPhotosRender() {
 async function cgPhotoAdd(id, input) {
     const file = input && input.files && input.files[0]; if (!file) return;
     const ref = staffRef('item_photos'); const it = staffInvById(id);
-    if (!ref || !it) { showToast('محتاج نت علشان الصورة تتحفظ', 'warning'); return; }
+    if (!ref || !it) { showToast('يحتاج إلى الإنترنت لحفظ الصورة', 'warning'); return; }
     try {
         const url = (await cgImgSquare(file, 200)).toDataURL('image/jpeg', 0.75);
         const arr = [url];
         CGP.photos[id] = arr; cgPhotosRender();
         await ref.doc(id).set({ photos: arr, name: it.name, updated: new Date().toISOString(), authKey: EXPECTED_PASSWORD_HASH });
-        showToast(`اتحفظت صورة ${it.name}`, 'success');
-    } catch (e) { showToast('الصورة مااتحفظتش، جرّب تاني', 'danger'); }
+        showToast(`تم حفظ صورة ${it.name}`, 'success');
+    } catch (e) { showToast('لم تُحفظ الصورة، حاول مرة أخرى', 'danger'); }
 }
 function cgPhotoDel(id, i) {
     const arr = (CGP.photos[id] || []).slice(); if (!arr[i]) return;
@@ -14470,7 +14470,7 @@ function cgPhotoDel(id, i) {
     arr.splice(i, 1);
     const ref = staffRef('item_photos'); if (!ref) return;
     (arr.length ? ref.doc(id).set({ photos: arr, updated: new Date().toISOString(), authKey: EXPECTED_PASSWORD_HASH }, { merge: true }) : ref.doc(id).delete())
-        .catch(() => showToast('مااتمسحتش، اتأكد من النت', 'danger'));
+        .catch(() => showToast('لم يُمسح، تأكد من الإنترنت', 'danger'));
     CGP.photos[id] = arr; if (!arr.length) delete CGP.photos[id]; cgPhotosRender();
 }
 // staff: photos beside the item names
@@ -14539,7 +14539,7 @@ function mBrandLogos() {
 }
 function mIco(name, size) { return `<i data-lucide="${name}"${size ? ` style="width:${size}px;height:${size}px;"` : ''}></i>`; }
 function mIcons(root) { if (window.lucide) { try { window.lucide.createIcons(root ? { root } : undefined); } catch (e) { window.lucide.createIcons(); } } }
-function mCanEdit() { if (currentUserRole === 'viewer') { showToast('التعديل من وضع المسؤول بس', 'warning'); return false; } return true; }
+function mCanEdit() { if (currentUserRole === 'viewer') { showToast('التعديل متاح في وضع المسؤول فقط', 'warning'); return false; } return true; }
 function mNum(n) { return (Number(n) || 0).toLocaleString('en-US'); }
 
 // ---------- top bar and bottom bar ----------
@@ -14677,7 +14677,7 @@ function mInitPull() {
 function mRefresh() {
     renderTab(activeTab);
     mAfterSwitch();
-    showToast(cloudDb ? 'اتحدّثت الصفحة بآخر البيانات' : 'اتحدّثت الصفحة (البرنامج مش متصل بالنت دلوقتي)', cloudDb ? 'success' : 'info');
+    showToast(cloudDb ? 'تم تحديث الصفحة بآخر البيانات' : 'تم تحديث الصفحة (البرنامج غير متصل بالإنترنت الآن)', cloudDb ? 'success' : 'info');
 }
 function mRenderActive() {
     if (!mIsOn() || !String(activeTab).startsWith('m-')) return;
@@ -14723,7 +14723,7 @@ function mSearchRun(q) {
     inventory.forEach(it => { if (String(it.name).includes(q)) res.push([it.name, 'المخزن', `mSheetClose(); M.invCat='الكل'; switchTab('m-inv'); setTimeout(()=>mInvItemSheet(${it.id}),50)`]); });
     furnitureInventory.forEach(it => { if (String(it.name).includes(q)) res.push([it.name, 'جرد الأصول', `mSheetClose(); switchTab('m-assets'); setTimeout(()=>mAssetEditSheet(${it.id}),50)`]); });
     deptLayout.forEach(d => { if (String(d.name).includes(q)) res.push([d.name, d.floor, `mSheetClose(); mOpenDept(${d.id})`]); });
-    box.innerHTML = res.slice(0, 20).map(r => `<button type="button" class="m-row m-row-btn" onclick="${r[2]}"><b>${escHtml(r[0])}</b><small>${escHtml(r[1])}</small></button>`).join('') || `<div class="m-empty">مفيش نتايج</div>`;
+    box.innerHTML = res.slice(0, 20).map(r => `<button type="button" class="m-row m-row-btn" onclick="${r[2]}"><b>${escHtml(r[0])}</b><small>${escHtml(r[1])}</small></button>`).join('') || `<div class="m-empty">لا توجد نتائج</div>`;
 }
 
 // ---------- buffet: dashboard ----------
@@ -14747,17 +14747,17 @@ function mRenderHome() {
         ${mCycleSelect()}
         <div class="m-kpis">
             <button type="button" class="m-kpi" onclick="M.invCat='الكل'; switchTab('m-inv')"><small>الرصيد بالمخزن</small><b>${mNum(avail)}</b><span>قطعة جاهزة للصرف</span></button>
-            <button type="button" class="m-kpi" onclick="switchTab('history')"><small>المنصرف</small><b>${mNum(issued)}</b><span>في الدورة دي</span></button>
-            <button type="button" class="m-kpi" onclick="M.invCat='النواقص'; switchTab('m-inv')"><small>النواقص</small><b class="m-bad">${low.length}</b><span>صنف قرب يخلص</span></button>
-            <button type="button" class="m-kpi m-kpi-gold" onclick="switchTab('m-req')"><small>طلبات مستنية</small><b>${pend}</b><span>اضغط للمراجعة</span></button>
+            <button type="button" class="m-kpi" onclick="switchTab('history')"><small>المنصرف</small><b>${mNum(issued)}</b><span>في هذه الدورة</span></button>
+            <button type="button" class="m-kpi" onclick="M.invCat='النواقص'; switchTab('m-inv')"><small>النواقص</small><b class="m-bad">${low.length}</b><span>صنف قارب على النفاد</span></button>
+            <button type="button" class="m-kpi m-kpi-gold" onclick="switchTab('m-req')"><small>طلبات معلّقة</small><b>${pend}</b><span>اضغط للمراجعة</span></button>
         </div>
         <button type="button" class="m-card m-card-btn" onclick="switchTab('floors')">
             <div class="m-h2"><span>استهلاك الأدوار (4 لـ 9)</span><small>التفاصيل ←</small></div>
             ${FURN_FLOORS.map((f, i) => `<div class="m-barrow"><span>${i + 4}</span><div class="m-bar"><div style="width:${Math.round(perFloor[i] / mx * 100)}%"></div></div><b>${mNum(perFloor[i])}</b></div>`).join('')}
         </button>
         <div class="m-card">
-            <div class="m-h2"><span>قرب يخلص</span><button type="button" class="m-link" onclick="switchTab('po')">اعمل أمر شراء ←</button></div>
-            ${low.length ? low.map(it => `<div class="m-row"><b>${escHtml(it.name)}</b><span class="m-bad">${mNum(stockOf(stock, it).available)} <small>${escHtml(it.unit)}</small></span></div>`).join('') : '<div class="m-empty">مفيش نواقص</div>'}
+            <div class="m-h2"><span>قارب على النفاد</span><button type="button" class="m-link" onclick="switchTab('po')">اعمل أمر شراء ←</button></div>
+            ${low.length ? low.map(it => `<div class="m-row"><b>${escHtml(it.name)}</b><span class="m-bad">${mNum(stockOf(stock, it).available)} <small>${escHtml(it.unit)}</small></span></div>`).join('') : '<div class="m-empty">لا توجد نواقص</div>'}
         </div>
     </div>`;
     const sel = pane.querySelector('.m-cycle select'); if (sel) sel.value = activeCycleKey;
@@ -14781,7 +14781,7 @@ function mRenderInv() {
                 <div class="m-grow"><b>${escHtml(it.name)}</b><small>${escHtml(it.cat)} · متعاقد ${mNum(itemContractQty(it))}</small>
                 <div class="m-thin"><div style="width:${pct}%" class="${isLow ? 'bad' : ''}"></div></div></div>
                 <div class="m-qty"><b class="${isLow ? 'm-bad' : ''}">${mNum(b.available)}</b><small>${escHtml(it.unit)}</small></div></button>`;
-        }).join('') || '<div class="m-empty">مفيش أصناف هنا</div>'}
+        }).join('') || '<div class="m-empty">لا توجد أصناف هنا</div>'}
     </div>
     <button type="button" class="m-pill-fab admin-only" onclick="switchTab('m-supply')">${mIco('plus', 20)}توريد</button>`;
     mIcons(pane);
@@ -14792,7 +14792,7 @@ function mInvItemSheet(id) {
     mSheetOpen('inv-item', `<div class="m-sub">${escHtml(it.cat)}</div><div class="m-title">${escHtml(it.name)}</div>
         <div class="m-gold-line"></div>
         <div class="m-grid3"><div><small>مرحّل</small><b>${mNum(b.carry)}</b></div><div><small>توريد</small><b>${mNum(b.supplied)}</b></div><div><small>منصرف</small><b>${mNum(b.issued)}</b></div></div>
-        <div class="m-total"><span>المتاح دلوقتي</span><b>${mNum(b.available)} ${escHtml(it.unit)}</b></div>
+        <div class="m-total"><span>المتاح الآن</span><b>${mNum(b.available)} ${escHtml(it.unit)}</b></div>
         <button type="button" class="m-gold-btn admin-only" onclick="mSheetClose(); M.qQty={}; M.qQty[${it.id}]=1; switchTab('m-quick')">صرف من الصنف ده</button>`);
 }
 
@@ -14812,13 +14812,13 @@ function mRenderQuick() {
         <div class="m-lbl">الدور</div>
         <div class="m-floors6">${FURN_FLOORS.map(f => `<button type="button" class="m-chip${M.qFloor === f ? ' on' : ''}" onclick="M.qFloor='${f}'; M.qWho=''; mRenderQuick()">${f.replace('الدور ', '').replace('الرابع', '4').replace('الخامس', '5').replace('السادس', '6').replace('السابع', '7').replace('الثامن', '8').replace('التاسع', '9')}</button>`).join('')}</div>
         <div class="m-lbl">المستلم</div>
-        <div class="m-chips">${chips}<button type="button" class="m-chip add" onclick="mOtherNameSheet()">+ اسم تاني</button></div>
+        <div class="m-chips">${chips}<button type="button" class="m-chip add" onclick="mOtherNameSheet()">+ اسم آخر</button></div>
         <label class="m-row m-date"><span class="m-lbl">تاريخ الصرف</span><input type="date" value="${M.qDate}" onchange="M.qDate=this.value"></label>
         ${cats.map(c => `<div class="m-lbl">${escHtml(c)}</div>` + inventory.filter(it => it.cat === c).map(it => {
             const av = stockOf(stock, it).available, q = M.qQty[it.id] || 0;
             return `<div class="m-card m-step-row"><div class="m-grow"><b>${escHtml(it.name)}</b><small>متاح ${mNum(av)} ${escHtml(it.unit)}</small></div>
                 <button type="button" class="m-step" aria-label="أقل" onclick="mQStep(${it.id},-1)">${mIco('minus', 18)}</button><span class="m-n">${q}</span>
-                <button type="button" class="m-step" aria-label="أكتر" onclick="mQStep(${it.id},1)">${mIco('plus', 18)}</button></div>`;
+                <button type="button" class="m-step" aria-label="أكثر" onclick="mQStep(${it.id},1)">${mIco('plus', 18)}</button></div>`;
         }).join('')).join('')}
     </div>`;
     mIcons(pane);
@@ -14828,7 +14828,7 @@ function mQStep(id, d) {
     const it = inventory.find(x => x.id === id); if (!it) return;
     const av = stockOf(getStockBalances('CURRENT'), it).available;
     const q = Math.max(0, (M.qQty[id] || 0) + d);
-    if (q > av) { showToast('الكمية أكتر من الرصيد اللي في المخزن', 'warning'); return; }
+    if (q > av) { showToast('الكمية أكبر من الرصيد الموجود في المخزن', 'warning'); return; }
     M.qQty[id] = q;
     const row = document.querySelector(`#pane-m-quick [onclick="mQStep(${id},1)"]`);
     if (row && row.previousElementSibling) row.previousElementSibling.textContent = q;
@@ -14840,7 +14840,7 @@ function mQuickBar() {
     if (activeTab !== 'm-quick') { bar.hidden = true; return; }
     const total = Object.values(M.qQty).reduce((a, b) => a + b, 0);
     bar.hidden = false;
-    bar.innerHTML = `<button type="button" class="m-gold-btn" onclick="mQuickSubmit()">${!M.qWho ? 'اختار المستلم' : (total ? `تسجيل الصرف باسم ${escHtml(M.qWho)} (${total})` : 'اختار الأصناف')}</button>`;
+    bar.innerHTML = `<button type="button" class="m-gold-btn" onclick="mQuickSubmit()">${!M.qWho ? 'اختر المستلم' : (total ? `تسجيل الصرف باسم ${escHtml(M.qWho)} (${total})` : 'اختر الأصناف')}</button>`;
 }
 function mOtherNameSheet() {
     const recent = recipientsList.slice(-12).reverse();
@@ -14853,17 +14853,17 @@ function mQuickSubmit() {
     if (!mCanEdit()) return;
     const who = M.qWho.trim();
     const lines = Object.keys(M.qQty).map(k => [Number(k), M.qQty[k]]).filter(l => l[1] > 0);
-    if (!who) { showToast('اختار المستلم الأول', 'warning'); return; }
-    if (!lines.length) { showToast('اختار صنف واحد على الأقل', 'warning'); return; }
+    if (!who) { showToast('اختر المستلم أولاً', 'warning'); return; }
+    if (!lines.length) { showToast('اختر صنفاً واحداً على الأقل', 'warning'); return; }
     const stock = getStockBalances('CURRENT');
-    if (lines.some(([id, q]) => { const it = inventory.find(x => x.id === id); return !it || q > stockOf(stock, it).available; })) { showToast('فيه أصناف أكتر من الرصيد', 'danger'); return; }
+    if (lines.some(([id, q]) => { const it = inventory.find(x => x.id === id); return !it || q > stockOf(stock, it).available; })) { showToast('توجد أصناف أكبر من الرصيد', 'danger'); return; }
     const now = Date.now(), date = M.qDate || localTodayStr();
     lines.forEach(([itemId, qty], i) => transactions.unshift({ id: now + i, itemId, qty, floor: M.qFloor, date, recipient: who, notes: '' }));
     if (!recipientsList.includes(who)) recipientsList.push(who);
     const floor = M.qFloor;
     M.qQty = {}; M.qWho = '';
     persistState();
-    showToast(`اتسجّل الصرف على ${floor} باسم ${who}`, 'success');
+    showToast(`تم تسجيل الصرف على ${floor} باسم ${who}`, 'success');
 }
 
 // ---------- buffet: staff requests ----------
@@ -14874,12 +14874,12 @@ function mRenderReq() {
     const pane = document.getElementById('pane-m-req');
     if (!pane) return;
     let html;
-    if (!cloudDb) html = '<div class="m-card m-empty">الطلبات بتظهر هنا لما البرنامج يكون متصل بالنت.</div>';
-    else if (!staffPending.length) html = '<div class="m-card m-empty">مفيش طلبات مستنية موافقتك</div>';
+    if (!cloudDb) html = '<div class="m-card m-empty">تظهر الطلبات هنا عندما يكون البرنامج متصلاً بالإنترنت.</div>';
+    else if (!staffPending.length) html = '<div class="m-card m-empty">لا توجد طلبات تنتظر موافقتك</div>';
     else html = staffPending.map(r => `<div class="m-card">
         <div class="m-row" style="border:0;padding-top:0;"><div><b>${escHtml(r.staffName)}</b><small>${escHtml(r.floor)} · ${escHtml(staffReqTime(r))}${r.bio ? ' · 🔒 بالبصمة' : ''}</small></div></div>
         ${cgVoiceHtml(r)}
-        ${(r.items || []).length ? `<div class="m-tags">${mReqItemsText(r)}</div>` : '<div class="m-hint">رسالة صوتية بس. اسمعها واضغط «تعديل» تضيف الأصناف.</div>'}
+        ${(r.items || []).length ? `<div class="m-tags">${mReqItemsText(r)}</div>` : '<div class="m-hint">رسالة صوتية فقط. استمع إليها واضغط «تعديل» لإضافة الأصناف.</div>'}
         <div class="m-acts admin-only"><button type="button" class="m-gold-btn" onclick="staffDecide('${escHtml(r.id)}', true)">موافق</button>
             <button type="button" class="m-line-btn" onclick="mReqEditSheet('${escHtml(r.id)}')">تعديل</button>
             <button type="button" class="m-line-btn" onclick="staffDecide('${escHtml(r.id)}', false)">رفض</button></div></div>`).join('');
@@ -14893,8 +14893,8 @@ function mReqEditSheet(id) {
         return `<div class="m-card m-step-row"><div class="m-grow"><b>${escHtml(inv ? inv.name : it.name)}</b></div>
             <button type="button" class="m-step" onclick="mReqStep(${i},-1)">${mIco('minus', 18)}</button><span class="m-n">${Number(it.qty) || 0}</span>
             <button type="button" class="m-step" onclick="mReqStep(${i},1)">${mIco('plus', 18)}</button></div>`;
-    }).join('') + `<select class="m-field" style="width:100%;margin:8px 0;" onchange="mReqAddItem(this.value)"><option value="">+ ضيف صنف للطلب…</option>${staffInvOptions()}</select>
-        <button type="button" class="m-gold-btn" onclick="mReqSaveEdit()">موافق بالتعديل</button><div class="m-hint">عدد صفر = الصنف يتشال من الطلب.</div>`;
+    }).join('') + `<select class="m-field" style="width:100%;margin:8px 0;" onchange="mReqAddItem(this.value)"><option value="">+ أضف صنفاً للطلب…</option>${staffInvOptions()}</select>
+        <button type="button" class="m-gold-btn" onclick="mReqSaveEdit()">موافق بالتعديل</button><div class="m-hint">العدد صفر = يُحذف الصنف من الطلب.</div>`;
     mSheetOpen('req-edit', draw(), { id, items, draw });
 }
 function mReqStep(i, d) {
@@ -14922,7 +14922,7 @@ function mRenderSupply() {
     const stock = getStockBalances('CURRENT');
     pane.innerHTML = `<div class="m-stack m-pad-bar">
         <label class="m-card m-row m-date" style="padding:0 12px;"><span class="m-lbl">تاريخ الوصول</span><input type="date" value="${M.supDate}" onchange="M.supDate=this.value; mRenderSupply()"></label>
-        <div class="m-hint">هيتحسب على دورة ${escHtml(cycleShortLabel(getCycleKeyForDate(M.supDate)))}</div>
+        <div class="m-hint">سيُحسب على دورة ${escHtml(cycleShortLabel(getCycleKeyForDate(M.supDate)))}</div>
         <button type="button" class="m-dash-btn" onclick="inventory.forEach(it=>{const c=itemContractQty(it); if(c>0) M.sup[it.id]=c;}); mRenderSupply()">املأ الكميات المتعاقد عليها</button>
         ${inventory.map(it => `<div class="m-card m-step-row"><div class="m-grow"><b>${escHtml(it.name)}</b><small>متعاقد ${mNum(itemContractQty(it))} · متاح ${mNum(stockOf(stock, it).available)} ${escHtml(it.unit)}</small></div>
             <input type="number" inputmode="decimal" min="0" class="m-num" placeholder="0" aria-label="الكمية الموردة" value="${M.sup[it.id] || ''}" oninput="M.sup[${it.id}]=Number(this.value)||0; mSupplyBar()"></div>`).join('')}
@@ -14936,7 +14936,7 @@ function mSupplyBar() {
     if (activeTab !== 'm-supply') return;
     const n = Object.values(M.sup).filter(v => v > 0).length;
     bar.hidden = false;
-    bar.innerHTML = `<button type="button" class="m-gold-btn" onclick="mSupplySave()">${n ? `حفظ التوريد (${n} صنف)` : 'اكتب الكميات اللي وصلت'}</button>`;
+    bar.innerHTML = `<button type="button" class="m-gold-btn" onclick="mSupplySave()">${n ? `حفظ التوريد (${n} صنف)` : 'اكتب الكميات التي وصلت'}</button>`;
 }
 function mSupplySave() {
     if (!mCanEdit()) return;
@@ -14949,7 +14949,7 @@ function mSupplySave() {
     if (!n) { showToast('اكتب كمية لصنف واحد على الأقل', 'warning'); return; }
     M.sup = {};
     persistState();
-    showToast('اتسجّل التوريد والرصيد زاد', 'success');
+    showToast('تم تسجيل التوريد وزاد الرصيد', 'success');
     switchTab('m-inv'); // back to the store after saving a supply
 }
 function mSupplyLogSheet() {
@@ -14957,7 +14957,7 @@ function mSupplyLogSheet() {
     inventory.forEach(item => (item.supplies || []).forEach(sp => rows.push({ item, sp })));
     rows.sort((a, b) => String(b.sp.date).localeCompare(String(a.sp.date)));
     mSheetOpen('sup-log', `<div class="m-title">التوريدات المسجلة</div>` + (rows.slice(0, 60).map(({ item, sp }) => `<div class="m-row"><div><b>${escHtml(item.name)} × ${mNum(sp.qty)}</b><small>${escHtml(sp.date || '')}</small></div>
-        <button type="button" class="m-small-btn admin-only" onclick="cancelSupply(${item.id}, ${sp.id}); mSupplyLogSheet();">إلغاء</button></div>`).join('') || '<div class="m-empty">مفيش توريدات مسجلة لسه</div>'));
+        <button type="button" class="m-small-btn admin-only" onclick="cancelSupply(${item.id}, ${sp.id}); mSupplyLogSheet();">إلغاء</button></div>`).join('') || '<div class="m-empty">لا توجد توريدات مسجلة بعد</div>'));
 }
 
 // ---------- assets: list ----------
@@ -15023,10 +15023,10 @@ function mAssetSave() {
     if (!name) { showToast('اكتب اسم الصنف', 'warning'); return; }
     it.name = name; it.size = document.getElementById('m-a-size').value.trim();
     it.floors = Object.assign({}, it.floors, sd.floors); it.updatedAt = new Date().toISOString();
-    mSheetClose(); persistState(); showToast('اتحفظ الجرد', 'success');
+    mSheetClose(); persistState(); showToast('تم حفظ الجرد', 'success');
 }
 function mAssetAddSheet(presetCat) {
-    if (currentUserRole === 'viewer') { showToast('الإضافة من وضع المسؤول بس', 'warning'); return; }
+    if (currentUserRole === 'viewer') { showToast('الإضافة متاحة في وضع المسؤول فقط', 'warning'); return; }
     if (activeTab !== 'm-assets' && activeTab !== 'm-dept') switchTab('m-assets');
     const cat = presetCat && CANONICAL_FURNITURE_GROUPS.includes(presetCat) ? presetCat : '1.1 المكاتب';
     const floors = {}; FURN_FLOORS.forEach(f => { floors[f] = M.aFloor === f ? 1 : 0; });
@@ -15051,7 +15051,7 @@ function mAssetAddSave() {
     if (last >= 0) furnitureInventory.splice(last + 1, 0, newItem); else furnitureInventory.push(newItem);
     recalculateAllFurnitureCodes(false);
     M.aOpen[newItem.mainGroup] = true;
-    mSheetClose(); persistState(); showToast(`اتضاف «${name}»`, 'success');
+    mSheetClose(); persistState(); showToast(`تمت إضافة «${name}»`, 'success');
 }
 
 // ---------- assets: offices and departments ----------
@@ -15062,7 +15062,7 @@ function mRenderDepts() {
     pane.innerHTML = `<div class="m-stack">${FURN_FLOORS.map(fl => {
         const list = deptLayout.filter(d => d.floor === fl);
         return `<div class="m-card"><div class="m-subh" style="margin:-2px 0 2px;">${fl}</div>
-            ${list.map(d => `<button type="button" class="m-row m-row-btn" onclick="mOpenDept(${d.id})"><div><b>${escHtml(d.name)}</b><small>${d.kind === 'buffet' ? 'بوفيه' : `${Number(d.offices) || 0} مكتب`} · ${mNum(mDeptCount(d))} قطعة</small></div>${mIco('chevron-left', 18)}</button>`).join('') || '<div class="m-empty">مفيش مكاتب متسجلة</div>'}
+            ${list.map(d => `<button type="button" class="m-row m-row-btn" onclick="mOpenDept(${d.id})"><div><b>${escHtml(d.name)}</b><small>${d.kind === 'buffet' ? 'بوفيه' : `${Number(d.offices) || 0} مكتب`} · ${mNum(mDeptCount(d))} قطعة</small></div>${mIco('chevron-left', 18)}</button>`).join('') || '<div class="m-empty">لا توجد مكاتب مسجلة</div>'}
             <button type="button" class="m-add-here admin-only" onclick="mDeptAddSheet('${fl}')">${mIco('plus', 16)}إضافة مكتب أو قسم في ${fl}</button></div>`;
     }).join('')}</div>`;
     mIcons(pane);
@@ -15072,7 +15072,7 @@ function mRenderDept() {
     const pane = document.getElementById('pane-m-dept');
     if (!pane) return;
     const d = deptLayout.find(x => x.id === M.deptId);
-    if (!d) { pane.innerHTML = '<div class="m-card m-empty">المكتب ده اتحذف</div>'; return; }
+    if (!d) { pane.innerHTML = '<div class="m-card m-empty">تم حذف هذا المكتب</div>'; return; }
     withDeptCalcMemo(() => {
         pane.innerHTML = `<div class="m-stack">
             <div class="m-card m-row" style="border:0;"><div><b style="font-size:18px;">${escHtml(d.name)}</b><small>${escHtml(d.floor)}${d.kind === 'buffet' ? '' : ` · ${Number(d.offices) || 0} مكتب`}${isUncounted(d.staff) ? '' : ` · ${d.staff} موظف`}</small></div>
@@ -15083,7 +15083,7 @@ function mRenderDept() {
                     return `<div class="m-step-row m-dept-row"><button type="button" class="m-grow m-plain" onclick="mDeptItemSheet(${i})"><b>${escHtml(it.name)}</b><small>المطلوب ${need}${h && h.src !== 'manual' ? ' · من الجرد' : ''}</small></button>
                         <button type="button" class="m-step admin-only" onclick="mDeptStep(${i},-1)">${mIco('minus', 18)}</button><span class="m-n">${h ? h.have : '—'}</span>
                         <button type="button" class="m-step admin-only" onclick="mDeptStep(${i},1)">${mIco('plus', 18)}</button></div>`;
-                }).join('') || '<div class="m-empty">مفيش أصناف لسه</div>'}
+                }).join('') || '<div class="m-empty">لا توجد أصناف بعد</div>'}
                 <button type="button" class="m-add-here admin-only" style="height:50px;" onclick="mDeptItemSheet(null)">${mIco('plus', 18)}إضافة صنف هنا</button>
             </div></div>`;
     });
@@ -15126,13 +15126,13 @@ function mDeptItemSave() {
         if (sd.need !== deptItemAutoNeed(d, it) || deptItemNeedIsManual(it)) it.need = sd.need;
     }
     d.updatedAt = new Date().toISOString();
-    mSheetClose(); persistState(); showToast(sd.i === null ? `اتضاف «${name}»` : 'اتحفظ', 'success');
+    mSheetClose(); persistState(); showToast(sd.i === null ? `تمت إضافة «${name}»` : 'تم الحفظ', 'success');
 }
 function mDeptItemDelete() {
     const sd = M.sheetData, d = deptLayout.find(x => x.id === M.deptId); if (!sd || !d || !mCanEdit()) return;
-    if (!confirm('حذف الصنف ده من المكتب؟')) return;
+    if (!confirm('حذف هذا الصنف من المكتب؟')) return;
     d.items.splice(sd.i, 1); d.updatedAt = new Date().toISOString();
-    mSheetClose(); persistState(); showToast('اتحذف الصنف', 'info');
+    mSheetClose(); persistState(); showToast('تم حذف الصنف', 'info');
 }
 function mDeptAddSheet(floor) {
     mSheetOpen('dept-add', `<div class="m-title">مكتب أو قسم جديد في ${escHtml(floor)}</div>
@@ -15148,7 +15148,7 @@ function mDeptAddSave() {
     if (!name) { showToast('اكتب الاسم', 'warning'); return; }
     const id = deptLayout.length ? Math.max(...deptLayout.map(x => x.id)) + 1 : 1;
     deptLayout.push({ id, floor: sd.floor, name, kind: 'office', group: '', offices: sd.offices, notes: '', staff: null, items: [], updatedAt: new Date().toISOString() });
-    mSheetClose(); persistState(); showToast(`اتضاف «${name}»، ضيف أصنافه`, 'success');
+    mSheetClose(); persistState(); showToast(`تمت إضافة «${name}»، أضف أصنافه`, 'success');
     mOpenDept(id);
 }
 
@@ -15169,13 +15169,13 @@ function mRenderHq() {
     const maint = hqInventory.filter(i => i.status === 'يحتاج صيانة').length;
     const groups = [...new Set(list.map(i => i.cat || 'بدون مجموعة'))];
     pane.innerHTML = `<div class="m-stack">
-        <div class="m-grid3 m-card"><div><b>${mNum(total)}</b><small>قطعة</small></div><div><b>${hqInventory.length}</b><small>صنف</small></div><div><b class="${maint ? 'm-bad' : ''}">${maint}</b><small>محتاج صيانة</small></div></div>
-        <div class="m-chips">${['الكل'].concat(maint ? ['صيانة'] : [], cats).map(c => `<button type="button" class="m-chip${M.hqCat === c ? ' on' : ''}" data-c="${escHtml(c)}" onclick="M.hqCat=this.dataset.c; mRenderHq()">${c === 'صيانة' ? 'محتاج صيانة' : escHtml(c.replace(/^[\d.]+\s*/, ''))}</button>`).join('')}</div>
+        <div class="m-grid3 m-card"><div><b>${mNum(total)}</b><small>قطعة</small></div><div><b>${hqInventory.length}</b><small>صنف</small></div><div><b class="${maint ? 'm-bad' : ''}">${maint}</b><small>يحتاج صيانة</small></div></div>
+        <div class="m-chips">${['الكل'].concat(maint ? ['صيانة'] : [], cats).map(c => `<button type="button" class="m-chip${M.hqCat === c ? ' on' : ''}" data-c="${escHtml(c)}" onclick="M.hqCat=this.dataset.c; mRenderHq()">${c === 'صيانة' ? 'يحتاج صيانة' : escHtml(c.replace(/^[\d.]+\s*/, ''))}</button>`).join('')}</div>
         ${groups.map(g => `<div class="m-card m-group"><div class="m-group-h" style="cursor:default;"><b>${escHtml(g)}</b><small>${mNum(list.filter(i => (i.cat || 'بدون مجموعة') === g).reduce((a, i) => a + (Number(i.qty) || 0), 0))} قطعة</small></div>
             ${list.filter(i => (i.cat || 'بدون مجموعة') === g).map(i => `<div class="m-step-row m-dept-row"><button type="button" class="m-grow m-plain" onclick="mHqSheet(${i.id})"><b>${escHtml(i.name)}</b><small>${escHtml(i.size || 'بدون مقاس')}${i.status && i.status !== 'ممتاز' ? ` · <span class="${i.status === 'يحتاج صيانة' ? 'm-bad' : ''}">${escHtml(i.status)}</span>` : ''}</small></button>
                 <button type="button" class="m-step admin-only" onclick="mHqStep(${i.id},-1)">${mIco('minus', 18)}</button><span class="m-n">${mNum(i.qty)}</span>
                 <button type="button" class="m-step admin-only" onclick="mHqStep(${i.id},1)">${mIco('plus', 18)}</button></div>`).join('')}
-            <button type="button" class="m-add-here admin-only" data-c="${escHtml(g)}" onclick="mHqSheet(null, this.dataset.c)">${mIco('plus', 16)}إضافة بند في ${escHtml(g.replace(/^[\d.]+\s*/, ''))}</button></div>`).join('') || '<div class="m-card m-empty">مفيش بنود هنا</div>'}
+            <button type="button" class="m-add-here admin-only" data-c="${escHtml(g)}" onclick="mHqSheet(null, this.dataset.c)">${mIco('plus', 16)}إضافة بند في ${escHtml(g.replace(/^[\d.]+\s*/, ''))}</button></div>`).join('') || '<div class="m-card m-empty">لا توجد بنود هنا</div>'}
     </div>`;
     mIcons(pane);
 }
@@ -15186,7 +15186,7 @@ function mHqStep(id, d) {
     persistState();
 }
 function mHqSheet(id, presetCat) {
-    if (currentUserRole === 'viewer' && id === null) { showToast('الإضافة من وضع المسؤول بس', 'warning'); return; }
+    if (currentUserRole === 'viewer' && id === null) { showToast('الإضافة متاحة في وضع المسؤول فقط', 'warning'); return; }
     const it = id === null ? null : hqInventory.find(x => x.id === id);
     const data = { id, qty: it ? Number(it.qty) || 0 : 1, status: it ? (it.status || 'ممتاز') : 'ممتاز' };
     const cat = it ? it.cat : (presetCat || mHqCats()[0] || '');
@@ -15212,7 +15212,7 @@ function mHqSave() {
     } else {
         const it = hqInventory.find(x => x.id === sd.id); if (it) Object.assign(it, vals);
     }
-    mSheetClose(); persistState(); showToast(sd.id === null ? `اتضاف «${name}»` : 'اتحفظ', 'success');
+    mSheetClose(); persistState(); showToast(sd.id === null ? `تمت إضافة «${name}»` : 'تم الحفظ', 'success');
 }
 
 // ---------- custody (العهدة) ----------
@@ -15244,21 +15244,21 @@ function mRenderCustody() {
                 const inv = custodyInvoicesMap[r.id];
                 return head + `<button type="button" class="m-row m-row-btn" onclick="mCustodySheet(${r.id})"><div class="m-grow"><b>${escHtml(r.desc || '')}</b><small>#${r.serialNum} · الرصيد بعدها ${mMoney(r.balance)}${inv ? ' · 📎 فاتورة' : (r.outflow > 0 ? ' · من غير فاتورة' : '')}</small></div>
                     <b dir="ltr" class="m-amt ${r.inflow > 0 ? 'in' : 'out'}">${r.inflow > 0 ? '+' + mMoney(r.inflow) : '−' + mMoney(r.outflow)}</b></button>`;
-            }).join('') || '<div class="m-empty">مفيش حركات</div>'}</div>
+            }).join('') || '<div class="m-empty">لا توجد حركات</div>'}</div>
             ${list.length > M.cLimit ? `<button type="button" class="m-line-btn" onclick="M.cLimit+=60; mRenderCustody()">اعرض أقدم (${list.length - M.cLimit} حركة)</button>` : ''}`;
     } else if (M.cTab === 'po') {
         const sumRem = supplierPOs.reduce((a, p) => a + (Number(p.remaining) || 0), 0);
         body = `<div class="m-total" style="margin:0;"><span>المتبقي للموردين</span><b class="${sumRem > 0 ? 'm-bad' : ''}">${mMoney(sumRem)} ج.م</b></div>` + supplierPOs.slice().reverse().map(p => {
             const rem = Number(p.remaining) || 0;
             return `<button type="button" class="m-card m-item" onclick="openSupplierPOView(${p.id})"><div class="m-grow"><b>${escHtml(p.item || '')}</b><small>${escHtml(p.supplier || '')} · ${escHtml(p.date || '')} · ${escHtml(p.scheme || '')}</small>
-                <small>المدفوع ${mMoney(p.paid)}${rem ? ` · <span class="m-bad">المتبقي ${mMoney(rem)}</span>` : ' · اتدفع كله'}</small></div><div class="m-qty"><b style="font-size:17px;">${mMoney(p.total)}</b><small>ج.م</small></div></button>`;
+                <small>المدفوع ${mMoney(p.paid)}${rem ? ` · <span class="m-bad">المتبقي ${mMoney(rem)}</span>` : ' · مدفوع بالكامل'}</small></div><div class="m-qty"><b style="font-size:17px;">${mMoney(p.total)}</b><small>ج.م</small></div></button>`;
         }).join('');
     } else {
         const sum = monthlyCoreExpenses.reduce((a, e) => a + (Number(e.amount) || 0), 0);
         body = `<div class="m-total" style="margin:0;"><span>الإجمالي الشهري</span><b>${mMoney(sum)} ج.م</b></div>` + monthlyCoreExpenses.map(e => `<button type="button" class="m-card m-item" onclick="mMonthlySheet(${e.id})"><div class="m-grow"><b>${escHtml(e.title || '')}</b><small>${escHtml(e.notes || '')}</small></div><div class="m-qty"><b style="font-size:17px;">${mMoney(e.amount)}</b><small>ج.م</small></div></button>`).join('');
     }
     pane.innerHTML = `<div class="m-stack">
-        <div class="m-hero"><small>رصيد العهدة دلوقتي</small><b class="${bal < 0 ? 'neg' : ''}">${mMoney(bal)} <span>ج.م</span></b>
+        <div class="m-hero"><small>رصيد العهدة الآن</small><b class="${bal < 0 ? 'neg' : ''}">${mMoney(bal)} <span>ج.م</span></b>
             <div class="m-hero-row"><span>وارد <b>${mMoney(tin)}</b></span><span>منصرف <b>${mMoney(tout)}</b></span><span>${rows.length} حركة</span></div></div>
         ${due.length ? `<button type="button" class="m-card m-row-btn m-due" onclick="M.cTab='po'; mRenderCustody()">${mIco('bell-ring', 20)}<span><b>${due.length} قسط مورد مستحق قريب</b><small>${escHtml(due[0].po.supplier || due[0].po.item || '')} · ${escHtml(due[0].inst.date)}</small></span></button>` : ''}
         <div class="m-seg">${tabs.map(([k, l]) => `<button type="button" class="${M.cTab === k ? 'on' : ''}" onclick="M.cTab='${k}'; mRenderCustody(); mRenderNav()">${l}</button>`).join('')}</div>
@@ -15274,7 +15274,7 @@ function mCustodySheet(id) {
         <div class="m-grid3"><div><small>وارد</small><b>${mMoney(r.inflow)}</b></div><div><small>منصرف</small><b>${mMoney(r.outflow)}</b></div><div><small>الرصيد بعدها</small><b class="${r.balance < 0 ? 'm-bad' : ''}">${mMoney(r.balance)}</b></div></div>
         ${Number(r.vatPct) > 0 ? `<div class="m-hint" style="margin-top:8px;">شامل ضريبة ${r.vatPct}%: قبل الضريبة ${mMoney(r.vatBase)} + ضريبة ${mMoney(r.outflow - r.vatBase)}</div>` : ''}
         ${r.notes ? `<div class="m-hint" style="margin-top:8px;">${escHtml(r.notes)}</div>` : ''}
-        <div class="m-gold-line"></div><div class="m-lbl" style="margin-bottom:8px;">الفاتورة ${inv ? '(متشالة ✓)' : '(لسه مافيش)'}</div>
+        <div class="m-gold-line"></div><div class="m-lbl" style="margin-bottom:8px;">الفاتورة ${inv ? '(متشالة ✓)' : '(لا يوجد بعد)'}</div>
         <div class="m-more-grid">
             ${inv ? act('openCustodyInvoiceModal', 'eye', 'عرض الفاتورة') : ''}
             ${act('openRowMobileScannerAction', 'camera', 'صوّر الفاتورة', 'admin-only')}
@@ -15299,7 +15299,7 @@ function mMonthlySave(id) {
     e.amount = Number(document.getElementById('m-mo-amt').value) || 0;
     e.notes = document.getElementById('m-mo-notes').value.trim();
     e.updatedAt = new Date().toISOString();
-    mSheetClose(); persistState(); showToast('اتحفظ', 'success');
+    mSheetClose(); persistState(); showToast('تم الحفظ', 'success');
 }
 function mCustodyAdd() {
     if (!mCanEdit()) return;
@@ -15336,7 +15336,7 @@ function mRenderHistory() {
             const head = l.date !== last ? `<div class="m-subh" style="padding:10px 0 2px;border:0;">${escHtml(l.date || '')}</div>` : '';
             last = l.date;
             return head + `<button type="button" class="m-row m-row-btn" onclick="mHistSheet(${l.id})"><div class="m-grow"><b>${escHtml(it ? it.name : 'صنف غير معروف')}</b><small>${escHtml(l.floor || '')} · ${escHtml(l.recipient || '')}</small></div><div class="m-qty"><b style="font-size:19px;">${mNum(l.qty)}</b><small>${escHtml(it ? it.unit : '')}</small></div></button>`;
-        }).join('') || '<div class="m-empty">مفيش حركات في الدورة دي</div>'}</div>
+        }).join('') || '<div class="m-empty">لا توجد حركات في هذه الدورة</div>'}</div>
         ${logs.length > M.hLimit ? `<button type="button" class="m-line-btn" onclick="M.hLimit+=80; mRenderHistory()">اعرض أقدم (${logs.length - M.hLimit})</button>` : ''}
     </div>`;
     const sel = pane.querySelector('.m-cycle select'); if (sel) sel.value = activeCycleKey;
@@ -15371,13 +15371,13 @@ function mRenderPO() {
     }).join('');
     pane.innerHTML = `<div class="m-stack">
         ${mCycleSelect()}
-        <div class="m-hero"><small>إجمالي أمر الشراء للدورة دي</small><b>${mMoney(grand)} <span>ج.م</span></b></div>
+        <div class="m-hero"><small>إجمالي أمر الشراء لهذه الدورة</small><b>${mMoney(grand)} <span>ج.م</span></b></div>
         <div class="m-more-grid">
             <button type="button" class="m-more-btn" onclick="sharePurchaseOrderWhatsApp()">${mIco('message-circle', 24)}<span>واتساب</span></button>
             <button type="button" class="m-more-btn" onclick="printPurchaseOrder()">${mIco('printer', 24)}<span>طباعة</span></button>
             <button type="button" class="m-more-btn" onclick="exportPurchaseOrderToCSV()">${mIco('download', 24)}<span>إكسل</span></button>
         </div>
-        <div class="m-hint">الكمية المطلوبة بتبدأ بالمنصرف في الدورة، وتقدر تغيّرها.</div>
+        <div class="m-hint">الكمية المطلوبة تبدأ بالمنصرف في الدورة، ويمكنك تغييرها.</div>
         ${cards}
     </div>`;
     const sel = pane.querySelector('.m-cycle select'); if (sel) sel.value = activeCycleKey;
@@ -15393,11 +15393,11 @@ function mRenderElec() {
     const ro = currentUserRole === 'viewer' ? 'readonly' : '';
     const hist = (elecData.history || []).slice().reverse();
     pane.innerHTML = `<div class="m-stack">
-        ${due ? `<div class="m-card m-due">${mIco('calendar-clock', 20)}<span><b>${due.left > 0 ? `الشحنة الجاية بعد ${due.left} يوم` : (due.left === 0 ? 'الشحنة الجاية النهارده' : `الشحنة متأخرة ${-due.left} يوم`)}</b><small>آخر شحنة ${escHtml(due.last)} · الجاية ${escHtml(due.next)}</small></span></div>` : ''}
-        ${d.id ? '<div class="m-hint">بتعدّل شحنة محفوظة.</div>' : ''}
+        ${due ? `<div class="m-card m-due">${mIco('calendar-clock', 20)}<span><b>${due.left > 0 ? `الشحنة القادمة بعد ${due.left} يوم` : (due.left === 0 ? 'الشحنة القادمة اليوم' : `الشحنة متأخرة ${-due.left} يوم`)}</b><small>آخر شحنة ${escHtml(due.last)} · القادمة ${escHtml(due.next)}</small></span></div>` : ''}
+        ${d.id ? '<div class="m-hint">أنت تعدّل شحنة محفوظة.</div>' : ''}
         <div class="m-grid2"><label class="m-lbl-col">تاريخ الشحن<input class="m-field" type="date" value="${escHtml(d.date || '')}" ${ro} onchange="elecData.draft.date=this.value; saveElecLocal(); mRenderElec()"></label>
             <label class="m-lbl-col">الرصيد المستهدف لكل عداد<input class="m-field" type="number" inputmode="decimal" value="${elecNum(d.target)}" ${ro} onchange="elecData.draft.target=elecNum(this.value); saveElecLocal(); mRenderElec()"></label></div>
-        ${c.rows.map(r => `<div class="m-card"><div class="m-row" style="border:0;padding:0 0 8px;"><div class="m-grow"><b>${escHtml(r.floor)}</b><small>عداد ${escHtml(r.meter)}</small></div><div class="m-qty"><b style="font-size:19px;">${mMoney(r.newBal)}</b><small>${r.manual ? 'شحن (اتكتب باليد)' : 'شحن'}</small></div></div>
+        ${c.rows.map(r => `<div class="m-card"><div class="m-row" style="border:0;padding:0 0 8px;"><div class="m-grow"><b>${escHtml(r.floor)}</b><small>عداد ${escHtml(r.meter)}</small></div><div class="m-qty"><b style="font-size:19px;">${mMoney(r.newBal)}</b><small>${r.manual ? 'شحن (مكتوب يدوياً)' : 'شحن'}</small></div></div>
             <div class="m-grid3" style="text-align:right;"><label class="m-lbl-col">الرصيد الحالي<input class="m-field" type="number" inputmode="decimal" value="${r.current === 0 && d.rows[r.idx].current === '' ? '' : r.current}" ${ro} onchange="updateElecRow(${r.idx}, 'current', this.value); mRenderElec()"></label>
             <label class="m-lbl-col">الشحن<input class="m-field" type="number" inputmode="decimal" value="${r.manual ? r.newBal : ''}" placeholder="${mMoney(r.auto)}" ${ro} onchange="updateElecRow(${r.idx}, 'manualNew', this.value); mRenderElec()"></label>
             <label class="m-lbl-col">المديونية<input class="m-field" type="number" inputmode="decimal" value="${r.debt}" ${ro} onchange="updateElecRow(${r.idx}, 'debt', this.value); mRenderElec()"></label></div></div>`).join('')}
@@ -15405,7 +15405,7 @@ function mRenderElec() {
         <div class="m-hero"><small>المطلوب تحويله</small><b>${mMoney(c.final)} <span>ج.م</span></b></div>
         <div class="m-acts admin-only" style="grid-template-columns:2fr 1fr;"><button type="button" class="m-gold-btn" onclick="saveElecCharge(); mRenderElec()">${d.id ? 'حفظ التعديل' : 'حفظ الشحنة'}</button><button type="button" class="m-line-btn" onclick="newElecCharge(); mRenderElec()">شحنة جديدة</button></div>
         <div class="m-lbl">الشحنات السابقة</div>
-        <div class="m-card" style="padding:0 14px;">${hist.map(h => { const hc = computeElec(h, elecData.meters); return `<div class="m-row"><button type="button" class="m-grow m-plain" onclick="openElecCharge(${h.id}); mRenderElec(); document.querySelector('.content-body').scrollTop=0;"><b>${escHtml(h.date || '')}</b><small>${mMoney(hc.final)} ج.م · اضغط للفتح</small></button><button type="button" class="m-small-btn" onclick="printElecCharge(${h.id})">طباعة</button></div>`; }).join('') || '<div class="m-empty">مفيش شحنات محفوظة لسه</div>'}</div>
+        <div class="m-card" style="padding:0 14px;">${hist.map(h => { const hc = computeElec(h, elecData.meters); return `<div class="m-row"><button type="button" class="m-grow m-plain" onclick="openElecCharge(${h.id}); mRenderElec(); document.querySelector('.content-body').scrollTop=0;"><b>${escHtml(h.date || '')}</b><small>${mMoney(hc.final)} ج.م · اضغط للفتح</small></button><button type="button" class="m-small-btn" onclick="printElecCharge(${h.id})">طباعة</button></div>`; }).join('') || '<div class="m-empty">لا توجد شحنات محفوظة بعد</div>'}</div>
     </div>`;
     mIcons(pane);
 }
@@ -15419,7 +15419,7 @@ function mRenderPreq() {
     const f = (label, field, type) => `<label class="m-lbl-col">${label}<input class="m-field" type="${type || 'text'}" value="${escHtml(d[field] == null ? '' : d[field])}" ${ro} onchange="onPreqField('${field}', this.value)"></label>`;
     let body;
     if (M.pTab === 'cur') {
-        body = `${d.id ? `<div class="m-hint">بتعدّل أمر رقم ${escHtml(d.no)}.</div>` : ''}
+        body = `${d.id ? `<div class="m-hint">أنت تعدّل الأمر رقم ${escHtml(d.no)}.</div>` : ''}
             <div class="m-card"><div class="m-grid2">${f('رقم الأمر', 'no', 'number')}${f('التاريخ', 'date', 'date')}${f('ميعاد التسليم', 'delivery')}${f('مكان التسليم', 'place')}</div>
             <details class="m-details"><summary>مِن / إلى والتوقيعات</summary><div class="m-grid2" style="margin-top:8px;">${f('مِن (الاسم)', 'fromName')}${f('الوظيفة', 'fromPos')}${f('إلى (الاسم)', 'toName')}${f('الوظيفة', 'toPos')}${f('توقيع 1', 'sig1')}${f('توقيع 2', 'sig2')}</div></details></div>
             ${d.items.map((it, i) => `<div class="m-card"><div class="m-row" style="border:0;padding:0 0 6px;"><b>بند ${i + 1}</b><span><b id="m-preq-line-${i}">${preqLineTotal(it) ? mMoney(preqLineTotal(it)) + ' ج.م' : '—'}</b>
@@ -15434,7 +15434,7 @@ function mRenderPreq() {
             <div class="m-acts admin-only" style="grid-template-columns:2fr 1fr;"><button type="button" class="m-gold-btn" onclick="savePurchaseReq(); mRenderPreq()">${d.id ? 'حفظ التعديل' : 'حفظ الأمر'}</button><button type="button" class="m-line-btn" onclick="newPurchaseReq(); mRenderPreq()">أمر جديد</button></div>`;
     } else {
         body = (purchaseReqs.history || []).map(h => `<div class="m-card"><div class="m-row" style="border:0;padding:0;"><div class="m-grow"><b>أمر رقم ${escHtml(h.no)}</b><small>${escHtml(h.date || '')} · ${(h.items || []).length} بند</small></div><b>${mMoney(h.total)} ج.م</b></div>
-            <div class="m-chips" style="margin-top:8px;"><button type="button" class="m-chip" onclick="openPurchaseReq(${h.id}); M.pTab='cur'; mRenderPreq()">فتح وتعديل</button><button type="button" class="m-chip" onclick="printPurchaseReq(${h.id})">طباعة</button><button type="button" class="m-chip" onclick="exportPurchaseReqExcel(${h.id})">إكسل</button><button type="button" class="m-chip admin-only" onclick="deletePurchaseReq(${h.id}); mRenderPreq()">حذف</button></div></div>`).join('') || '<div class="m-card m-empty">مفيش أوامر محفوظة لسه</div>';
+            <div class="m-chips" style="margin-top:8px;"><button type="button" class="m-chip" onclick="openPurchaseReq(${h.id}); M.pTab='cur'; mRenderPreq()">فتح وتعديل</button><button type="button" class="m-chip" onclick="printPurchaseReq(${h.id})">طباعة</button><button type="button" class="m-chip" onclick="exportPurchaseReqExcel(${h.id})">إكسل</button><button type="button" class="m-chip admin-only" onclick="deletePurchaseReq(${h.id}); mRenderPreq()">حذف</button></div></div>`).join('') || '<div class="m-card m-empty">لا توجد أوامر محفوظة بعد</div>';
     }
     pane.innerHTML = `<div class="m-stack"><div class="m-seg" style="grid-template-columns:repeat(2,minmax(0,1fr));"><button type="button" class="${M.pTab === 'cur' ? 'on' : ''}" onclick="M.pTab='cur'; mRenderPreq()">الأمر الحالي</button><button type="button" class="${M.pTab === 'hist' ? 'on' : ''}" onclick="M.pTab='hist'; mRenderPreq()">الأوامر السابقة (${(purchaseReqs.history || []).length})</button></div>${body}</div>`;
     mIcons(pane);
@@ -15469,14 +15469,14 @@ async function mTestNotify() {
     const ios = /iPhone|iPad|iPod/i.test(ua);
     const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
     let fix = '';
-    const show = () => mSheetOpen('notify-test', `<div class="m-title">تجربة الإشعارات</div><div class="m-card" style="padding:0 14px;">${steps.join('')}</div>${fix ? `<div class="m-card" style="margin-top:10px;"><b>اعمل كده:</b><div class="m-hint" style="font-size:14px;color:var(--text-primary);margin-top:4px;">${fix}</div></div>` : ''}<button type="button" class="m-gold-btn" onclick="mTestNotify()">جرّب تاني</button>`);
+    const show = () => mSheetOpen('notify-test', `<div class="m-title">تجربة الإشعارات</div><div class="m-card" style="padding:0 14px;">${steps.join('')}</div>${fix ? `<div class="m-card" style="margin-top:10px;"><b>الخطوات:</b><div class="m-hint" style="font-size:14px;color:var(--text-primary);margin-top:4px;">${fix}</div></div>` : ''}<button type="button" class="m-gold-btn" onclick="mTestNotify()">حاول مرة أخرى</button>`);
     if (!('Notification' in window)) {
-        add(false, 'المتصفح ده مابيدعمش الإشعارات');
-        fix = ios ? 'على الآيفون: افتح البرنامج من Safari ← زرار المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتحه من الأيقونة دي وجرّب تاني (iOS 16.4 أو أحدث).' : 'افتح البرنامج من Chrome وثبّته على الشاشة الرئيسية، وجرّب تاني.';
+        add(false, 'هذا المتصفح لا يدعم الإشعارات');
+        fix = ios ? 'على الآيفون: افتح البرنامج من Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتحه من تلك الأيقونة وحاول مرة أخرى (iOS 16.4 أو أحدث).' : 'افتح البرنامج من Chrome وثبّته على الشاشة الرئيسية، ثم حاول مرة أخرى.';
         return show();
     }
-    add(true, 'المتصفح بيدعم الإشعارات');
-    if (ios && !standalone) add(null, 'على الآيفون الإشعارات بتشتغل بس من أيقونة البرنامج على الشاشة الرئيسية');
+    add(true, 'المتصفح يدعم الإشعارات');
+    if (ios && !standalone) add(null, 'على الآيفون تعمل الإشعارات فقط من أيقونة البرنامج على الشاشة الرئيسية');
     let perm = Notification.permission;
     if (perm === 'default') {
         try {
@@ -15484,25 +15484,25 @@ async function mTestNotify() {
         } catch (e) { perm = Notification.permission; }
     }
     if (perm !== 'granted') {
-        add(false, perm === 'denied' ? 'الإشعارات مقفولة للبرنامج ده' : 'الموبايل ماسألش عن الإذن أو اتقفل السؤال');
+        add(false, perm === 'denied' ? 'الإشعارات مغلقة لهذا البرنامج' : 'لم يطلب الهاتف الإذن أو أُغلق الطلب');
         fix = perm === 'denied'
-            ? 'افتح إعدادات الموبايل ← التطبيقات ← «إدارة المرافق» (أو Chrome لو بتفتحه من المتصفح) ← الإشعارات ← فعّلها. ولو من Chrome: دوس على القفل اللي جنب العنوان ← الأذونات ← الإشعارات ← سماح. وبعدين ارجع ودوس «جرّب تاني».'
-            : 'دوس «جرّب تاني»، ولما يظهر سؤال «السماح بالإشعارات» اختار «سماح». لو ماظهرش، فعّلها من إعدادات الموبايل ← التطبيقات ← إدارة المرافق ← الإشعارات.';
+            ? 'افتح إعدادات الهاتف ← التطبيقات ← «إدارة المرافق» (أو Chrome إن كنت تفتحه من المتصفح) ← الإشعارات ← فعّلها. ومن Chrome: اضغط على القفل بجانب العنوان ← الأذونات ← الإشعارات ← سماح. ثم ارجع واضغط «حاول مرة أخرى».'
+            : 'اضغط «حاول مرة أخرى»، وعند ظهور سؤال «السماح بالإشعارات» اختر «سماح». إن لم يظهر، فعّلها من إعدادات الهاتف ← التطبيقات ← إدارة المرافق ← الإشعارات.';
         return show();
     }
     add(true, 'إذن الإشعارات مفعّل');
     let reg = null;
     try { reg = navigator.serviceWorker ? (await navigator.serviceWorker.getRegistration()) || (await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 3000))])) : null; } catch (e) {}
-    add(!!reg, reg ? 'خدمة الإشعارات في البرنامج شغالة' : 'خدمة الإشعارات في البرنامج لسه مااشتغلتش');
-    const opts = { body: 'لو شايف الرسالة دي يبقى الإشعارات شغالة ✓', tag: 'cg-test-' + Date.now(), icon: 'assets/pwa_icon_192.png', badge: 'assets/pwa_icon_192.png', lang: 'ar', dir: 'rtl', vibrate: [200, 100, 200] };
+    add(!!reg, reg ? 'خدمة الإشعارات في البرنامج تعمل' : 'لم تعمل خدمة الإشعارات في البرنامج بعد');
+    const opts = { body: 'إذا ظهرت لك هذه الرسالة فالإشعارات تعمل ✓', tag: 'cg-test-' + Date.now(), icon: 'assets/pwa_icon_192.png', badge: 'assets/pwa_icon_192.png', lang: 'ar', dir: 'rtl', vibrate: [200, 100, 200] };
     try {
         if (reg) await reg.showNotification('تجربة إشعارات إدارة المرافق', opts);
         else new Notification('تجربة إشعارات إدارة المرافق', opts);
-        add(true, 'اتبعت إشعار التجربة');
-        fix = 'بص في شريط الإشعارات فوق (اسحب من أعلى الشاشة لتحت). لو مالقيتوش: إعدادات الموبايل ← التطبيقات ← إدارة المرافق (أو Chrome) ← الإشعارات، واتأكد إن كل الأنواع مفعّلة ومش «صامتة»، ووضع «عدم الإزعاج» مقفول.';
+        add(true, 'تم إرسال إشعار التجربة');
+        fix = 'انظر في شريط الإشعارات أعلى الشاشة (اسحب من الأعلى للأسفل). إن لم تجده: إعدادات الهاتف ← التطبيقات ← إدارة المرافق (أو Chrome) ← الإشعارات، وتأكد أن كل الأنواع مفعّلة وغير «صامتة»، ووضع «عدم الإزعاج» مغلق.';
     } catch (e) {
         add(false, 'الموبايل رفض يعرض الإشعار: ' + escHtml(e && e.message || e));
-        fix = 'اقفل البرنامج خالص وافتحه تاني (علشان خدمة الإشعارات تشتغل) وجرّب تاني.';
+        fix = 'أغلق البرنامج تماماً وافتحه مرة أخرى (لتعمل خدمة الإشعارات)، ثم حاول مرة أخرى.';
     }
     show();
 }
@@ -15515,7 +15515,7 @@ function mDailyReminders() {
         const due = typeof getDueSupplierInstallments === 'function' ? getDueSupplierInstallments() : [];
         if (due.length) mNotify(`${due.length} قسط مورد مستحق قريب`, due.slice(0, 3).map(x => `${x.po.supplier || x.po.item} · ${x.inst.date}`).join('\n'), 'cg-due');
         const e = typeof getElecDueInfo === 'function' ? getElecDueInfo() : null;
-        if (e && e.left <= 1) mNotify('شحن الكهرباء', e.left < 0 ? `الشحنة متأخرة ${-e.left} يوم` : (e.left === 0 ? 'ميعاد الشحن النهارده' : 'ميعاد الشحن بكرة'), 'cg-elec');
+        if (e && e.left <= 1) mNotify('شحن الكهرباء', e.left < 0 ? `الشحنة متأخرة ${-e.left} يوم` : (e.left === 0 ? 'موعد الشحن اليوم' : 'ميعاد الشحن بكرة'), 'cg-elec');
         localStorage.setItem(key, '1');
     } catch (e) {}
 }
@@ -15531,9 +15531,9 @@ function mCustodyAddSheet() {
         <div class="cg-vat" id="m-ca-vat"><label class="cg-vat-on"><input type="checkbox" id="m-ca-vat-on" onchange="cgVatNote('m-ca-vat', Number(document.getElementById('m-ca-amt').value) || 0)"> <span>عليها ضريبة قيمة مضافة</span></label><label class="cg-vat-pct"><input type="number" id="m-ca-vat-pct" value="14" min="0" max="100" step="0.5" inputmode="decimal" oninput="cgVatNote('m-ca-vat', Number(document.getElementById('m-ca-amt').value) || 0)" aria-label="نسبة الضريبة">%</label><div class="cg-vat-note" id="m-ca-vat-note"></div></div>
         <label class="m-lbl-col" style="margin-top:8px;">البيان<input class="m-field" id="m-ca-desc" placeholder="مثال: صيانة حمامات الدور الثامن"></label>
         <div class="m-chips" id="m-ca-sugg" style="margin-top:8px;">${recent.map(d => `<button type="button" class="m-chip" data-d="${escHtml(d)}" onclick="document.getElementById('m-ca-desc').value=this.dataset.d" style="font-size:12px;">${escHtml(d.length > 28 ? d.slice(0, 28) + '…' : d)}</button>`).join('')}</div>
-        <label class="m-lbl-col" id="m-ca-plan-w" style="margin-top:8px;display:none;">التحويل ده علشان إيه؟ (اختياري، افصل بـ +)<input class="m-field" id="m-ca-plan" placeholder="مثال: كهرباء + صيانة أسانسير"></label>
+        <label class="m-lbl-col" id="m-ca-plan-w" style="margin-top:8px;display:none;">ما الغرض من هذا التحويل؟ (اختياري، افصل بـ +)<input class="m-field" id="m-ca-plan" placeholder="مثال: كهرباء + صيانة أسانسير"></label>
         <div class="m-grid2" style="margin-top:8px;"><label class="m-lbl-col">التاريخ<input class="m-field" id="m-ca-date" type="date" value="${localTodayStr()}"></label><label class="m-lbl-col">ملاحظات<input class="m-field" id="m-ca-notes"></label></div>
-        <label class="m-photo" id="m-ca-photo-w">${mIco('camera', 22)}<span id="m-ca-photo-l">صوّر الفاتورة أو اختار ملف (اختياري)</span><input type="file" id="m-ca-file" accept="image/*,application/pdf" capture="environment" hidden onchange="document.getElementById('m-ca-photo-l').textContent = this.files[0] ? '✓ ' + this.files[0].name : 'صوّر الفاتورة أو اختار ملف (اختياري)'"></label>
+        <label class="m-photo" id="m-ca-photo-w">${mIco('camera', 22)}<span id="m-ca-photo-l">صوّر الفاتورة أو اختر ملفاً (اختياري)</span><input type="file" id="m-ca-file" accept="image/*,application/pdf" capture="environment" hidden onchange="document.getElementById('m-ca-photo-l').textContent = this.files[0] ? '✓ ' + this.files[0].name : 'صوّر الفاتورة أو اختر ملفاً (اختياري)'"></label>
         <button type="button" class="m-gold-btn" onclick="mCustodyAddSave()">حفظ الحركة</button>`, { type: 'outflow' });
     setTimeout(() => { const i = document.getElementById('m-ca-amt'); if (i) i.focus(); }, 200);
 }
@@ -15568,7 +15568,7 @@ function mCustodyAddSave() {
         if (typeof populateCustodyFilterDropdowns === 'function') populateCustodyFilterDropdowns(recalculateCustodyBalances());
         mSheetClose(); M.cTab = 'ledger'; M.cFilter = 'all';
         persistState();
-        showToast(`اتسجّلت الحركة${file && sd.type === 'outflow' ? ' بالفاتورة' : ''} والرصيد اتحدّث`, 'success');
+        showToast(`تم تسجيل الحركة${file && sd.type === 'outflow' ? ' بالفاتورة' : ''} وتم تحديث الرصيد`, 'success');
     };
     if (file && sd.type === 'outflow') {
         const reader = new FileReader();
@@ -15614,7 +15614,7 @@ function mPrintPreview() {
                 <button type="button" class="m-print-go" onclick="mPrintNow()">${mIco('printer', 18)}طباعة / PDF</button>
             </div>
             <div class="m-print-scroll" id="m-print-scroll"><div class="m-print-sizer" id="m-print-sizer"><iframe id="m-print-frame" title="معاينة الطباعة"></iframe></div></div>
-            <div class="m-print-hint">كبّر أو صغّر بصباعين، أو بـ − و+. «طباعة / PDF» بتفتح طباعة الموبايل، ومنها «حفظ كـ PDF».</div>`;
+            <div class="m-print-hint">كبّر أو صغّر بإصبعين، أو بـ − و+. «طباعة / PDF» تفتح طباعة الهاتف، ومنها «حفظ كـ PDF».</div>`;
         document.body.appendChild(ov);
         mPrintPinch(document.getElementById('m-print-scroll'));
     }
@@ -15680,10 +15680,10 @@ function cgStaleWhy(liveT) {
     const file = location.protocol === 'file:';
     const fromFolder = /[?&]local=/.test(location.search);
     const openMin = (performance.now ? performance.now() : 0) / 60000;
-    if (liveT && liveT > APP_BUILD_T && openMin > 3 && Date.now() - liveT < openMin * 60000) return 'اتنزل تحديث جديد بعد ما فتحت البرنامج.';
-    if (file && fromFolder) return 'النت كان بطيء أو مقطوع وقت فتح البرنامج، فاتفتحت النسخة القديمة المحفوظة في فولدر البرنامج على الكمبيوتر.';
-    if (file) return 'النت كان بطيء وقت فتح البرنامج، فاتفتحت آخر نسخة كانت محفوظة على الكمبيوتر.';
-    if (navigator.serviceWorker && navigator.serviceWorker.controller) return 'الجهاز فتح النسخة المحفوظة عليه علشان النت كان بطيء.';
+    if (liveT && liveT > APP_BUILD_T && openMin > 3 && Date.now() - liveT < openMin * 60000) return 'صدر تحديث جديد بعد فتح البرنامج.';
+    if (file && fromFolder) return 'كان الإنترنت بطيئاً أو مقطوعاً عند فتح البرنامج، ففُتحت النسخة القديمة المحفوظة في مجلد البرنامج على الكمبيوتر.';
+    if (file) return 'كان الإنترنت بطيئاً عند فتح البرنامج، ففُتحت آخر نسخة محفوظة على الكمبيوتر.';
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) return 'فتح الجهاز النسخة المحفوظة عليه لأن الإنترنت كان بطيئاً.';
     return 'المتصفح فتح نسخة قديمة محفوظة عنده.';
 }
 function cgStaleFmt(t) { try { return new Date(t).toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
@@ -15693,13 +15693,13 @@ function cgStaleBar(kind, title, why, liveT) {
     let bar = document.getElementById('cg-stale-bar');
     if (!bar) { bar = document.createElement('div'); bar.id = 'cg-stale-bar'; bar.className = 'no-print'; bar.setAttribute('role', 'alert'); document.body.appendChild(bar); }
     bar.className = 'no-print ' + kind;
-    const vers = `النسخة اللي عندك: ${cgStaleFmt(APP_BUILD_T)}${liveT ? ' · آخر نسخة: ' + cgStaleFmt(liveT) : ''}`;
+    const vers = `نسختك: ${cgStaleFmt(APP_BUILD_T)}${liveT ? ' · آخر نسخة: ' + cgStaleFmt(liveT) : ''}`;
     bar.innerHTML = `<div class="cg-sb-t"><b>${title}</b><span><b>السبب:</b> ${why}</span><small>${vers}</small></div>
-        <div class="cg-sb-a">${kind === 'old' ? '<button type="button" class="cg-sb-go" onclick="cgStaleUpdate()">حدّث دلوقتي</button>' : '<button type="button" class="cg-sb-go" onclick="cgStaleCheck(true)">جرّب تاني</button>'}
+        <div class="cg-sb-a">${kind === 'old' ? '<button type="button" class="cg-sb-go" onclick="cgStaleUpdate()">حدّث الآن</button>' : '<button type="button" class="cg-sb-go" onclick="cgStaleCheck(true)">حاول مرة أخرى</button>'}
         <button type="button" class="cg-sb-x" title="إخفاء" onclick="try{sessionStorage.setItem('cg_stale_hide','${key}')}catch(e){}; this.closest('#cg-stale-bar').remove();">✖</button></div>`;
 }
 function cgStaleUpdate() {
-    const bar = document.getElementById('cg-stale-bar'); if (bar) bar.querySelector('.cg-sb-t span').innerHTML = '⏳ بيحدّث…';
+    const bar = document.getElementById('cg-stale-bar'); if (bar) bar.querySelector('.cg-sb-t span').innerHTML = '⏳ جارٍ التحديث…';
     try { sessionStorage.setItem('cg_stale_tried', String(APP_BUILD_T)); } catch (e) {}
     if (location.protocol === 'file:') { location.href = location.href.split('#')[0].split('?')[0]; return; } // the desktop loader fetches the live copy
     Promise.all([location.pathname, 'app.min.js', 'style.min.css'].map(u => fetch(u, { cache: 'reload' }).catch(() => {})))
@@ -15717,18 +15717,18 @@ function cgStaleCheck(force) {
             if (liveT > APP_BUILD_T) {
                 let tried = ''; try { tried = sessionStorage.getItem('cg_stale_tried'); } catch (e) {}
                 const why = tried === String(APP_BUILD_T)
-                    ? 'جرّبت تحدّث ومانفعش، غالباً النت بطيء. اقفل البرنامج خالص وافتحه تاني وإنت على نت كويس.'
+                    ? 'حاولت التحديث ولم ينجح، غالباً بسبب بطء الإنترنت. أغلق البرنامج تماماً وافتحه مرة أخرى على إنترنت جيد.'
                     : cgStaleWhy(liveT);
-                cgStaleBar('old', 'مش واصلك آخر تحديث', why, liveT);
+                cgStaleBar('old', 'لم يصلك آخر تحديث', why, liveT);
             } else {
                 const bar = document.getElementById('cg-stale-bar'); if (bar) bar.remove();
                 try { sessionStorage.removeItem('cg_stale_tried'); } catch (e) {}
             }
         })
         .catch(err => {
-            const why = !navigator.onLine ? 'مفيش نت على الجهاز ده، فمش قادر يتأكد إن عندك آخر تحديث.'
-                : 'الموقع مابيردّش (النت بطيء أو مقفول)، فمش قادر يتأكد إن عندك آخر تحديث.' + (/[?&]local=/.test(location.search) ? ' والنسخة المفتوحة هي القديمة المحفوظة في فولدر البرنامج.' : '');
-            cgStaleBar('unknown', 'مش متأكد إن عندك آخر تحديث', why, 0);
+            const why = !navigator.onLine ? 'لا يوجد إنترنت على هذا الجهاز، فلا يمكن التأكد من أن لديك آخر تحديث.'
+                : 'الموقع لا يستجيب (الإنترنت بطيء أو محجوب)، فلا يمكن التأكد من أن لديك آخر تحديث.' + (/[?&]local=/.test(location.search) ? ' والنسخة المفتوحة هي النسخة القديمة المحفوظة في مجلد البرنامج.' : '');
+            cgStaleBar('unknown', 'لست متأكداً أن لديك آخر تحديث', why, 0);
         });
 }
 document.addEventListener('DOMContentLoaded', () => {
@@ -15744,7 +15744,7 @@ if ('serviceWorker' in navigator) {
         if (!ev.data || ev.data.type !== 'cg-updated' || document.getElementById('cg-update-bar')) return;
         const bar = document.createElement('button');
         bar.id = 'cg-update-bar'; bar.type = 'button'; bar.className = 'no-print';
-        bar.innerHTML = '<b>فيه نسخة أحدث من البرنامج</b><span>اضغط هنا للتحديث</span>';
+        bar.innerHTML = '<b>توجد نسخة أحدث من البرنامج</b><span>اضغط هنا للتحديث</span>';
         bar.onclick = () => location.reload();
         document.body.appendChild(bar);
     });
@@ -15760,7 +15760,7 @@ function mRenderPortal() {
         const stock = getStockBalances('CURRENT');
         const low = inventory.filter(it => stockOf(stock, it).available <= (Number(it.minLimit) || 0)).length;
         const pend = typeof staffPending !== 'undefined' ? staffPending.length : 0;
-        buffet = [pend ? `${pend} طلبات مستنية` : 'مفيش طلبات مستنية', low ? `${low} نواقص` : ''].filter(Boolean).join(' · ');
+        buffet = [pend ? `${pend} طلبات معلّقة` : 'لا توجد طلبات معلّقة', low ? `${low} نواقص` : ''].filter(Boolean).join(' · ');
     } catch (e) {}
     try {
         const rows = recalculateCustodyBalances();
@@ -15769,9 +15769,9 @@ function mRenderPortal() {
         custody = `رصيد ${mMoney(bal)} ج.م${due ? ` · ${due} قسط مستحق` : ''}`;
     } catch (e) {}
     try { assets = `${mNum(furnitureInventory.reduce((a, it) => a + FURN_FLOORS.reduce((b, f) => b + (Number((it.floors || {})[f]) || 0), 0), 0))} قطعة · ${deptLayout.length} مكتب وقسم`; } catch (e) {}
-    try { const m = hqInventory.filter(i => i.status === 'يحتاج صيانة').length; hq = `${hqInventory.length} صنف${m ? ` · ${m} محتاج صيانة` : ''}`; } catch (e) {}
+    try { const m = hqInventory.filter(i => i.status === 'يحتاج صيانة').length; hq = `${hqInventory.length} صنف${m ? ` · ${m} يحتاج صيانة` : ''}`; } catch (e) {}
     let clean = '';
-    try { const w = clWaitingCount(); const o = cleanNotes.filter(n => n.status === 'open').length; clean = [w ? `${w} مستنية تقييمك` : '', o ? `${o} ملاحظة مفتوحة` : ''].filter(Boolean).join(' · ') || 'المرور اليومي على الأدوار'; } catch (e) {}
+    try { const w = clWaitingCount(); const o = cleanNotes.filter(n => n.status === 'open').length; clean = [w ? `${w} تنتظر تقييمك` : '', o ? `${o} ملاحظة مفتوحة` : ''].filter(Boolean).join(' · ') || 'المرور اليومي على الأدوار'; } catch (e) {}
     const card = (sec, ic, title, sub, live, act) => `<button type="button" class="m-pc" onclick="${act || `enterPortalSection('${sec}')`}">${M_STAR_SVG}<span class="m-pc-ic">${mIco(ic, 26)}</span><span class="m-pc-tx"><b>${title}</b><small>${sub}</small><span>${escHtml(live)}</span></span>${mIco('chevron-left', 20)}</button>`;
     box.innerHTML = card('buffet', 'coffee', 'مصروفات البوفيه', 'مخزن وصرف وطلبات الموظفين', buffet)
         + card('clean', 'sparkles', 'متابعة النظافة', 'تقييم موظفين البوفيه والملاحظات والمشاوير', clean)
@@ -15967,7 +15967,7 @@ function clNotesCount(sid, dates) { let n = 0; dates.forEach(d => { n += Number(
 
 // ---------- cloud ----------
 function clCanEdit() {
-    if (currentUserRole === 'viewer') { showToast('التعديل من وضع المسؤول بس', 'warning'); return false; }
+    if (currentUserRole === 'viewer') { showToast('التعديل متاح في وضع المسؤول فقط', 'warning'); return false; }
     return true;
 }
 function clSaveLocal() { clStore('buffet_v9_clean_g', cleanG); clStore('buffet_v9_clean_n', cleanN); clStore('buffet_v9_clean_notes', cleanNotes); clStore('buffet_v9_clean_ext', cleanExt); }
@@ -15980,8 +15980,8 @@ function clWrite(date, sid, key, val) {
     if (ref) {
         const doc = ref.doc(date.slice(0, 7));
         if (val == null) doc.update(new firebase.firestore.FieldPath('g', date, sid, key), firebase.firestore.FieldValue.delete()).catch(() => {});
-        else doc.set({ authKey: EXPECTED_PASSWORD_HASH, g: { [date]: { [sid]: { [key]: val } } } }, { merge: true }).catch(err => { console.warn('clean grade:', err); showToast('التقييم مااتحفظش على السحابة، اتأكد إن النت شغال', 'danger'); });
-    } else showToast('التقييم اتحفظ على الجهاز ده بس. سجّل دخول علشان يتحفظ على السحابة.', 'warning');
+        else doc.set({ authKey: EXPECTED_PASSWORD_HASH, g: { [date]: { [sid]: { [key]: val } } } }, { merge: true }).catch(err => { console.warn('clean grade:', err); showToast('لم يُحفظ التقييم على السحابة، تأكد من اتصال الإنترنت', 'danger'); });
+    } else showToast('حُفظ التقييم على هذا الجهاز فقط. سجّل الدخول ليُحفظ على السحابة.', 'warning');
     staffPublishSoon();
 }
 let clSeen = null; // notes/tasks already known open (manager side), to ring when the staff phone closes one
@@ -16003,7 +16003,7 @@ function clAfterRemote() {
     const open = new Set(cleanNotes.filter(n => n.status === 'open').map(n => 'n' + n.id).concat(cleanExt.filter(e => e.status === 'open').map(e => 'e' + e.id)));
     if (clSeen) {
         cleanNotes.forEach(n => { if (n.status === 'fixed' && n.fixedBy === 'staff' && clSeen.has('n' + n.id)) clPing(`${n.staffName} صلّح الملاحظة`, n.text); });
-        cleanExt.forEach(e => { if (e.status === 'done' && e.doneBy === 'staff' && clSeen.has('e' + e.id)) clPing(`${e.staffName} خلّص ${e.kind === 'trip' ? 'المشوار' : 'المهمة'}`, e.text); });
+        cleanExt.forEach(e => { if (e.status === 'done' && e.doneBy === 'staff' && clSeen.has('e' + e.id)) clPing(`${e.staffName} أنهى ${e.kind === 'trip' ? 'المشوار' : 'المهمة'}`, e.text); });
     }
     clSeen = open;
     clPurge();
@@ -16106,7 +16106,7 @@ function clRender() {
     const tabs = [['round', 'المرور اليومي'], ['ext', 'المهام الخارجية'], ['month', 'الشهر'], ['year', 'السنة'], ['cfg', 'المهام والتوزيع']];
     const head = `<div class="cl-tabs">${tabs.map(([k, l]) => `<button type="button" class="${CL.sub === k ? 'on' : ''}" onclick="CL.sub='${k}'; clRender();">${l}${k === 'ext' && w ? ` <b class="cl-badge">${w}</b>` : ''}</button>`).join('')}</div>`;
     let body = '';
-    if (!buffetStaff.length) body = `<div class="cl-empty">مفيش موظفين بوفيه متسجّلين. ضيفهم الأول من «المستخدمين».</div>`;
+    if (!buffetStaff.length) body = `<div class="cl-empty">لا يوجد موظفو بوفيه مسجلون. أضفهم أولاً من «المستخدمين».</div>`;
     else if (CL.sub === 'round') body = phone ? clRoundPhone() : clRoundDesk();
     else if (CL.sub === 'ext') body = clExtPane();
     else if (CL.sub === 'month') body = phone ? clMonthPhone() : clMonthDesk();
@@ -16119,26 +16119,26 @@ function clRender() {
 function clDayBar() {
     const d = CL.date, today = localTodayStr();
     return `<div class="cl-daybar">
-        <button type="button" class="cl-btn" onclick="CL.date=clAddDays(CL.date,-1); clRender();" aria-label="اليوم اللي قبله">‹</button>
+        <button type="button" class="cl-btn" onclick="CL.date=clAddDays(CL.date,-1); clRender();" aria-label="اليوم السابق">‹</button>
         <input type="date" class="form-control" value="${clE(d)}" max="${today}" onchange="CL.date=this.value||localTodayStr(); clRender();" aria-label="اليوم">
-        <button type="button" class="cl-btn" onclick="if(CL.date<localTodayStr()){CL.date=clAddDays(CL.date,1); clRender();}" aria-label="اليوم اللي بعده">›</button>
-        <span>${d === today ? '<b>النهارده</b> · ' : ''}${clDayLbl(d)}</span>
-    </div>${clIsWork(d) ? '' : `<div class="cl-empty">اليوم ده إجازة (${CL_DN[clWd(d)]}). مفيش مرور.</div>`}`;
+        <button type="button" class="cl-btn" onclick="if(CL.date<localTodayStr()){CL.date=clAddDays(CL.date,1); clRender();}" aria-label="اليوم التالي">›</button>
+        <span>${d === today ? '<b>اليوم</b> · ' : ''}${clDayLbl(d)}</span>
+    </div>${clIsWork(d) ? '' : `<div class="cl-empty">هذا اليوم إجازة (${CL_DN[clWd(d)]}). لا يوجد مرور.</div>`}`;
 }
 function clNoteFor(d, sid, k) { return cleanNotes.filter(n => n.date === d && n.staffId === sid && n.key === k).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))).slice(-1)[0]; }
 function clNoteBar(n) {
     if (!n) return '';
     return `<div class="cl-notebar ${n.status === 'fixed' ? 'fixed' : ''}"><div><span>${clE(n.text)}</span>${clPhoto(n.photo)}${clPhoto(n.fixPhoto, 'after')}</div>${n.status === 'fixed'
-        ? `<b>اتصلح ✓${n.fixedBy === 'mgr' ? ' (سجّلتها إنت)' : ''}</b>`
-        : `<button type="button" class="cl-btn" onclick="clNoteFix('${clE(n.id)}')" title="لو بلّغك إنه صلّحها أو شفتها بنفسك">اتصلح</button>`}</div>`;
+        ? `<b>تم الإصلاح ✓${n.fixedBy === 'mgr' ? ' (سجّلتها أنت)' : ''}</b>`
+        : `<button type="button" class="cl-btn" onclick="clNoteFix('${clE(n.id)}')" title="لو بلّغك إنه صلّحها أو شفتها بنفسك">تم الإصلاح</button>`}</div>`;
 }
 function clGradeRow(s, x, d) {
     const k = x.k, v = clGrade(d, s.id, k), p = clPost(d, s.id, k), n = clNoteFor(d, s.id, k), from = clPostponedTo(d, s.id, k);
     const due = clDue(x.t, d);
     return `<div class="cl-task${due ? '' : ' early'}"><div class="cl-tn"><span>${clE(x.t.n)}${x.part ? ` <small>· ${x.part}</small>` : ''}${x.extra ? ' <small>· مساعدة</small>' : ''}${x.cover ? ` <small class="cl-cov">· بديل عن ${clE(x.cover.name)}</small>` : ''}${from ? ` <small class="cl-cov">· متأجّلة من ${CL_DN[clWd(from)]}</small>` : ''}</span>${due ? '' : `<small class="cl-when">ميعادها ${x.t.d.map(i => CL_DN[i]).join(' و')}</small>`}</div>
-        ${p ? `<div class="cl-notebar later"><span>اتأجّلت لـ ${clDayLbl(p)}</span><button type="button" class="cl-btn" onclick="clSetGrade('${s.id}','${k}',null)">رجّعها</button></div>`
+        ${p ? `<div class="cl-notebar later"><span>مؤجلة إلى ${clDayLbl(p)}</span><button type="button" class="cl-btn" onclick="clSetGrade('${s.id}','${k}',null)">رجّعها</button></div>`
         : `<div class="cl-grades">${[1, 2, 3, 4].map(g => `<button type="button" class="cl-k${g}${v === g ? ' on' : ''}" onclick="clSetGrade('${s.id}','${k}',${g})">${CL_GN[g]}</button>`).join('')}
-            <button type="button" class="cl-ic" title="تأجيل ليوم تاني" aria-label="تأجيل" onclick="clPostponeSheet('${s.id}','${k}')">${mIco('clock', 18)}</button>
+            <button type="button" class="cl-ic" title="تأجيل ليوم آخر" aria-label="تأجيل" onclick="clPostponeSheet('${s.id}','${k}')">${mIco('clock', 18)}</button>
             <button type="button" class="cl-ic${n && n.status === 'open' ? ' has' : ''}" title="ملاحظة بصورة" aria-label="ملاحظة" onclick="clNoteSheet('${s.id}','${k}')">${mIco('message-square-warning', 18)}</button></div>`}
         ${clNoteBar(n)}</div>`;
 }
@@ -16149,7 +16149,7 @@ function clRoundPhone() {
     let html = clDayBar() + `<div class="cl-f6">${STAFF_FLOORS.map(x => `<button type="button" class="${x === f ? 'on' : ''}" onclick="CL.floor='${x}'; clRender();" aria-label="${x}"><small>الدور</small><b>${STAFF_FLOORS.indexOf(x) + 4}</b><span class="cl-prog"><i style="width:${clIsWork(d) ? prog(x) : 0}%"></i></span></button>`).join('')}</div>`;
     if (!clIsWork(d)) return html;
     const ppl = clPeopleOn(f, d);
-    html += ppl.map(({ s, list }) => clPersonCard(s, list, f, d)).join('') || `<div class="cl-empty">مفيش حد مسؤول عن ${clE(f)}. حدّد من «المهام والتوزيع».</div>`;
+    html += ppl.map(({ s, list }) => clPersonCard(s, list, f, d)).join('') || `<div class="cl-empty">لا يوجد مسؤول عن ${clE(f)}. حدّده من «المهام والتوزيع».</div>`;
     const leftWc = clMissingWc(f);
     if (leftWc) html += `<div class="cl-empty">${leftWc}</div>`;
     setTimeout(() => mIcons(document.getElementById('clean-root')), 0);
@@ -16159,7 +16159,7 @@ function clMissingWc(f) {
     // a bathroom of this floor with nobody on it
     const have = new Set(); buffetStaff.forEach(s => clDuties(s).forEach(x => { if (x.f === f) have.add(x.t.id); }));
     const miss = ['wm', 'ww'].filter(id => clTask(id) && !have.has(id)).map(id => clTask(id).n);
-    return miss.length ? `${miss.join(' و')} في ${clE(f)} مش متحدد لحد.` : '';
+    return miss.length ? `${miss.join(' و')} في ${clE(f)} غير محدد لأحد.` : '';
 }
 function clPersonCard(s, list, f, d) {
     const a = clAvgOf(s.id, [d]);
@@ -16167,8 +16167,8 @@ function clPersonCard(s, list, f, d) {
     const cv = [...new Set(list.filter(x => x.cover).map(x => x.cover.name))];
     const role = s.floor === f
         ? (buffetStaff.filter(x => x.floor === f && !x.leave).length > 1 ? 'نص الدور + الحمامات' : 'الدور كله + الحمامات') + (cv.length ? ' · بديل عن ' + cv.map(clE).join(' و') : '')
-        : (list.every(x => x.cover) ? 'بديل عن ' + cv.map(clE).join(' و') + ` (دوره الأساسي ${clFs(s.floor)})` : `مساعدة: ${clE((clTask(clWcTask(s)) || {}).n || 'الحمام')} بس (الأساسي ${clFs(s.floor)})`);
-    return `<div class="cl-card"><div class="cl-who"><div><b>${clE(s.name)}</b><small>${role} · ${done} من ${list.length}</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : 'لسه'}</span></div>${list.map(x => clGradeRow(s, x, d)).join('')}</div>`;
+        : (list.every(x => x.cover) ? 'بديل عن ' + cv.map(clE).join(' و') + ` (دوره الأساسي ${clFs(s.floor)})` : `مساعدة: ${clE((clTask(clWcTask(s)) || {}).n || 'الحمام')} فقط (الأساسي ${clFs(s.floor)})`);
+    return `<div class="cl-card"><div class="cl-who"><div><b>${clE(s.name)}</b><small>${role} · ${done} من ${list.length}</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : 'لم يتم'}</span></div>${list.map(x => clGradeRow(s, x, d)).join('')}</div>`;
 }
 function clRoundDesk() {
     const d = CL.date;
@@ -16187,19 +16187,19 @@ function clRoundDesk() {
             [...new Set(list.filter(x => x.cover).map(x => x.cover.id))].forEach(id => groups.push(list.filter(x => x.cover && x.cover.id === id)));
             groups.filter(g => g.length).forEach(g => {
                 const a = clAvgOf(s.id, [d]);
-                const sub = g[0].cover ? `بديل عن ${clE(g[0].cover.name)}` : (s.floor === f ? '' : 'مساعدة: الحمام بس');
+                const sub = g[0].cover ? `بديل عن ${clE(g[0].cover.name)}` : (s.floor === f ? '' : 'مساعدة: الحمام فقط');
                 rows += `<tr><td class="cl-nm">${clE(s.name)}${sub ? `<small>${sub}</small>` : ''}</td>${tasks.map(t => {
                     const x = g.find(y => y.t.id === t.id);
                     if (!x) return '<td class="cl-na">—</td>';
                     const k = x.k, v = clGrade(d, s.id, k), p = clPost(d, s.id, k), n = clNoteFor(d, s.id, k), from = clPostponedTo(d, s.id, k);
-                    if (p) return `<td><span class="cl-pp">اتأجّلت لـ ${CL_DN[clWd(p)]}<button type="button" class="cl-mini-b" title="رجّعها" onclick="clSetGrade('${s.id}','${k}',null)">↺</button></span></td>`;
-                    return `<td${from ? ' class="cl-from" title="متأجّلة من يوم ' + CL_DN[clWd(from)] + '"' : ''}><span class="cl-gc"><input class="cl-gi${v ? ' v' + v : ''}" inputmode="numeric" maxlength="1" value="${v || ''}" data-sid="${s.id}" data-k="${k}" title="${v ? CL_GN[v] : 'لسه'} · اكتب 1 لـ 4، أو الأسهم" aria-label="${clE(s.name)} · ${clE(t.n)}"><button type="button" class="cl-ib" title="تأجيل ليوم تاني" onclick="clPostponeSheet('${s.id}','${k}')">${mIco('clock', 13)}</button><button type="button" class="cl-ib${n ? (n.status === 'open' ? ' has' : '') : ''}" title="${n ? 'ملاحظة: ' + clE(n.text) : 'ملاحظة بصورة'}" onclick="clNoteSheet('${s.id}','${k}')">${mIco('camera', 13)}</button></span></td>`;
+                    if (p) return `<td><span class="cl-pp">مؤجلة إلى ${CL_DN[clWd(p)]}<button type="button" class="cl-mini-b" title="رجّعها" onclick="clSetGrade('${s.id}','${k}',null)">↺</button></span></td>`;
+                    return `<td${from ? ' class="cl-from" title="متأجّلة من يوم ' + CL_DN[clWd(from)] + '"' : ''}><span class="cl-gc"><input class="cl-gi${v ? ' v' + v : ''}" inputmode="numeric" maxlength="1" value="${v || ''}" data-sid="${s.id}" data-k="${k}" title="${v ? CL_GN[v] : 'لم يتم'} · اكتب 1 لـ 4، أو الأسهم" aria-label="${clE(s.name)} · ${clE(t.n)}"><button type="button" class="cl-ib" title="تأجيل ليوم آخر" onclick="clPostponeSheet('${s.id}','${k}')">${mIco('clock', 13)}</button><button type="button" class="cl-ib${n ? (n.status === 'open' ? ' has' : '') : ''}" title="${n ? 'ملاحظة: ' + clE(n.text) : 'ملاحظة بصورة'}" onclick="clNoteSheet('${s.id}','${k}')">${mIco('camera', 13)}</button></span></td>`;
                 }).join('')}<td><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : '—'}</span></td></tr>`;
             });
         });
     });
     const dayNotes = cleanNotes.filter(n => n.date === d);
-    html += `<p class="cl-hint">اكتب ١ ضعيف · ٢ جيد · ٣ جيد جداً · ٤ ممتاز (وبيروح للمهمة اللي بعدها لوحده)، أو ↑ تزوّد و↓ تقلّل، وDelete يمسح. الساعة = تأجيل ليوم تاني، والكاميرا = ملاحظة بصورة للموظف. كل المهام بتظهر كل يوم، واللي ليها ميعاد مكتوب تحتها.</p>
+    html += `<p class="cl-hint">اكتب ١ ضعيف · ٢ جيد · ٣ جيد جداً · ٤ ممتاز (وينتقل للمهمة التالية تلقائياً)، أو ↑ للزيادة و↓ للنقص، وDelete للمسح. الساعة = تأجيل ليوم آخر، والكاميرا = ملاحظة بصورة للموظف. كل المهام تظهر يومياً، والمهام المرتبطة بمواعيد مكتوب موعدها تحتها.</p>
         <div class="table-responsive cl-scroll"><table class="data-table cl-table cl-desk-table" id="cl-desk-table"><thead><tr><th style="text-align:start">الموظف</th>${tasks.map(t => `<th>${clE(t.n)}${t.d ? `<br><small>${t.d.map(i => CL_DN[i]).join(' و')}</small>` : ''}</th>`).join('')}<th>اليوم</th></tr></thead><tbody>${rows}</tbody></table></div>
         ${dayNotes.length ? `<h3 class="cl-h3">ملاحظات اليوم</h3>${dayNotes.map(n => `<div class="cl-card"><div class="cl-who"><div><b>${clE(n.staffName)}</b><small>${clE(n.taskName)} · ${clE(n.floor)}</small></div></div>${clNoteBar(n)}</div>`).join('')}` : ''}`;
     return html;
@@ -16257,8 +16257,8 @@ function clPostponeSheet(sid, k) {
     if (!clCanEdit()) return;
     const s = staffById(sid);
     CL.sheet = { kind: 'pp', sid, k };
-    clSheetShow(`<h3>تأجيل: ${clE(clKeyLabel(k))}</h3><p>${clE(s ? s.name : '')}. المهمة مش هتتحسب يوم ${clDayLbl(CL.date)}، وهتظهرلك مكتوب عليها «متأجّلة» في اليوم اللي هتختاره.</p>
-        <div class="cl-col">${clNextWork(CL.date, 5).map(d => `<button type="button" class="cl-btn big" onclick="clWrite(CL.date,'${sid}','${k}','${d}'); clSheetClose(); clRender(); showToast('اتأجّلت لـ ${clDayLbl(d)}','success');">${clDayLbl(d)}</button>`).join('')}</div>
+    clSheetShow(`<h3>تأجيل: ${clE(clKeyLabel(k))}</h3><p>${clE(s ? s.name : '')}. لن تُحسب المهمة يوم ${clDayLbl(CL.date)}، وستظهر بعلامة «مؤجلة» في اليوم الذي تختاره.</p>
+        <div class="cl-col">${clNextWork(CL.date, 5).map(d => `<button type="button" class="cl-btn big" onclick="clWrite(CL.date,'${sid}','${k}','${d}'); clSheetClose(); clRender(); showToast('مؤجلة إلى ${clDayLbl(d)}','success');">${clDayLbl(d)}</button>`).join('')}</div>
         <button type="button" class="cl-btn big" onclick="clSheetClose()">إلغاء</button>`);
 }
 function clNoteSheet(sid, k) {
@@ -16268,17 +16268,17 @@ function clNoteSheet(sid, k) {
 }
 function clNoteSheetDraw() {
     const x = CL.sheet, s = staffById(x.sid);
-    clSheetShow(`<h3>ملاحظة لـ ${clE(s ? s.name : '')}</h3><p>${clE(clKeyLabel(x.k))} · ${clDayLbl(CL.date)}. الموظف هيوصله تنبيه ويشوف الكلام والصورة.</p>
+    clSheetShow(`<h3>ملاحظة لـ ${clE(s ? s.name : '')}</h3><p>${clE(clKeyLabel(x.k))} · ${clDayLbl(CL.date)}. سيصل للموظف تنبيه ليرى الملاحظة والصورة.</p>
         <textarea id="cl-ntxt" class="form-control cl-ta" placeholder="اكتب المشكلة…" oninput="CL.sheet.text=this.value">${clE(x.text || '')}</textarea>
-        ${x.photo ? `<div class="cl-prev">${clPhoto(x.photo)}<button type="button" class="cl-btn" onclick="CL.sheet.photo=null; clNoteSheetDraw();">شيل الصورة</button></div>` : ''}
-        <div class="cl-two"><label class="cl-btn big">${mIco('camera', 18)} ${x.photo ? 'صورة تانية' : 'صوّر'}<input type="file" accept="image/*" capture="environment" hidden onchange="clSheetPhoto(this, clNoteSheetDraw)"></label>
-        <button type="button" class="cl-btn big gold" onclick="clNoteSend()">ابعت للموظف</button></div>
+        ${x.photo ? `<div class="cl-prev">${clPhoto(x.photo)}<button type="button" class="cl-btn" onclick="CL.sheet.photo=null; clNoteSheetDraw();">إزالة الصورة</button></div>` : ''}
+        <div class="cl-two"><label class="cl-btn big">${mIco('camera', 18)} ${x.photo ? 'صورة أخرى' : 'صوّر'}<input type="file" accept="image/*" capture="environment" hidden onchange="clSheetPhoto(this, clNoteSheetDraw)"></label>
+        <button type="button" class="cl-btn big gold" onclick="clNoteSend()">إرسال للموظف</button></div>
         <button type="button" class="cl-btn big" onclick="clSheetClose()">إلغاء</button>`);
     setTimeout(() => { const t = document.getElementById('cl-ntxt'); if (t && !x.photo) t.focus(); }, 80);
 }
 function clSheetPhoto(inp, redraw) {
     const f = inp.files && inp.files[0]; if (!f || !CL.sheet) return;
-    clShrinkPhoto(f).then(p => { if (!CL.sheet) return; CL.sheet.photo = p; redraw(); }).catch(() => showToast('الصورة مااتقريتش، جرّب تاني', 'danger'));
+    clShrinkPhoto(f).then(p => { if (!CL.sheet) return; CL.sheet.photo = p; redraw(); }).catch(() => showToast('تعذّرت قراءة الصورة، حاول مرة أخرى', 'danger'));
 }
 function clNewId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function clNoteSend() {
@@ -16286,15 +16286,15 @@ function clNoteSend() {
     const text = (x.text || '').trim();
     if (!text) { const t = document.getElementById('cl-ntxt'); if (t) t.focus(); showToast('اكتب الملاحظة الأول', 'warning'); return; }
     const nr = staffRef('clean_notes'), mr = staffRef('clean_months');
-    if (!nr) { showToast('الملاحظات محتاجة نت وتسجيل دخول', 'danger'); return; }
+    if (!nr) { showToast('الملاحظات تحتاج إلى الإنترنت وتسجيل الدخول', 'danger'); return; }
     const s = staffById(x.sid), [fi, tid] = x.k.split('_'), t = clTask(tid);
     const n = { authKey: EXPECTED_PASSWORD_HASH, id: clNewId('n'), date: CL.date, staffId: x.sid, staffName: s ? s.name : '', key: x.k, floor: STAFF_FLOORS[+fi] || '', taskId: tid, taskName: t ? t.n : '', text, photo: x.photo || '', status: 'open', createdAt: new Date().toISOString() };
     cleanNotes.push(n); clSaveLocal();
-    nr.doc(n.id).set(n).catch(err => { console.warn('clean note:', err); showToast('الملاحظة مااتبعتتش، اتأكد إن النت شغال', 'danger'); });
+    nr.doc(n.id).set(n).catch(err => { console.warn('clean note:', err); showToast('لم تُرسل الملاحظة، تأكد من اتصال الإنترنت', 'danger'); });
     if (mr) mr.doc(CL.date.slice(0, 7)).set({ authKey: EXPECTED_PASSWORD_HASH, n: { [CL.date]: { [x.sid]: firebase.firestore.FieldValue.increment(1) } } }, { merge: true }).catch(() => {});
     clSheetClose();
     cgPushStaff(x.sid, 'ملاحظة من مدير المرافق', `${n.taskName} · ${n.floor}: ${text}`);
-    showToast('اتبعتت الملاحظة. الموظف هيوصله تنبيه.', 'success');
+    showToast('تم إرسال الملاحظة. سيصل للموظف تنبيه.', 'success');
     clRender();
 }
 function clNoteFix(id) {
@@ -16302,7 +16302,7 @@ function clNoteFix(id) {
     const n = cleanNotes.find(x => x.id === id); const nr = staffRef('clean_notes');
     if (!n || !nr) return;
     Object.assign(n, { status: 'fixed', fixedBy: 'mgr', fixedAt: new Date().toISOString() });
-    nr.doc(id).update({ authKey: EXPECTED_PASSWORD_HASH, status: 'fixed', fixedBy: 'mgr', fixedAt: n.fixedAt }).catch(() => showToast('مااتحفظش، اتأكد إن النت شغال', 'danger'));
+    nr.doc(id).update({ authKey: EXPECTED_PASSWORD_HASH, status: 'fixed', fixedBy: 'mgr', fixedAt: n.fixedAt }).catch(() => showToast('لم يُحفظ، تأكد من اتصال الإنترنت', 'danger'));
     clRender();
 }
 
@@ -16310,12 +16310,12 @@ function clNoteFix(id) {
 function clExtPane() {
     const list = cleanExt.slice().sort((a, b) => (a.status === 'done' && !a.grade ? -1 : 0) - (b.status === 'done' && !b.grade ? -1 : 0) || String(b.createdAt).localeCompare(String(a.createdAt)));
     return `<button type="button" class="cl-btn big gold cl-new" onclick="clExtSheet()">+ مهمة أو مشوار خارجي</button>
-        <div class="cl-grid">${list.map(clExtCard).join('') || '<div class="cl-empty">مفيش مهام خارجية. اللي خلصت واتقيّمت بتتشال أول كل أسبوع، وتقييمها بيفضل.</div>'}</div>`;
+        <div class="cl-grid">${list.map(clExtCard).join('') || '<div class="cl-empty">لا توجد مهام خارجية. المهام المنتهية والمُقيّمة تُحذف في بداية كل أسبوع، ويبقى تقييمها.</div>'}</div>`;
 }
 function clExtCard(e) {
-    const st = e.grade ? `<span class="cl-score cl-s${e.grade}">${CL_GN[e.grade]}</span>` : e.status === 'done' ? '<span class="cl-pill done">مستنية تقييمك</span>' : '<span class="cl-pill">لسه</span>';
-    const when = e.due === localTodayStr() ? 'النهارده' : clDayLbl(e.due || e.date);
-    const doneTxt = e.status === 'done' ? (e.doneBy === 'mgr' ? ' · خلصت (سجّلتها إنت)' : ' · خلصت ' + clTime(e.doneAt)) : '';
+    const st = e.grade ? `<span class="cl-score cl-s${e.grade}">${CL_GN[e.grade]}</span>` : e.status === 'done' ? '<span class="cl-pill done">تنتظر تقييمك</span>' : '<span class="cl-pill">لم يتم</span>';
+    const when = e.due === localTodayStr() ? 'اليوم' : clDayLbl(e.due || e.date);
+    const doneTxt = e.status === 'done' ? (e.doneBy === 'mgr' ? ' · تمت (سجّلتها أنت)' : ' · تمت ' + clTime(e.doneAt)) : '';
     return `<div class="cl-card"><div class="cl-who"><div><b>${clE(e.staffName)}</b><small>${e.kind === 'trip' ? '<span class="cl-tag gold">مشوار خارجي</span> ' : ''}${when}${doneTxt}</small></div>${st}</div>
         <div class="cl-text">${clE(e.text)}</div>${clPhoto(e.photo)}
         <div class="cl-grades four">${[1, 2, 3, 4].map(g => `<button type="button" class="cl-k${g}${e.grade === g ? ' on' : ''}" onclick="clExtGrade('${clE(e.id)}',${g})">${CL_GN[g]}</button>`).join('')}</div>
@@ -16331,31 +16331,31 @@ function clExtSheet() {
     const x = CL.sheet;
     const days = [today].concat(clNextWork(today, 3));
     const people = buffetStaff.filter(s => !s.leave);
-    clSheetShow(`<h3>مهمة أو مشوار خارجي</h3><p>شغلانة بتطلبها من موظف برّه مهامه اليومية. بيوصله تنبيه، ولما يخلّصها بتقيّمها.</p>
-        <label class="cl-lb">نوعها</label><div class="cl-seg">${[['task', 'مهمة جوه الشركة'], ['trip', 'مشوار خارجي']].map(([k, l]) => `<button type="button" class="${x.type === k ? 'on' : ''}" onclick="CL.sheet.type='${k}'; clExtSheet();">${l}</button>`).join('')}</div>
-        <label class="cl-lb" for="cl-xs">لمين؟</label><select id="cl-xs" class="form-control" onchange="CL.sheet.sid=this.value"><option value="">اختار الموظف</option>${people.map(s => `<option value="${s.id}"${s.id === x.sid ? ' selected' : ''}>${clE(s.name)} · ${clFs(s.floor)}</option>`).join('')}</select>
+    clSheetShow(`<h3>مهمة أو مشوار خارجي</h3><p>مهمة تطلبها من موظف خارج مهامه اليومية. يصله تنبيه، وعند إنهائها تقيّمها.</p>
+        <label class="cl-lb">نوعها</label><div class="cl-seg">${[['task', 'مهمة داخل الشركة'], ['trip', 'مشوار خارجي']].map(([k, l]) => `<button type="button" class="${x.type === k ? 'on' : ''}" onclick="CL.sheet.type='${k}'; clExtSheet();">${l}</button>`).join('')}</div>
+        <label class="cl-lb" for="cl-xs">لمين؟</label><select id="cl-xs" class="form-control" onchange="CL.sheet.sid=this.value"><option value="">اختر الموظف</option>${people.map(s => `<option value="${s.id}"${s.id === x.sid ? ' selected' : ''}>${clE(s.name)} · ${clFs(s.floor)}</option>`).join('')}</select>
         <label class="cl-lb" for="cl-xt">المطلوب</label><textarea id="cl-xt" class="form-control cl-ta" placeholder="${x.type === 'trip' ? 'مثلاً: مشوار للمطبعة لاستلام الكروت' : 'مثلاً: نقل كراتين الورق من المخزن للسادس'}" oninput="CL.sheet.text=this.value">${clE(x.text)}</textarea>
-        ${x.photo ? `<div class="cl-prev">${clPhoto(x.photo)}<button type="button" class="cl-btn" onclick="CL.sheet.photo=null; clExtSheet();">شيل الصورة</button></div>` : ''}
-        <label class="cl-lb" for="cl-xd">مطلوبة إمتى؟</label><select id="cl-xd" class="form-control" onchange="CL.sheet.due=this.value">${days.map((d, i) => `<option value="${d}"${d === x.due ? ' selected' : ''}>${i ? clDayLbl(d) : 'النهارده'}</option>`).join('')}</select>
+        ${x.photo ? `<div class="cl-prev">${clPhoto(x.photo)}<button type="button" class="cl-btn" onclick="CL.sheet.photo=null; clExtSheet();">إزالة الصورة</button></div>` : ''}
+        <label class="cl-lb" for="cl-xd">مطلوبة إمتى؟</label><select id="cl-xd" class="form-control" onchange="CL.sheet.due=this.value">${days.map((d, i) => `<option value="${d}"${d === x.due ? ' selected' : ''}>${i ? clDayLbl(d) : 'اليوم'}</option>`).join('')}</select>
         <label class="cl-chk"><input type="checkbox" ${x.count ? 'checked' : ''} onchange="CL.sheet.count=this.checked"> تقييمها يتحسب في التقييم الشهري والسنوي</label>
         <div class="cl-two"><label class="cl-btn big">${mIco('camera', 18)} صوّر<input type="file" accept="image/*" hidden onchange="clSheetPhoto(this, clExtSheet)"></label>
-        <button type="button" class="cl-btn big gold" onclick="clExtSend()">ابعت للموظف</button></div>
+        <button type="button" class="cl-btn big gold" onclick="clExtSend()">إرسال للموظف</button></div>
         <button type="button" class="cl-btn big" onclick="clSheetClose()">إلغاء</button>`);
 }
 function clExtSend() {
     const x = CL.sheet; if (!x) return;
     const s = staffById(x.sid), text = (x.text || '').trim();
-    if (!s) { showToast('اختار الموظف', 'warning'); return; }
+    if (!s) { showToast('اختر الموظف', 'warning'); return; }
     if (!text) { showToast('اكتب المطلوب', 'warning'); return; }
     const er = staffRef('clean_ext');
-    if (!er) { showToast('المهام الخارجية محتاجة نت وتسجيل دخول', 'danger'); return; }
+    if (!er) { showToast('المهام الخارجية تحتاج إلى الإنترنت وتسجيل الدخول', 'danger'); return; }
     const e = { authKey: EXPECTED_PASSWORD_HASH, id: clNewId('e'), staffId: s.id, staffName: s.name, kind: x.type, text, photo: x.photo || '', date: localTodayStr(), due: x.due, status: 'open', grade: 0, count: !!x.count, createdAt: new Date().toISOString() };
     cleanExt.push(e); clSaveLocal();
-    er.doc(e.id).set(e).catch(err => { console.warn('clean ext:', err); showToast('المهمة مااتبعتتش، اتأكد إن النت شغال', 'danger'); });
+    er.doc(e.id).set(e).catch(err => { console.warn('clean ext:', err); showToast('لم تُرسل المهمة، تأكد من اتصال الإنترنت', 'danger'); });
     clSheetClose();
     CL.sub = 'ext';
     cgPushStaff(s.id, e.kind === 'trip' ? 'مشوار مطلوب منك' : 'مهمة مطلوبة منك', text);
-    showToast('اتبعتت. الموظف هيوصله تنبيه.', 'success');
+    showToast('تم الإرسال. سيصل للموظف تنبيه.', 'success');
     clRender();
 }
 function clExtKeys(e) { return ['x' + e.id, 'y' + e.id]; }
@@ -16369,7 +16369,7 @@ function clExtSyncGrade(e) {
 function clExtUpdate(e, patch) {
     Object.assign(e, patch);
     const er = staffRef('clean_ext');
-    if (er) er.doc(e.id).update(Object.assign({ authKey: EXPECTED_PASSWORD_HASH }, patch)).catch(() => showToast('مااتحفظش، اتأكد إن النت شغال', 'danger'));
+    if (er) er.doc(e.id).update(Object.assign({ authKey: EXPECTED_PASSWORD_HASH }, patch)).catch(() => showToast('لم يُحفظ، تأكد من اتصال الإنترنت', 'danger'));
     clExtSyncGrade(e);
     clSaveLocal(); clUpdateBadges(); clRender();
 }
@@ -16384,7 +16384,7 @@ function clExtCount(id, on) { if (!clCanEdit()) return; const e = cleanExt.find(
 function clExtDelete(id) {
     if (!clCanEdit()) return;
     const e = cleanExt.find(x => x.id === id); if (!e) return;
-    if (!staffConfirm('حذف المهمة دي؟' + (e.grade ? ' تقييمها هيتشال كمان.' : ''))) return;
+    if (!staffConfirm('حذف المهمة دي؟' + (e.grade ? ' سيُحذف تقييمها أيضاً.' : ''))) return;
     e.grade = 0; clExtSyncGrade(e);
     cleanExt = cleanExt.filter(x => x !== e); clSaveLocal();
     const er = staffRef('clean_ext'); if (er) er.doc(id).delete().catch(() => {});
@@ -16406,11 +16406,11 @@ function clCalHtml(sid, ym) {
     let h = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span class="hd">${x}</span>`).join('');
     for (let i = 0; i < first; i++) h += '<span></span>';
     days.forEach(d => { const w = clIsWork(d) && d <= today; const a = w ? clAvgOf(sid, [d]) : 0; h += `<span class="${w ? clCls(a) : 'off'}" title="${clDayLbl(d)}${a ? ' · ' + clLbl(a) : ''}">${+d.slice(8)}</span>`; });
-    return `<div class="cl-cal">${h}</div><div class="cl-legend">${[4, 3, 2, 1].map(g => `<span class="cl-s${g}">${CL_GN[g]}</span>`).join('')}<span class="cl-s0">لسه</span></div>`;
+    return `<div class="cl-cal">${h}</div><div class="cl-legend">${[4, 3, 2, 1].map(g => `<span class="cl-s${g}">${CL_GN[g]}</span>`).join('')}<span class="cl-s0">لم يتم</span></div>`;
 }
 function clMonthPhone() {
     setTimeout(() => mIcons(document.getElementById('clean-root')), 0);
-    return clMonthPick() + clMonthRows().map(({ s, a, n }) => `<div class="cl-card" onclick="CL.mOpen=CL.mOpen==='${s.id}'?null:'${s.id}'; clRender();" style="cursor:pointer"><div class="cl-who"><div><b>${clE(s.name)}</b><small>${clE(s.floor)} · ${n} ملاحظة</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) + ' ' + clPct(a) + '%' : 'لسه'}</span></div><div class="cl-bar"><i class="${clCls(a)}" style="width:${clPct(a)}%"></i></div>${CL.mOpen === s.id ? clCalHtml(s.id, CL.month) : ''}</div>`).join('');
+    return clMonthPick() + clMonthRows().map(({ s, a, n }) => `<div class="cl-card" onclick="CL.mOpen=CL.mOpen==='${s.id}'?null:'${s.id}'; clRender();" style="cursor:pointer"><div class="cl-who"><div><b>${clE(s.name)}</b><small>${clE(s.floor)} · ${n} ملاحظة</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) + ' ' + clPct(a) + '%' : 'لم يتم'}</span></div><div class="cl-bar"><i class="${clCls(a)}" style="width:${clPct(a)}%"></i></div>${CL.mOpen === s.id ? clCalHtml(s.id, CL.month) : ''}</div>`).join('');
 }
 function clMonthDesk() {
     setTimeout(() => mIcons(document.getElementById('clean-root')), 0);
@@ -16418,7 +16418,7 @@ function clMonthDesk() {
     return clMonthPick() + `<div class="table-responsive cl-scroll"><table class="data-table cl-table"><thead><tr><th style="text-align:start">الموظف</th>${days.map(d => `<th class="${clIsWork(d) ? '' : 'cl-na'}">${+d.slice(8)}</th>`).join('')}<th>الشهر</th><th>ملاحظات</th></tr></thead><tbody>${buffetStaff.map(s => {
         const a = clAvgOf(s.id, wdays);
         return `<tr><td class="cl-nm">${clE(s.name)}<small>${clE(s.floor)}</small></td>${days.map(d => { if (!clIsWork(d) || d > today) return '<td class="cl-na">·</td>'; const v = clAvgOf(s.id, [d]); return `<td><span class="cl-hm ${clCls(v)}" title="${clDayLbl(d)}${v ? ' · ' + clLbl(v) : ''}"></span></td>`; }).join('')}<td><span class="cl-score ${clCls(a)}">${a ? clPct(a) + '%' : '—'}</span></td><td>${clNotesCount(s.id, wdays)}</td></tr>`;
-    }).join('')}</tbody></table></div><div class="cl-legend">${[4, 3, 2, 1].map(g => `<span class="cl-s${g}">${CL_GN[g]}</span>`).join('')}<span class="cl-s0">لسه</span></div>`;
+    }).join('')}</tbody></table></div><div class="cl-legend">${[4, 3, 2, 1].map(g => `<span class="cl-s${g}">${CL_GN[g]}</span>`).join('')}<span class="cl-s0">لم يتم</span></div>`;
 }
 function clYearOf(sid, year) {
     const t = localTodayStr();
@@ -16449,7 +16449,7 @@ function clYearDesk() {
     return `<div class="table-responsive cl-scroll"><table class="data-table cl-table"><thead><tr><th style="text-align:start">الموظف</th>${CL_MN.slice(0, nM).map(m => `<th>${m}</th>`).join('')}<th>السنة</th><th></th></tr></thead><tbody>${buffetStaff.map(s => {
         const { months, y } = clYearOf(s.id, year);
         return `<tr><td class="cl-nm">${clE(s.name)}<small>${clE(s.floor)}</small></td>${months.map(m => `<td>${m.a ? `<span class="cl-score ${clCls(m.a)}">${clPct(m.a)}%</span>` : '<span class="cl-na">—</span>'}</td>`).join('')}<td><b>${clLbl(y)}</b>${y ? ' ' + clPct(y) + '%' : ''}</td><td><button type="button" class="cl-btn" onclick="clPrintYear('${s.id}')">${mIco('printer', 15)} تقرير التجديد</button></td></tr>`;
-    }).join('')}</tbody></table></div><p class="cl-hint">تقييم السنة = متوسط الشهور اللي فيها تقييم. «تقرير التجديد» بيطبع شهور السنة كلها للموظف.</p>`;
+    }).join('')}</tbody></table></div><p class="cl-hint">تقييم السنة = متوسط الشهور التي فيها تقييم. «تقرير التجديد» يطبع كل شهور السنة للموظف.</p>`;
 }
 // Print: a # column first (the house print style), the name on one line, the other columns narrow and centred
 function clPrintTable(title, sub, head, rows, widths, foot) {
@@ -16498,17 +16498,17 @@ function clCfgPane() {
             <span class="cl-ctl"><span class="cl-seg sm">${[['m', 'راجل'], ['f', 'بنت']].map(([k, l]) => `<button type="button" class="${(fem ? 'f' : 'm') === k ? 'on' : ''}" onclick="clStaffSet('${s.id}','g','${k}')">${l}</button>`).join('')}</span>
             <button type="button" class="cl-tg${s.leave ? ' on' : ''}" onclick="clLeave('${s.id}')">${s.leave ? 'رجع' : 'إجازة'}</button>
             <select class="form-control cl-fsel" onchange="clStaffSet('${s.id}','floor',this.value)" aria-label="الدور">${STAFF_FLOORS.map(f => `<option${f === s.floor ? ' selected' : ''}>${f}</option>`).join('')}</select></span></div>
-            ${s.leave ? `<div class="cl-lv">مهامه كلها بتروح لـ <select class="form-control cl-fsel" onchange="clStaffSet('${s.id}','sub',this.value)"><option value="">مفيش بديل</option>${buffetStaff.filter(x => x.id !== s.id && !x.leave).map(x => `<option value="${x.id}"${x.id === s.sub ? ' selected' : ''}>${clE(x.name)} (${clFs(x.floor)})</option>`).join('')}</select>${s.sub ? '' : ' <b class="cl-red">مهامه مش هتظهر في المرور لحد ما تختار بديل.</b>'}</div>` : ''}
-            <div><button type="button" class="cl-tg${clFixed(s) ? ' on' : ''}" onclick="clToggleFixed('${s.id}')">${clFixed(s) ? 'ثابت في دوره' : 'بيدخل الروتيشن'}</button>${clFixed(s) ? '' : ` <small class="cl-sm" style="display:inline">ممنوع من:</small>${STAFF_FLOORS.map(f => `<button type="button" class="cl-tg no${clNoFloors(s).includes(f) ? ' on' : ''}" onclick="clToggleNo('${s.id}','${f}')">${clFs(f)}</button>`).join('')}`}</div>
+            ${s.leave ? `<div class="cl-lv">تُنقل كل مهامه إلى <select class="form-control cl-fsel" onchange="clStaffSet('${s.id}','sub',this.value)"><option value="">لا يوجد بديل</option>${buffetStaff.filter(x => x.id !== s.id && !x.leave).map(x => `<option value="${x.id}"${x.id === s.sub ? ' selected' : ''}>${clE(x.name)} (${clFs(x.floor)})</option>`).join('')}</select>${s.sub ? '' : ' <b class="cl-red">لن تظهر مهامه في المرور حتى تختار بديلاً.</b>'}</div>` : ''}
+            <div><button type="button" class="cl-tg${clFixed(s) ? ' on' : ''}" onclick="clToggleFixed('${s.id}')">${clFixed(s) ? 'ثابت في دوره' : 'يدخل في التدوير'}</button>${clFixed(s) ? '' : ` <small class="cl-sm" style="display:inline">ممنوع من:</small>${STAFF_FLOORS.map(f => `<button type="button" class="cl-tg no${clNoFloors(s).includes(f) ? ' on' : ''}" onclick="clToggleNo('${s.id}','${f}')">${clFs(f)}</button>`).join('')}`}</div>
             <small class="cl-sm">في دوره الأساسي:</small><div>${own.map(t => `<button type="button" class="cl-tg${mine.includes(t.id) ? ' on' : ''}" onclick="clToggleTask('${s.id}','${t.id}')">${clE(t.n)}</button>`).join('')}</div>
-            <small class="cl-sm">مساعدة: ${clE(wcT ? wcT.n : 'الحمام')} بس في:</small><div>${STAFF_FLOORS.filter(f => f !== s.floor).map(f => `<button type="button" class="cl-tg gold${clWc(s).includes(f) ? ' on' : ''}" onclick="clToggleWc('${s.id}','${f}')">${clFs(f)}</button>`).join('')}</div></div>`;
+            <small class="cl-sm">مساعدة: ${clE(wcT ? wcT.n : 'الحمام')} فقط في:</small><div>${STAFF_FLOORS.filter(f => f !== s.floor).map(f => `<button type="button" class="cl-tg gold${clWc(s).includes(f) ? ' on' : ''}" onclick="clToggleWc('${s.id}','${f}')">${clFs(f)}</button>`).join('')}</div></div>`;
     }).join('');
     const tasks = cleanCfg.tasks.map(t => `<div class="cl-mrow"><span>${clE(t.n)}${t.x ? `<br><small class="cl-sm">${clE(t.x)}</small>` : ''}</span><span><span class="cl-tag">${t.d ? 'ميعادها ' + t.d.map(i => CL_DN[i]).join(' و') : 'كل يوم شغل'}</span>${t.s === 'extra' ? `<button type="button" class="cl-x" title="حذف المهمة" onclick="clDelTask('${t.id}')">×</button>` : ''}</span></div>`).join('');
-    return `<div class="cl-cfg"><div>${clRotCard()}${clPushCard()}<h3 class="cl-h3">توزيع المهام</h3><p class="cl-hint">دوس على المهمة علشان تديها للموظف أو تشيلها منه (الغامق = معاه). البنت بتساعد في الأدوار التانية في حمام السيدات بس. ولو حد في إجازة اختار البديل، ومهامه هتظهر في كارت البديل.</p>${staffCards}</div>
+    return `<div class="cl-cfg"><div>${clRotCard()}${clPushCard()}<h3 class="cl-h3">توزيع المهام</h3><p class="cl-hint">اضغط على المهمة لإسنادها للموظف أو إزالتها منه (الداكن = مُسندة له). تساعد الموظفة في الأدوار الأخرى في حمام السيدات فقط. وإذا كان أحد في إجازة اختر البديل، وستظهر مهامه في بطاقة البديل.</p>${staffCards}</div>
         <div><h3 class="cl-h3">المهام</h3><div class="cl-card">${tasks}
             <div class="cl-add"><b>إضافة مهمة</b><div class="cl-two"><input id="cl-newtask" class="form-control" placeholder="مثلاً: مدخل العمارة" value="${clE(CL.newName)}" oninput="CL.newName=this.value" onkeydown="if(event.key==='Enter')clAddTask()"><button type="button" class="cl-btn gold" onclick="clAddTask()">إضافة</button></div>
             <small class="cl-sm">ميعادها (من غير اختيار = كل يوم):</small><div>${(cleanCfg.workDays || []).map(i => `<button type="button" class="cl-tg${CL.newDays.includes(i) ? ' on' : ''}" onclick="clNewDay(${i})">${CL_DN[i]}</button>`).join('')}</div>
-            <small class="cl-sm">المهمة الجديدة بتروح للرجالة. غيّرها من التوزيع.</small></div>
+            <small class="cl-sm">المهمة الجديدة تُسند للرجال. غيّرها من التوزيع.</small></div>
             <div class="cl-mrow"><span>أيام الشغل</span><span class="cl-tag">الأحد → الخميس</span></div></div></div></div>`;
 }
 // ---------- monthly rotation of the men between the floors (the women stay on their floors) ----------
@@ -16555,7 +16555,7 @@ function clRotPlan() {
 function clRotSuggest() {
     if (!clCanEdit()) return;
     const p = clRotPlan();
-    if (!p) { showToast('مش لاقي توزيعة تمشي مع الممنوعات. راجع «ممنوع من».', 'warning'); return; }
+    if (!p) { showToast('لا يوجد توزيع يتوافق مع الممنوعات. راجع «ممنوع من».', 'warning'); return; }
     CL.rot = p; clRender();
 }
 function clRotApply() {
@@ -16566,18 +16566,18 @@ function clRotApply() {
     cleanCfg.rot = (cleanCfg.rot || []).concat([{ date: localTodayStr(), map: Object.assign({}, map), prev }]).slice(-36);
     CL.rot = null;
     staffSave(); clCfgSave();
-    showToast('اتعمل الروتيشن، والأماكن اتغيّرت في «المستخدمين» كمان', 'success');
+    showToast('تم التدوير، وتغيّرت الأماكن في «المستخدمين» أيضاً', 'success');
 }
 function clRotCard() {
     const last = (cleanCfg.rot || []).slice(-1)[0];
     const thisMonth = last && last.date.slice(0, 7) === localTodayStr().slice(0, 7);
-    let h = `<div class="cl-rot"><b>الروتيشن الشهري</b><span class="cl-hint" style="margin:0">الشباب بيتبدّلوا على الأدوار عشوائي، وكل واحد بياخد دور ماخدهوش في اللفة دي لحد ما يلف على كل الأدوار المسموحة له. البنات ثابتين. الأماكن الجديدة بتتسجّل في «المستخدمين» وصرف البوفيه كمان.</span>
-        <span class="cl-hint" style="margin:0">${last ? `آخر روتيشن: ${clDayLbl(last.date)}${thisMonth ? '' : ' · <b class="cl-red">لسه ماتعملش الشهر ده</b>'}` : 'لسه ماتعملش روتيشن قبل كده.'}</span>`;
+    let h = `<div class="cl-rot"><b>الروتيشن الشهري</b><span class="cl-hint" style="margin:0">يتبادل الرجال الأدوار عشوائياً، ويأخذ كل منهم دوراً لم يأخذه في هذه الجولة حتى يمر على كل الأدوار المسموحة له. السيدات ثابتات. الأماكن الجديدة تُسجّل في «المستخدمين» وفي صرف البوفيه أيضاً.</span>
+        <span class="cl-hint" style="margin:0">${last ? `آخر روتيشن: ${clDayLbl(last.date)}${thisMonth ? '' : ' · <b class="cl-red">لم يتم هذا الشهر</b>'}` : 'لم يتم أي تدوير من قبل.'}</span>`;
     if (CL.rot) {
         const ids = Object.keys(CL.rot.map);
-        h += `<table><thead><tr><th>الموظف</th><th>دلوقتي</th><th>الجديد</th></tr></thead><tbody>${ids.map(id => { const s = staffById(id); return `<tr><td>${clE(s ? s.name : '')}</td><td>${clE(clFs(s ? s.floor : ''))}</td><td class="new">${clE(clFs(CL.rot.map[id]))}</td></tr>`; }).join('')}</tbody></table>
-            ${CL.rot.level ? '<span class="cl-hint" style="margin:0">مالقتش توزيعة كل واحد فيها بياخد دور جديد عليه في اللفة، فدي أقرب توزيعة (محدش بيفضل في دوره).</span>' : ''}
-            <div class="cl-two" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="cl-btn gold" onclick="clRotApply()">اعتمد</button><button type="button" class="cl-btn" onclick="clRotSuggest()">توزيعة تانية</button><button type="button" class="cl-btn" onclick="CL.rot=null; clRender();">إلغاء</button></div>`;
+        h += `<table><thead><tr><th>الموظف</th><th>الآن</th><th>الجديد</th></tr></thead><tbody>${ids.map(id => { const s = staffById(id); return `<tr><td>${clE(s ? s.name : '')}</td><td>${clE(clFs(s ? s.floor : ''))}</td><td class="new">${clE(clFs(CL.rot.map[id]))}</td></tr>`; }).join('')}</tbody></table>
+            ${CL.rot.level ? '<span class="cl-hint" style="margin:0">لم أجد توزيعاً يأخذ فيه كل موظف دوراً جديداً عليه في الجولة، فهذا أقرب توزيع (لا يبقى أحد في دوره).</span>' : ''}
+            <div class="cl-two" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="cl-btn gold" onclick="clRotApply()">اعتمد</button><button type="button" class="cl-btn" onclick="clRotSuggest()">توزيع آخر</button><button type="button" class="cl-btn" onclick="CL.rot=null; clRender();">إلغاء</button></div>`;
     } else h += `<button type="button" class="cl-btn gold" onclick="clRotSuggest()">${mIco('shuffle', 16)} اقترح توزيعة الشهر الجديد</button>`;
     return h + '</div>';
 }
@@ -16611,7 +16611,7 @@ function clAddTask() {
     if (!clCanEdit()) return;
     const n = (CL.newName || '').trim();
     if (!n) { const i = document.getElementById('cl-newtask'); if (i) i.focus(); return; }
-    if (cleanCfg.tasks.some(t => t.n === n)) { showToast('المهمة دي موجودة', 'warning'); return; }
+    if (cleanCfg.tasks.some(t => t.n === n)) { showToast('هذه المهمة موجودة', 'warning'); return; }
     const id = 't' + Date.now().toString(36);
     cleanCfg.tasks.push({ id, n, d: CL.newDays.length ? CL.newDays.slice().sort() : null, s: 'extra' });
     // people with their own list: the men get it, like the default
@@ -16619,12 +16619,12 @@ function clAddTask() {
     CL.newName = ''; CL.newDays = [];
     try { localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff)); } catch (e) {}
     clCfgSave();
-    showToast(`اتضافت «${n}»`, 'success');
+    showToast(`تمت إضافة «${n}»`, 'success');
 }
 function clDelTask(id) {
     if (!clCanEdit()) return;
     const t = clTask(id); if (!t || t.s !== 'extra') return;
-    if (!staffConfirm(`حذف «${t.n}»؟ التقييمات اللي اتسجّلت قبل كده بتفضل.`)) return;
+    if (!staffConfirm(`حذف «${t.n}»؟ التقييمات المسجلة سابقاً تبقى.`)) return;
     cleanCfg.tasks = cleanCfg.tasks.filter(x => x.id !== id);
     buffetStaff.forEach(s => { if (Array.isArray(s.ctasks)) s.ctasks = s.ctasks.filter(x => x !== id); });
     try { localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff)); } catch (e) {}
@@ -16680,7 +16680,7 @@ function saClDo(col, id, patch) {
     saClSetOutbox(saClOutbox().filter(o => !(o.col === col && o.id === id)).concat([{ col, id, patch }]));
     saRender();
     saClFlush();
-    if (!navigator.onLine) showToast('اتحفظ على الموبايل. هيتبعت لمدير المرافق أول ما النت يرجع.', 'info');
+    if (!navigator.onLine) showToast('حُفظ على الهاتف. سيُرسل لمدير المرافق عند عودة الإنترنت.', 'info');
 }
 let saClFlushing = false;
 function saClFlush() {
@@ -16695,7 +16695,7 @@ function saClFlush() {
 function saClPushMgr(col, id) {
     const v = SA.view || {};
     if (col === 'clean_notes') { const n = SA.cnotes.find(x => x.id === id); cgPush(saPushMgr(), `موظف صلّح ملاحظة`, n ? `${n.taskName} · ${n.floor}: ${n.text}` : '', PUBLIC_WEB_URL); }
-    else { const e = SA.cext.find(x => x.id === id); cgPush(saPushMgr(), `موظف خلّص ${e && e.kind === 'trip' ? 'مشوار' : 'مهمة'}`, e ? e.text : '', PUBLIC_WEB_URL); }
+    else { const e = SA.cext.find(x => x.id === id); cgPush(saPushMgr(), `موظف أنهى ${e && e.kind === 'trip' ? 'مشوار' : 'مهمة'}`, e ? e.text : '', PUBLIC_WEB_URL); }
 }
 function saClFix(id) { const p = SA.fixPhoto[id]; saClDo('clean_notes', id, Object.assign({ status: 'fixed', fixedBy: 'staff', fixedAt: new Date().toISOString() }, p ? { fixPhoto: p } : {})); delete SA.fixPhoto[id]; }
 function saClDone(id) { saClDo('clean_ext', id, { status: 'done', doneBy: 'staff', doneAt: new Date().toISOString() }); }
@@ -16708,20 +16708,20 @@ function saClPerm() {
 }
 function saEvalHtml() {
     const v = SA.view || {}, cl = v.cl;
-    if (!cl) return '<div class="sa-empty">التقييم لسه مااتحمّلش. افتح النت مرة.</div>';
+    if (!cl) return '<div class="sa-empty">لم يُحمّل التقييم بعد. اتصل بالإنترنت مرة واحدة.</div>';
     const today = localTodayStr();
     const { notes, ext } = saClOpen();
     let h = '';
-    if ('Notification' in window && Notification.permission === 'default') h += `<button type="button" class="sa-perm" onclick="saClPerm()">${saIco('bell')} فعّل التنبيهات علشان توصلك ملاحظات مدير المرافق</button>`;
+    if ('Notification' in window && Notification.permission === 'default') h += `<button type="button" class="sa-perm" onclick="saClPerm()">${saIco('bell')} فعّل التنبيهات لتصلك ملاحظات مدير المرافق</button>`;
     h += saPushCard();
     h += notes.map(n => `<div class="sa-alert"><div class="sa-alert-h">${saIco('bell')} ملاحظة من مدير المرافق</div><small>${clE(n.taskName)} · ${clE(n.floor)} · ${clDayLbl(n.date)}</small><div class="sa-alert-t">${clE(n.text)}</div>${clPhoto(n.photo)}
         ${SA.fixPhoto[n.id] ? `<div class="sa-sm">صورة بعد التنضيف:</div>${clPhoto(SA.fixPhoto[n.id], 'after')}` : ''}
         <div class="sa-two"><label class="sa-btn">${saIco('camera')} صورة بعد التنضيف<input type="file" accept="image/*" capture="environment" hidden onchange="saClFixPhoto('${clE(n.id)}', this)"></label><button type="button" class="sa-btn ok" onclick="saClFix('${clE(n.id)}')">تم الإصلاح</button></div></div>`).join('');
-    h += ext.map(e => `<div class="sa-alert gold"><div class="sa-alert-h">${saIco('bell')} ${e.kind === 'trip' ? 'مشوار مطلوب منك' : 'مهمة مطلوبة منك'}</div><small>${e.due === today ? 'النهارده' : clDayLbl(e.due)}</small><div class="sa-alert-t">${clE(e.text)}</div>${clPhoto(e.photo)}
+    h += ext.map(e => `<div class="sa-alert gold"><div class="sa-alert-h">${saIco('bell')} ${e.kind === 'trip' ? 'مشوار مطلوب منك' : 'مهمة مطلوبة منك'}</div><small>${e.due === today ? 'اليوم' : clDayLbl(e.due)}</small><div class="sa-alert-t">${clE(e.text)}</div>${clPhoto(e.photo)}
         <button type="button" class="sa-btn ok wide" onclick="saClDone('${clE(e.id)}')">${e.kind === 'trip' ? 'خلّصت المشوار' : 'خلّصتها'}</button></div>`).join('');
     const queued = saClOutbox().length;
-    if (queued) h += `<div class="sa-toast queued">فيه ${queued} حاجة مستنية النت علشان توصل لمدير المرافق.</div>`;
-    h += `<div class="sa-seg">${[['today', 'النهارده'], ['month', 'الشهر'], ['past', 'الشهور اللي فاتت']].map(([k, l]) => `<button type="button" class="${SA.ev === k ? 'on' : ''}" onclick="SA.ev='${k}'; SA.evDay=null; SA.evYm=null; saRender();">${l}</button>`).join('')}</div>`;
+    if (queued) h += `<div class="sa-toast queued">يوجد ${queued} عنصر في انتظار الإنترنت ليصل لمدير المرافق.</div>`;
+    h += `<div class="sa-seg">${[['today', 'اليوم'], ['month', 'الشهر'], ['past', 'الشهور السابقة']].map(([k, l]) => `<button type="button" class="${SA.ev === k ? 'on' : ''}" onclick="SA.ev='${k}'; SA.evDay=null; SA.evYm=null; saRender();">${l}</button>`).join('')}</div>`;
     const g = cl.g || {}, wdays = cl.workDays || [0, 1, 2, 3, 4];
     const isWork = d => wdays.includes(clWd(d));
     const avg = dates => { let a = 0, n = 0; dates.forEach(d => Object.keys(g[d] || {}).forEach(k => { const x = g[d][k]; if (typeof x === 'number' && k[0] !== 'y') { a += x; n++; } })); return n ? a / n : 0; };
@@ -16732,20 +16732,20 @@ function saEvalHtml() {
         const isToday = day === today;
         const list = (isWork(day) ? (cl.duties || []) : []).filter(x => isToday || !x.d || x.d.includes(clWd(day)) || x.k in o);
         const extra = Object.keys(o).filter(k => !list.some(x => x.k === k));
-        const none = isToday ? 'لسه' : 'ماتقيّمتش';
-        return `<div class="sa-card"><div class="sa-who"><div><b>${title}</b><small>${clDayLbl(day)}</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : (isToday ? 'لسه ماتقيّمش' : 'ماتقيّمش')}</span></div>
+        const none = isToday ? 'لم يتم' : 'لم يُقيَّم';
+        return `<div class="sa-card"><div class="sa-who"><div><b>${title}</b><small>${clDayLbl(day)}</small></div><span class="cl-score ${clCls(a)}">${a ? clLbl(a) : (isToday ? 'لم يُقيّم بعد' : 'لم يُقيَّم')}</span></div>
             ${list.length ? list.map(x => { const val = o[x.k]; const due = !x.d || x.d.includes(clWd(day));
-                return `<div class="sa-li"><span>${clE(x.n)}${x.f !== v.ownFloor ? ` <small>· ${clE(clFs(x.f))}</small>` : ''}${x.cover ? ' <small class="cl-cov">· بديل</small>' : ''}${due ? '' : ` <small>· ميعادها ${x.d.map(i => CL_DN[i]).join(' و')}</small>`}</span>${typeof val === 'number' ? `<span class="cl-score cl-s${val}">${CL_GN[val]}</span>` : typeof val === 'string' ? `<span class="cl-score cl-s0">اتأجّلت لـ ${CL_DN[clWd(val)]}</span>` : `<span class="cl-score cl-s0">${none}</span>`}</div>`; }).join('') : (extra.length ? '' : `<div class="sa-empty">${isWork(day) ? (isToday ? 'مفيش مهام متحددة لك.' : 'مفيش تقييم لليوم ده.') : (isToday ? 'النهارده إجازة.' : 'اليوم ده كان إجازة.')}</div>`)}
+                return `<div class="sa-li"><span>${clE(x.n)}${x.f !== v.ownFloor ? ` <small>· ${clE(clFs(x.f))}</small>` : ''}${x.cover ? ' <small class="cl-cov">· بديل</small>' : ''}${due ? '' : ` <small>· ميعادها ${x.d.map(i => CL_DN[i]).join(' و')}</small>`}</span>${typeof val === 'number' ? `<span class="cl-score cl-s${val}">${CL_GN[val]}</span>` : typeof val === 'string' ? `<span class="cl-score cl-s0">مؤجلة إلى ${CL_DN[clWd(val)]}</span>` : `<span class="cl-score cl-s0">${none}</span>`}</div>`; }).join('') : (extra.length ? '' : `<div class="sa-empty">${isWork(day) ? (isToday ? 'لا توجد مهام محددة لك.' : 'لا يوجد تقييم لهذا اليوم.') : (isToday ? 'اليوم إجازة.' : 'كان هذا اليوم إجازة.')}</div>`)}
             ${extra.map(k => { const val = o[k]; return typeof val === 'number' ? `<div class="sa-li"><span>${clE((cl.labels || {})[k] || 'مهمة')}</span><span class="cl-score cl-s${val}">${CL_GN[val]}</span></div>` : ''; }).join('')}</div>`;
     };
     if (SA.ev === 'today') {
         const fixed = SA.cnotes.filter(n => n.status === 'fixed');
-        h += dayCard(today, 'تقييم النهارده') + `
-            ${fixed.map(n => `<div class="cl-notebar fixed"><span>${clE(n.text)}</span><b>اتصلح ✓</b></div>`).join('')}
-            <p class="sa-note">الملاحظات والصور بتتمسح آخر كل أسبوع. التقييم بيفضل.</p>`;
+        h += dayCard(today, 'تقييم اليوم') + `
+            ${fixed.map(n => `<div class="cl-notebar fixed"><span>${clE(n.text)}</span><b>تم الإصلاح ✓</b></div>`).join('')}
+            <p class="sa-note">تُمسح الملاحظات والصور في نهاية كل أسبوع. التقييم يبقى.</p>`;
     } else if (SA.ev === 'month' && SA.evDay) {
         const d = SA.evDay;
-        h += `<button type="button" class="sa-back" onclick="SA.evDay=null; saRender();">→ رجوع لشهر ${CL_MN[+d.slice(5, 7) - 1]}</button>` + dayCard(d, d === today ? 'تقييم النهارده' : 'تقييم يوم ' + (+d.slice(8)) + '/' + (+d.slice(5, 7)));
+        h += `<button type="button" class="sa-back" onclick="SA.evDay=null; saRender();">→ رجوع لشهر ${CL_MN[+d.slice(5, 7) - 1]}</button>` + dayCard(d, d === today ? 'تقييم اليوم' : 'تقييم يوم ' + (+d.slice(8)) + '/' + (+d.slice(5, 7)));
     } else if (SA.ev === 'month') {
         const curYm = today.slice(0, 7);
         const ym = (SA.evYm && SA.evYm <= curYm && SA.evYm.slice(0, 4) === today.slice(0, 4)) ? SA.evYm : curYm;
@@ -16759,9 +16759,9 @@ function saEvalHtml() {
         for (let i = 0; i < first; i++) cal += '<span></span>';
         clMonthDays(ym).forEach(d => { const w = isWork(d) && d <= today; const x = w ? avg([d]) : 0;
             cal += w || (d <= today && g[d]) ? `<button type="button" class="${clCls(x)}${d === today ? ' now' : ''}" onclick="SA.evDay='${d}'; saRender(); window.scrollTo(0,0);" aria-label="تقييم ${clDayLbl(d)}">${+d.slice(8)}</button>` : `<span class="off">${+d.slice(8)}</span>`; });
-        h += `<div class="sa-card"><div class="sa-who"><div class="sa-mnav">${prev ? `<button type="button" onclick="SA.evYm='${prev}'; saRender();" aria-label="الشهر اللي قبله">›</button>` : ''}<div><b>${CL_MN[mo - 1]} ${ym.slice(0, 4)}</b><small>${(cl.notes || {})[ym] || 0} ملاحظة ${ym === curYm ? 'الشهر ده' : 'في الشهر'}</small></div>${next ? `<button type="button" onclick="SA.evYm='${next}'; saRender();" aria-label="الشهر اللي بعده">‹</button>` : ''}</div><span class="cl-score ${clCls(a)}">${clLbl(a)}</span></div><div class="cl-big">${a ? clPct(a) + '%' : '—'}</div>
-            <div class="cl-cal sa-cal">${cal}</div><div class="cl-legend">${[4, 3, 2, 1].map(x => `<span class="cl-s${x}">${CL_GN[x]}</span>`).join('')}<span class="cl-s0">لسه</span></div>
-            <p class="sa-note">دوس على أي يوم علشان تشوف تقييمه.</p></div>`;
+        h += `<div class="sa-card"><div class="sa-who"><div class="sa-mnav">${prev ? `<button type="button" onclick="SA.evYm='${prev}'; saRender();" aria-label="الشهر السابق">›</button>` : ''}<div><b>${CL_MN[mo - 1]} ${ym.slice(0, 4)}</b><small>${(cl.notes || {})[ym] || 0} ملاحظة ${ym === curYm ? 'هذا الشهر' : 'في الشهر'}</small></div>${next ? `<button type="button" onclick="SA.evYm='${next}'; saRender();" aria-label="الشهر التالي">‹</button>` : ''}</div><span class="cl-score ${clCls(a)}">${clLbl(a)}</span></div><div class="cl-big">${a ? clPct(a) + '%' : '—'}</div>
+            <div class="cl-cal sa-cal">${cal}</div><div class="cl-legend">${[4, 3, 2, 1].map(x => `<span class="cl-s${x}">${CL_GN[x]}</span>`).join('')}<span class="cl-s0">لم يتم</span></div>
+            <p class="sa-note">اضغط على أي يوم لعرض تقييمه.</p></div>`;
     } else {
         const rows = [];
         for (let m = +today.slice(5, 7) - 1; m >= 1; m--) {
@@ -16769,7 +16769,7 @@ function saEvalHtml() {
             const a = avg(clMonthDays(ym).filter(isWork));
             rows.push(`<div class="cl-mrow sa-mrow" role="button" tabindex="0" onclick="SA.ev='month'; SA.evYm='${ym}'; SA.evDay=null; saRender();"><span class="cl-mn">${CL_MN[m - 1]}</span><div class="cl-bar"><i class="${clCls(a)}" style="width:${clPct(a)}%"></i></div><b>${clLbl(a)}</b></div>`);
         }
-        h += `<div class="sa-card">${rows.join('') || '<div class="sa-empty">مفيش شهور قبل كده السنة دي.</div>'}</div>${rows.length ? '<p class="sa-note">دوس على أي شهر علشان تشوف أيامه.</p>' : ''}`;
+        h += `<div class="sa-card">${rows.join('') || '<div class="sa-empty">لا توجد شهور سابقة في هذه السنة.</div>'}</div>${rows.length ? '<p class="sa-note">اضغط على أي شهر لعرض أيامه.</p>' : ''}`;
     }
     return h;
 }
@@ -16790,23 +16790,23 @@ function cgPush(topic, title, message, click) {
     try {
         // privacy (1 Dec 2026): ntfy.sh is a public service, so only the kind of event goes out, never names or items
         const test = /تجربة/.test(String(title || ''));
-        fetch(CG_NTFY + '/', { method: 'POST', body: JSON.stringify({ topic, title: String(title || '').slice(0, 120), message: test ? String(message || '').slice(0, 400) : 'افتح البرنامج علشان تشوف التفاصيل', click: click || PUBLIC_WEB_URL, tags: ['bell'], priority: 4 }) }).catch(() => {});
+        fetch(CG_NTFY + '/', { method: 'POST', body: JSON.stringify({ topic, title: String(title || '').slice(0, 120), message: test ? String(message || '').slice(0, 400) : 'افتح البرنامج لرؤية التفاصيل', click: click || PUBLIC_WEB_URL, tags: ['bell'], priority: 4 }) }).catch(() => {});
     } catch (e) {}
 }
 function cgPushStaff(sid, title, message) { const s = staffById(sid); if (s && s.ntfy) cgPush(s.ntfy, title, message, STAFF_APP_URL); }
 function saPushMgr() { return ((SA.view || {}).push || {}).mgr || ''; }
 function cgSubLinks(topic) {
     return `<a class="cl-btn big gold" href="ntfy://ntfy.sh/${topic}">اشترك من تطبيق ntfy</a>
-        <a class="cl-btn big" href="${CG_NTFY}/${topic}" target="_blank" rel="noopener">لو الزرار اللي فوق مااشتغلش: افتح الصفحة دي</a>
-        <span class="cl-hint" style="margin:0">أو افتح تطبيق ntfy ← «+» ← اكتب الاسم ده: <b dir="ltr" style="user-select:all">${topic}</b></span>`;
+        <a class="cl-btn big" href="${CG_NTFY}/${topic}" target="_blank" rel="noopener">إذا لم يعمل الزر أعلاه: افتح هذه الصفحة</a>
+        <span class="cl-hint" style="margin:0">أو افتح تطبيق ntfy ← «+» ← اكتب هذا الاسم: <b dir="ltr" style="user-select:all">${topic}</b></span>`;
 }
-const CG_NTFY_STEPS = `<ol class="cl-steps"><li>نزّل تطبيق <b>ntfy</b> من Google Play أو App Store (مجاني).</li><li>افتحه مرة واحدة واسمحله بالإشعارات.</li><li>ارجع هنا ودوس «اشترك من تطبيق ntfy».</li><li>دوس «ابعت إشعار تجربة»، ولازم يوصلك حتى لو قفلت البرنامج.</li></ol>`;
+const CG_NTFY_STEPS = `<ol class="cl-steps"><li>نزّل تطبيق <b>ntfy</b> من Google Play أو App Store (مجاني).</li><li>افتحه مرة واحدة واسمحله بالإشعارات.</li><li>ارجع هنا ودوس «اشترك من تطبيق ntfy».</li><li>اضغط «إرسال إشعار تجربة»، ويجب أن يصلك حتى لو أغلقت البرنامج.</li></ol>`;
 function clPushCard() {
-    if (!cleanCfg.ntfyMgr) return `<div class="cl-rot"><b>إشعارات زي الواتساب</b><span class="cl-hint" style="margin:0">علشان توصلك إنت والموظفين إشعارات على الموبايل حتى والبرنامج مقفول (ملاحظة جديدة، مهمة، «تم الإصلاح»، طلب صرف…). بتشتغل من خلال تطبيق مجاني اسمه ntfy.</span>
+    if (!cleanCfg.ntfyMgr) return `<div class="cl-rot"><b>إشعارات فورية</b><span class="cl-hint" style="margin:0">لتصلك أنت والموظفين إشعارات على الهاتف حتى والبرنامج مغلق (ملاحظة جديدة، مهمة، «تم الإصلاح»، طلب صرف…). تعمل عن طريق تطبيق مجاني اسمه ntfy.</span>
         <button type="button" class="cl-btn gold" onclick="clPushEnable()">${mIco('bell-ring', 16)} شغّل الإشعارات</button></div>`;
-    return `<div class="cl-rot"><b>إشعارات زي الواتساب ✓</b><details${CL.pushOpen ? ' open' : ''} ontoggle="CL.pushOpen=this.open"><summary>إشعاراتي أنا (مدير المرافق)</summary>${CG_NTFY_STEPS}<div class="cl-col">${cgSubLinks(cleanCfg.ntfyMgr)}
-        <button type="button" class="cl-btn big" onclick="cgPush(cleanCfg.ntfyMgr,'تجربة إشعارات إدارة المرافق','لو شايف ده يبقى الإشعارات شغالة ✓'); showToast('اتبعت إشعار التجربة','success');">ابعت إشعار تجربة</button></div></details>
-        <span class="cl-hint" style="margin:0">الموظفين: كل واحد يفتح تطبيقه ← «تقييمي» ← «إشعارات زي الواتساب» ويعمل نفس الخطوات. أو ابعتله رسالة الخطوات:</span>
+    return `<div class="cl-rot"><b>إشعارات فورية ✓</b><details${CL.pushOpen ? ' open' : ''} ontoggle="CL.pushOpen=this.open"><summary>إشعاراتي أنا (مدير المرافق)</summary>${CG_NTFY_STEPS}<div class="cl-col">${cgSubLinks(cleanCfg.ntfyMgr)}
+        <button type="button" class="cl-btn big" onclick="cgPush(cleanCfg.ntfyMgr,'تجربة إشعارات إدارة المرافق','إذا ظهر لك هذا فالإشعارات تعمل ✓'); showToast('تم إرسال إشعار التجربة','success');">إرسال إشعار تجربة</button></div></details>
+        <span class="cl-hint" style="margin:0">الموظفون: يفتح كل موظف تطبيقه ← «تقييمي» ← «إشعارات فورية» ويتبع الخطوات نفسها. أو أرسل له رسالة الخطوات:</span>
         <div>${buffetStaff.map(s => `<button type="button" class="cl-tg" onclick="clPushSendSteps('${s.id}')">${clE(s.name)}</button>`).join('')}</div></div>`;
 }
 function clPushEnable() {
@@ -16819,7 +16819,7 @@ function clPushEnable() {
 function clPushSendSteps(id) {
     const s = staffById(id); if (!s) return;
     if (!s.ntfy) { s.ntfy = cgTopicNew(); staffSave(); }
-    const msg = `علشان توصلك إشعارات البوفيه زي الواتساب:\n1. نزّل تطبيق ntfy من Google Play أو App Store.\n2. افتحه واسمحله بالإشعارات.\n3. افتح الرابط ده واشترك:\nhttps://ntfy.sh/${s.ntfy}\n(أو من تطبيق ntfy دوس + واكتب: ${s.ntfy})`;
+    const msg = `لتصلك إشعارات البوفيه فوراً:\n1. نزّل تطبيق ntfy من Google Play أو App Store.\n2. افتحه واسمح له بالإشعارات.\n3. افتح هذا الرابط واشترك:\nhttps://ntfy.sh/${s.ntfy}\n(أو من تطبيق ntfy اضغط + واكتب: ${s.ntfy})`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 }
 // staff phone: the same steps inside «تقييمي»
@@ -16827,8 +16827,8 @@ function saPushCard() {
     const me = ((SA.view || {}).push || {}).me;
     if (!me) return '';
     let done = false; try { done = localStorage.getItem('buffet_v9_ntfy_ok') === me; } catch (e) {}
-    return `<details class="sa-card sa-push"${done ? '' : ' open'}><summary>${saIco('bell')} إشعارات زي الواتساب${done ? ' ✓' : ''}</summary>
-        <p class="sa-sm">علشان توصلك ملاحظات مدير المرافق والمهام حتى والتطبيق مقفول.</p>${CG_NTFY_STEPS}<div class="cl-col">${cgSubLinks(me)}
-        <button type="button" class="sa-btn wide" onclick="cgPush('${me}','تجربة إشعارات البوفيه','لو شايف ده يبقى الإشعارات شغالة ✓', STAFF_APP_URL)">ابعت إشعار تجربة</button>
+    return `<details class="sa-card sa-push"${done ? '' : ' open'}><summary>${saIco('bell')} إشعارات فورية${done ? ' ✓' : ''}</summary>
+        <p class="sa-sm">لتصلك ملاحظات مدير المرافق والمهام حتى والتطبيق مغلق.</p>${CG_NTFY_STEPS}<div class="cl-col">${cgSubLinks(me)}
+        <button type="button" class="sa-btn wide" onclick="cgPush('${me}','تجربة إشعارات البوفيه','إذا ظهر لك هذا فالإشعارات تعمل ✓', STAFF_APP_URL)">إرسال إشعار تجربة</button>
         <button type="button" class="sa-btn ok wide" onclick="try{localStorage.setItem('buffet_v9_ntfy_ok','${me}')}catch(e){} saRender();">وصلني ✓</button></div></details>`;
 }

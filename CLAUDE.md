@@ -9,6 +9,8 @@ Full handover (latest status, how things are stored, how to test safely): `PROJE
   - It lives in the General folder, and it does **not** update by itself.
   - After every change to the program, regenerate it and send it to them to save in General, replacing the old file.
 
+- **Program text (since 2 Dec 2026):** everything the program shows is in simple Modern Standard Arabic (فصحى بسيطة), short and clear. Write any new text that way, not in Egyptian dialect. (Chat replies to the facilities manager stay in Egyptian Arabic.)
+
 ## What it is
 A single-page app with no build tooling: `index.html` + `style.css` + `app.js` (about 7.5k lines, Arabic/English).
 Data lives in browser `localStorage` (`buffet_v9_*` keys). After login it also syncs to Firebase Firestore (`initCloudSync` / `syncToCloud` in app.js).

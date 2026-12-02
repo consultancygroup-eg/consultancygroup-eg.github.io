@@ -46,7 +46,7 @@
             });
         }
         var ctl = window.AbortController ? new AbortController() : null;
-        setTimeout(function () { var m = document.getElementById('cg-live-msg'); if (!done && m) m.textContent = 'النت بطيء… لسه بيحمّل آخر نسخة'; }, 6000);
+        setTimeout(function () { var m = document.getElementById('cg-live-msg'); if (!done && m) m.textContent = 'الإنترنت بطيء… ما زال يحمّل آخر نسخة'; }, 6000);
         setTimeout(function () { if (!done && ctl) ctl.abort(); useSaved(); }, 25000);
         fetch('https://consultancygroup-eg.github.io/ConsultancyGroup_Web.html?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
@@ -151,9 +151,9 @@
             <div style="font-size:1rem; font-weight:800; color:#d9aa28; margin-bottom:0.35rem; background:rgba(217, 170, 40, 0.14); border:1px solid rgba(217, 170, 40, 0.35); display:inline-block; padding:0.25rem 1.1rem; border-radius:999px;">إدارة المرافق</div>
             <p style="font-size:0.82rem; color:#a8a396; margin-bottom:1.4rem;">منظومة إدارة المرافق والأصول — منطقة محمية 🔒</p>
             <div style="display:flex; flex-direction:column; gap:0.85rem;">
-                <input type="email" id="lock-email-input" placeholder="الإيميل" autocomplete="username" inputmode="email" onkeydown="if(event.key==='Enter'){document.getElementById('lock-password-input').focus();}" style="padding:0.8rem 1rem; border-radius:10px; border:1px solid rgba(255,255,255,0.18); background:rgba(31, 29, 25, 0.85); color:#fff; font-size:1rem; text-align:center; direction:ltr; outline:none; width:100%; box-sizing:border-box;">
+                <input type="email" id="lock-email-input" placeholder="البريد الإلكتروني" autocomplete="username" inputmode="email" onkeydown="if(event.key==='Enter'){document.getElementById('lock-password-input').focus();}" style="padding:0.8rem 1rem; border-radius:10px; border:1px solid rgba(255,255,255,0.18); background:rgba(31, 29, 25, 0.85); color:#fff; font-size:1rem; text-align:center; direction:ltr; outline:none; width:100%; box-sizing:border-box;">
                 <div style="position:relative; width:100%;">
-                    <input type="password" id="lock-password-input" placeholder="الباسورد" autocomplete="current-password" onkeydown="if(event.key==='Enter'){handleUnlockSubmit();}" style="padding:0.8rem 2.8rem 0.8rem 1rem; border-radius:10px; border:1px solid rgba(255,255,255,0.18); background:rgba(31, 29, 25, 0.85); color:#fff; font-size:1rem; text-align:center; direction:ltr; outline:none; width:100%; box-sizing:border-box;">
+                    <input type="password" id="lock-password-input" placeholder="كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter'){handleUnlockSubmit();}" style="padding:0.8rem 2.8rem 0.8rem 1rem; border-radius:10px; border:1px solid rgba(255,255,255,0.18); background:rgba(31, 29, 25, 0.85); color:#fff; font-size:1rem; text-align:center; direction:ltr; outline:none; width:100%; box-sizing:border-box;">
                     <button type="button" onclick="toggleLockPasswordVisibility()" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:#a8a396; cursor:pointer; font-size:1.15rem; padding:4px;" title="إظهار / إخفاء كلمة المرور">👁️</button>
                 </div>
                 <div id="lock-error-msg" style="display:none; color:#f6e7bc; font-size:0.82rem; font-weight:700; line-height:1.4;">❌ كلمة المرور غير صحيحة، حاول مرة أخرى</div>
@@ -276,7 +276,7 @@
         <button type="button" class="m-hbtn" aria-label="طلبات الصرف" onclick="enterPortalSection('buffet'); switchTab('m-req')"><i data-lucide="bell"></i><b id="m-head-bell-n" hidden>0</b></button>
     </header>
     <div id="m-actbar" class="m-only no-print" hidden></div>
-    <nav id="m-nav" class="m-only no-print" aria-label="القايمة"></nav>
+    <nav id="m-nav" class="m-only no-print" aria-label="القائمة"></nav>
     <div id="m-sheet" class="no-print"><div class="m-sheet-bg" onclick="mSheetClose()"></div><div id="m-sheet-box" class="m-sheet-box" role="dialog"></div></div>
 
     <div class="app-container">
@@ -508,7 +508,7 @@
 
                 <div class="header-actions" style="display:flex; align-items:center; flex-wrap:nowrap; gap:0.42rem;">
                     <!-- Buffet staff requests waiting for approval (shown only when there are some) -->
-                    <button id="staff-req-bell" type="button" onclick="switchTab('staff')" class="action-icon-btn staff-req-bell" hidden title="طلبات صرف مستنية موافقتك">
+                    <button id="staff-req-bell" type="button" onclick="switchTab('staff')" class="action-icon-btn staff-req-bell" hidden title="طلبات صرف تنتظر موافقتك">
                         <i data-lucide="bell-ring" style="width:15px;height:15px;"></i>
                         <b id="staff-req-bell-count">0</b>
                     </button>
@@ -975,7 +975,7 @@
                             <div class="floors-compare-head">
                                 <div>
                                     <h3>مقارنة الشهور</h3>
-                                    <span>اختار الشهور اللي عايز تقارن بينها (الشهر = الدورة من يوم بدايتها)</span>
+                                    <span>اختر الشهور التي تريد المقارنة بينها (الشهر = الدورة من يوم بدايتها)</span>
                                 </div>
                                 <div class="cg-toolbar">
                                     <select id="floors-compare-floor" class="cg-f" onchange="setCompareFloor(this.value)">
@@ -994,7 +994,7 @@
                             <div class="table-responsive">
                                 <table id="floors-compare-table" class="data-table floors-compare-table"></table>
                             </div>
-                            <div class="cg-edit-hint">السعر الرمادي معناه إن الشهر ده مالوش سعر متسجل، فاتاخد آخر سعر قبله. الأسعار بتتسجل لوحدها لما تكتب السعر في "أمر شراء للمورد"، أو من زرار "أسعار الشراء لكل شهر".</div>
+                            <div class="cg-edit-hint">السعر الرمادي يعني أن هذا الشهر ليس له سعر مسجل، فاستُخدم آخر سعر قبله. تُسجّل الأسعار تلقائياً عند كتابة السعر في "أمر شراء للمورد"، أو من زر "أسعار الشراء لكل شهر".</div>
                         </div>
 
                         <div class="table-responsive">
@@ -1156,7 +1156,7 @@
                                 <i data-lucide="scale" style="color: var(--primary);"></i>
                                 <div>
                                     <h2>مقارنة المتعاقد عليه بالاحتياج الفعلي</h2>
-                                    <span style="font-size: 0.78rem; color: var(--text-muted);">بيوضح للشركة إن الاستهلاك مش عالي، وإن الكميات المتعاقد عليها أصلاً أقل من احتياج الشغل. كل الأرقام اللي في المربعات تقدر تعدّلها.</span>
+                                    <span style="font-size: 0.78rem; color: var(--text-muted);">يوضّح للشركة أن الاستهلاك ليس مرتفعاً، وأن الكميات المتعاقد عليها أقل من احتياج العمل. يمكنك تعديل كل الأرقام الموجودة في المربعات.</span>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
@@ -1180,10 +1180,10 @@
                                         <th style="text-align: center;">الوحدة</th>
                                         <th>طريقة الحساب</th>
                                         <th style="text-align: center; background: var(--primary-light); color: var(--primary);">المفترض في الشهر</th>
-                                        <th style="text-align: center;">الدورة اللي فاتت</th>
+                                        <th style="text-align: center;">الدورة السابقة</th>
                                         <th style="text-align: center;">المتعاقد عليه (الحالية)</th>
                                         <th style="text-align: center;">الفرق</th>
-                                        <th style="text-align: center;">المتعاقد بيغطي</th>
+                                        <th style="text-align: center;">المتعاقد عليه يغطي</th>
                                         <th style="text-align: center;">سعر الوحدة</th>
                                         <th style="text-align: center;">تكلفة الناقص</th>
                                         <th>ملاحظات</th>
@@ -1209,7 +1209,7 @@
                                 <i data-lucide="bell-ring" style="color: var(--primary);"></i>
                                 <div>
                                     <h2>طلبات الصرف من الموبايل</h2>
-                                    <span style="font-size: 0.78rem; color: var(--text-muted);">الطلب مابيتسجّلش غير لما تضغط «موافق»، وساعتها بيترحّل على الدور ويتخصم من المخزن.</span>
+                                    <span style="font-size: 0.78rem; color: var(--text-muted);">لا يُسجّل الطلب إلا بعد الضغط على «موافق»، وعندها يُرحّل على الدور ويُخصم من المخزن.</span>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-secondary admin-only" onclick="cgPhotosOpen()">📷 صور الأصناف</button>
@@ -1223,12 +1223,12 @@
                                 <i data-lucide="users" style="color: var(--primary);"></i>
                                 <div>
                                     <h2>موظفين البوفيه وأماكنهم</h2>
-                                    <span style="font-size: 0.78rem; color: var(--text-muted);">لما الأماكن تتبدّل، غيّر دور الموظف من القايمة جنبه. لو حد أجازة اضغط «إجازة» واختار مين مكانه: البديل بيفضل في دوره، وبيقدر يصرف للدورين. الصرف اللي اتسجّل قبل كده بيفضل على الدور القديم.</span>
+                                    <span style="font-size: 0.78rem; color: var(--text-muted);">عند تغيّر الأماكن، غيّر دور الموظف من القائمة بجانبه. إذا كان أحد في إجازة اضغط «إجازة» واختر من يحل مكانه: يبقى البديل في دوره، ويستطيع الصرف للدورين. الصرف المسجّل سابقاً يبقى على الدور القديم.</span>
                                 </div>
                             </div>
                         </div>
                         <div class="staff-share admin-only">
-                            <div><b>رابط التطبيق للموظفين</b><span>رابط واحد للكل. الموظف يفتحه ويكتب اسمه، وإنت توافق عليه من «طلبات الصرف». أو استخدم زرار QR جنب اسم كل موظف تحت.</span>
+                            <div><b>رابط التطبيق للموظفين</b><span>رابط واحد للجميع. يفتحه الموظف ويكتب اسمه، وتوافق عليه من «طلبات الصرف». أو استخدم زر QR بجانب اسم كل موظف بالأسفل.</span>
                                 <code>consultancygroup-eg.github.io/staff/</code></div>
                             <div class="staff-share-btns">
                                 <button type="button" class="btn btn-primary btn-sm" onclick="cgQrShow('تطبيق البوفيه', STAFF_APP_URL)">QR</button>
@@ -1415,7 +1415,7 @@
                                 <i data-lucide="building-2" style="color: var(--primary);"></i>
                                 <div>
                                     <h2>تحليل الطوابق بالأقسام</h2>
-                                    <span style="font-size: 0.78rem; color: var(--text-muted);">كل دور وأقسامه: عدد المكاتب، والمكاتب فيها إيه، والموجود فعلاً، والناقص اللي محتاج يتشترى. دوس على أي قسم للتعديل.</span>
+                                    <span style="font-size: 0.78rem; color: var(--text-muted);">كل دور وأقسامه: عدد المكاتب، ومحتوى المكاتب، والموجود فعلاً، والناقص الذي يجب شراؤه. اضغط على أي قسم للتعديل.</span>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
@@ -1578,7 +1578,7 @@
                                 <i data-lucide="zap" style="color: var(--primary);"></i>
                                 <div>
                                     <h2>شحن عدادات الكهرباء</h2>
-                                    <span style="font-size: 0.78rem; color: var(--text-muted);">حساب فقط، مالوش علاقة بالعهدة. اكتب رصيد الكارت الحالي لكل عداد، والبرنامج يحسب تشحن بكام علشان يوصل للإجمالي المطلوب.</span>
+                                    <span style="font-size: 0.78rem; color: var(--text-muted);">للحساب فقط، ولا علاقة له بالعهدة. اكتب رصيد الكارت الحالي لكل عداد، ويحسب البرنامج مبلغ الشحن للوصول للإجمالي المطلوب.</span>
                                 </div>
                             </div>
                             <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
@@ -1594,7 +1594,7 @@
                                 <label class="elec-field">تاريخ الشحن<input type="date" id="elec-date" class="form-control" onchange="onElecSettingChange()"></label>
                                 <label class="elec-field">الإجمالي المطلوب لكل عداد<input type="number" id="elec-target" class="form-control" min="0" step="1" oninput="onElecSettingChange()"></label>
                                 <label class="elec-field">نسبة تحصيل الفيزا %<input type="number" id="elec-fee-pct" class="form-control" min="0" step="0.1" oninput="onElecSettingChange()"></label>
-                                <label class="elec-field">أو مبلغ الرسوم الفعلي<input type="number" id="elec-fee-fixed" class="form-control" min="0" step="0.01" placeholder="فاضي = بالنسبة" oninput="onElecSettingChange()"></label>
+                                <label class="elec-field">أو مبلغ الرسوم الفعلي<input type="number" id="elec-fee-fixed" class="form-control" min="0" step="0.01" placeholder="فارغ = حسب النسبة" oninput="onElecSettingChange()"></label>
                             </div>
                             <div class="table-responsive">
                                 <table class="data-table cg-sheet elec-table">
@@ -1603,9 +1603,9 @@
                                         <th>الدور</th>
                                         <th style="text-align:center;">رقم العداد</th>
                                         <th style="text-align:center;">رصيد الكارت الحالي</th>
-                                        <th style="text-align:center;">الرصيد الجديد<br><small>(اشحن بكام)</small></th>
+                                        <th style="text-align:center;">الرصيد الجديد<br><small>(مبلغ الشحن)</small></th>
                                         <th style="text-align:center;">إجمالي الرصيد بالعداد</th>
-                                        <th style="text-align:center;">المديونية<br><small>(الشهر ده)</small></th>
+                                        <th style="text-align:center;">المديونية<br><small>(هذا الشهر)</small></th>
                                         <th class="admin-only"></th>
                                     </tr></thead>
                                     <tbody id="elec-tbody"></tbody>
@@ -1613,7 +1613,7 @@
                             </div>
                             <div class="admin-only"><button type="button" class="btn btn-secondary btn-sm" onclick="addElecMeter()">+ عداد</button></div>
                             <div id="elec-summary" class="elec-summary"></div>
-                            <div class="cg-edit-hint">"الرصيد الجديد" بيتحسب لوحده = الإجمالي المطلوب − الرصيد الحالي. لو شحنت مبلغ مختلف اكتبه بإيدك (بيظهر بخط مائل)، وزرار ↺ يرجعه للحساب. المديونية بتتكتب كل شحنة، وسيبها 0 لما تخلص.</div>
+                            <div class="cg-edit-hint">"الرصيد الجديد" يُحسب تلقائياً = الإجمالي المطلوب − الرصيد الحالي. إن شحنت مبلغاً مختلفاً فاكتبه يدوياً (يظهر بخط مائل)، وزر ↺ يعيده للحساب. تُكتب المديونية مع كل شحنة، واتركها 0 عند السداد.</div>
                         </div>
                     </div>
                     <div class="card">
@@ -2065,7 +2065,7 @@
 
                 <div id="role-pin-group" class="form-group" style="display: none; background: rgba(217, 170, 40, 0.08); padding: 0.85rem; border-radius: 8px; border: 1px dashed var(--primary);">
                     <label class="form-label" style="font-weight: 800; color: var(--primary);">رمز المرور:</label>
-                    <input type="password" id="role-pin-input" class="form-control" placeholder="باسورد حسابك" style=" font-size: 1.1rem; text-align: center;">
+                    <input type="password" id="role-pin-input" class="form-control" placeholder="كلمة مرور حسابك" style=" font-size: 1.1rem; text-align: center;">
                     
                 </div>
             </div>
@@ -2134,7 +2134,7 @@
                                 <th>اسم الصنف</th>
                                 <th style="text-align: center;">الوحدة</th>
                                 <th style="text-align: center;">المتعاقد عليه</th>
-                                <th style="text-align: center;">مرحّل من اللي قبلها</th>
+                                <th style="text-align: center;">مُرحّل من الدورة السابقة</th>
                                 <th style="text-align: center;">توريد الدورة</th>
                                 <th style="text-align: center;">بدأت بـ</th>
                                 <th style="text-align: center;">المنصرف</th>
@@ -2214,7 +2214,7 @@
             </div>
             <div class="modal-content-area">
                 <p style="font-size: 0.9rem; color: var(--text-muted);">
-                    حدد اليوم المعتاد في الشهر الذي تبدأ منه الدورة (مثال: يوم 19 يعني أن الدورة تبدأ من 19 الشهر وتنتهي يوم 18 من الشهر التالي):
+                    حدد اليوم المعتاد في الشهر الذي تبدأ منه الدورة (مثال: يوم 19 يعني أن الدورة تبدأ يوم 19 من الشهر وتنتهي يوم 18 من الشهر التالي):
                 </p>
                 <div class="form-group">
                     <label class="form-label">يوم بداية الدورة (1 - 28):</label>
@@ -2226,7 +2226,7 @@
 
                 <div class="cycle-edit-section">
                     <h4>قفل الدورة وبدء دورة جديدة</h4>
-                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.5rem;">الدورة الشغالة بتتقفل اليوم اللي قبله، والمتبقي بس هو اللي بيترحّل للدورة الجديدة.</p>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.5rem;">تُغلق الدورة الحالية في اليوم السابق، ويُرحّل المتبقي فقط إلى الدورة الجديدة.</p>
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                         <label class="form-label" style="margin: 0;">الدورة الجديدة تبدأ من يوم:</label>
                         <input type="date" id="cycle-new-start" class="form-control" style="max-width: 180px;">
@@ -2240,7 +2240,7 @@
                     <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                         <label class="form-label" style="margin: 0;">من يوم</label>
                         <input type="date" id="cycle-edit-from" class="form-control" style="max-width: 170px;">
-                        <label class="form-label" style="margin: 0;">لحد يوم</label>
+                        <label class="form-label" style="margin: 0;">حتى يوم</label>
                         <input type="date" id="cycle-edit-to" class="form-control" style="max-width: 170px;">
                         <button onclick="saveCycleRange()" class="btn btn-primary btn-sm">حفظ بداية ونهاية الدورة</button>
                     </div>
@@ -2681,7 +2681,7 @@
                         <label>تاريخ أول دفعة
                             <input type="date" id="sup-po-inst-first" class="form-control">
                         </label>
-                        <label>كل كام شهر
+                        <label>كل كم شهر
                             <input type="number" id="sup-po-inst-every" class="form-control" min="1" value="3">
                         </label>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="generateSupPoInstallments()">توزيع الدفعات</button>
@@ -2726,7 +2726,7 @@
                 </div>
                 <div class="cg-edit-section">العدد المتواجد بالفعل في كل دور</div>
                 <div class="cg-edit-floors" id="ef-floors"></div>
-                <div class="cg-edit-section">فين في <span id="ef-alloc-floor"></span>؟ (توزيع العدد على الأقسام والبوفيه)</div>
+                <div class="cg-edit-section">أين في <span id="ef-alloc-floor"></span>؟ (توزيع العدد على الأقسام والبوفيه)</div>
                 <div id="ef-alloc" class="ef-alloc"></div>
                 <div class="cg-edit-grid" style="margin-top: 0.9rem;">
                     <label>تاريخ الشراء
@@ -2941,7 +2941,7 @@
                 </div>
                 <div class="table-responsive">
                     <table class="data-table dept-items-table">
-                        <thead><tr><th>الغرض</th><th style="text-align:center;">العدد المطلوب</th><th style="text-align:center;">الموجود فعلاً</th><th style="text-align:center;">محتاج شراء</th><th></th></tr></thead>
+                        <thead><tr><th>الغرض</th><th style="text-align:center;">العدد المطلوب</th><th style="text-align:center;">الموجود فعلاً</th><th style="text-align:center;">مطلوب شراؤه</th><th></th></tr></thead>
                         <tbody id="dept-items-body"></tbody>
                     </table>
                 </div>
@@ -2950,7 +2950,7 @@
                     <option value="كرسي ضيوف"></option><option value="لوكر"></option><option value="ترابيزة أمام المكتب"></option><option value="ترابيزة اجتماعات"></option><option value="ترابيزة اجتماعات مدورة"></option>
                     <option value="وحدة أدراج"></option><option value="دولاب ملفات"></option><option value="مكتبة"></option><option value="كنبة"></option>
                 </datalist>
-                <div class="cg-edit-hint">اكتب "العدد المطلوب" لكل غرض في القسم (مثلاً: مكاتب 5، كراسي 3، لوكر 2، ترابيزة اجتماعات مدورة 1). زرارين "مكتب موظف" و"مكتب مدير" بيحطوا عدد مبدئي حسب عدد المكاتب، وتقدر تغيّره، وزرار ↺ يرجّعه. الغرض اللي مش موجود امسحه بـ ✖. "الموجود فعلاً" سيبه فاضي لو لسه ماتعدّش، ولو أقل من المطلوب البرنامج بيحسب كام محتاج يتشترى.</div>
+                <div class="cg-edit-hint">اكتب "العدد المطلوب" لكل غرض في القسم (مثلاً: مكاتب 5، كراسي 3، لوكر 2، ترابيزة اجتماعات مدورة 1). زرارين "مكتب موظف" و"مكتب مدير" يُوضع عدد مبدئي حسب عدد المكاتب، ويمكنك تغييره، وزر ↺ يعيده. احذف الغرض غير الموجود بـ ✖. "الموجود فعلاً" اتركه فارغاً إن لم يُعدّ بعد، وإن كان أقل من المطلوب يحسب البرنامج الكمية التي يجب شراؤها.</div>
             </div>
             <div class="modal-footer">
                 <button id="dept-delete-btn" onclick="deleteDept()" class="btn btn-danger-outline" style="margin-inline-end:auto;">حذف القسم</button>
@@ -2974,7 +2974,7 @@
                 <label class="cg-edit-grid" style="grid-template-columns: 1fr;"><span style="font-weight:700; font-size:0.85rem;">الشهر</span>
                     <select id="mp-month" class="form-control" onchange="renderMonthPricesRows()"></select>
                 </label>
-                <div class="cg-edit-hint">اكتب سعر الوحدة لكل صنف في الشهر ده. الخانة الفاضية بتاخد آخر سعر قبلها (المكتوب بالرمادي).</div>
+                <div class="cg-edit-hint">اكتب سعر الوحدة لكل صنف في هذا الشهر. الخانة الفارغة تأخذ آخر سعر قبلها (المكتوب بالرمادي).</div>
                 <div id="mp-rows" class="mp-rows"></div>
             </div>
             <div class="modal-footer">
