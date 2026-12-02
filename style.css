@@ -3243,6 +3243,7 @@ html:has(body.staff-mode), body.staff-mode { height: auto !important; min-height
 .sa-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); }
 .sa-note { font-size: 0.82rem; color: var(--text-muted); text-align: center; margin: 4px 0 0; }
 .sa-toast.no { background: var(--danger-light); color: var(--danger); }
+.sa-toast.ok { background: var(--success-light); color: var(--success); }
 
 /* Quick issue: the chosen floor's staff as buttons under «اسم المستلم» */
 .issue-floor-staff { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }

@@ -12897,7 +12897,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-01 · 7';
+const APP_BUILD = '2026-12-02 · 1';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -13691,11 +13691,20 @@ function saCloudListen(code) {
             SA.mine = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
             const box = saOutbox(); const sent = new Set(SA.mine.map(r => r.id));
             if (box.some(r => sent.has(r.id))) saSetOutbox(box.filter(r => !sent.has(r.id)));
+            saMsgFollow();
             saRender(true);
         }, err => console.warn('staff requests:', err));
     } catch (e) { console.warn('staff app cloud:', e); }
     if (SA.view && SA.view.staffId) saClStart();
     saFlush(); saClFlush();
+}
+// the note under «إرسال» follows the request it talks about: approved / rejected on the computer → it says so
+function saMsgFollow() {
+    const m = SA.msg; if (!m || !m.reqId || !Array.isArray(SA.mine)) return;
+    const r = SA.mine.find(x => x.id === m.reqId); if (!r) return;
+    if (r.status === 'approved') SA.msg = { kind: 'ok', text: r.edited ? 'مدير المرافق وافق على طلبك بعد ما عدّل فيه، واتسجّل ✓ (التفاصيل في «طلباتي»)' : 'مدير المرافق وافق على طلبك واتسجّل ✓' };
+    else if (r.status === 'rejected') SA.msg = { kind: 'no', text: 'مدير المرافق رفض الطلب ده. التفاصيل في «طلباتي».' };
+    else if (m.kind !== 'wait' || m.text !== 'اتبعت. مستني موافقة مدير المرافق.') SA.msg = { kind: 'wait', reqId: m.reqId, text: 'اتبعت. مستني موافقة مدير المرافق.' };
 }
 let saFlushing = false;
 function saFlush() {
@@ -13715,7 +13724,8 @@ function saFlush() {
         if (done.size) {
             box.filter(r => done.has(r.id)).forEach(r => cgPush(saPushMgr(), 'طلب صرف جديد', `${r.staffName || ''} (${r.floor || ''}) ${(r.items || []).length ? `طالب ${(r.items || []).length} صنف` : 'بعت رسالة صوتية'}${r.voice && (r.items || []).length ? ' ومعاه رسالة صوتية' : ''}`, PUBLIC_WEB_URL));
             saSetOutbox(saOutbox().filter(r => !done.has(r.id)));
-            if (SA.msg && SA.msg.kind === 'queued') SA.msg = { kind: 'wait', text: 'اتبعت. مستني موافقة مدير المرافق.' };
+            if (SA.msg && (SA.msg.kind === 'queued' || SA.msg.kind === 'wait') && done.has(SA.msg.reqId)) SA.msg = { kind: 'wait', reqId: SA.msg.reqId, text: 'اتبعت. مستني موافقة مدير المرافق.' };
+            saMsgFollow();
         }
     }).finally(() => { saFlushing = false; saRender(true); });
 }
@@ -13753,8 +13763,8 @@ async function saSend() {
     saSetOutbox(saOutbox().concat([r]));
     SA.qty = {};
     svClear(); SV.result = null;
-    SA.msg = navigator.onLine ? { kind: 'wait', text: 'بيتبعت لمدير المرافق…' } : { kind: 'queued', text: 'اتحفظ على الموبايل. هيتبعت لمدير المرافق لوحده أول ما النت يرجع.' };
-    if (navigator.onLine) setTimeout(() => { if (saOutbox().some(x => x.id === r.id)) { SA.msg = { kind: 'queued', text: 'اتحفظ على الموبايل. هيتبعت لوحده أول ما النت يشتغل كويس.' }; saRender(true); } }, 10000);
+    SA.msg = navigator.onLine ? { kind: 'wait', reqId: r.id, text: 'بيتبعت لمدير المرافق…' } : { kind: 'queued', reqId: r.id, text: 'اتحفظ على الموبايل. هيتبعت لمدير المرافق لوحده أول ما النت يرجع.' };
+    if (navigator.onLine) setTimeout(() => { if (saOutbox().some(x => x.id === r.id) && SA.msg && SA.msg.reqId === r.id) { SA.msg = { kind: 'queued', reqId: r.id, text: 'اتحفظ على الموبايل. هيتبعت لوحده أول ما النت يشتغل كويس.' }; saRender(true); } }, 10000);
     saRender();
     saFlush();
 }
