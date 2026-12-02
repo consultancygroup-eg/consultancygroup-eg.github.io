@@ -24,7 +24,10 @@ const OBF = {
 };
 const obf = code => JavaScriptObfuscator.obfuscate(code, OBF).getObfuscatedCode();
 
-const appSrc = rd('app.js'), cssSrc = rd('style.css');
+const cssSrc = rd('style.css');
+// «مش واصلك آخر تحديث»: stamp the build time into the program, and publish it in version.json for the check
+const buildT = Date.now();
+const appSrc = rd('app.js').replace("'__CG_BUILD_T__'", "'" + buildT + "'");
 const build = (appSrc.match(/const APP_BUILD = '([^']+)'/) || [, ''])[1];
 import crypto from 'crypto';
 // the staff page's version = APP_BUILD + a hash of the sources, so every change gets a new one even when
@@ -32,6 +35,7 @@ import crypto from 'crypto';
 const srcHash = crypto.createHash('sha1').update(appSrc).update(cssSrc).digest('hex').slice(0, 8);
 const v = encodeURIComponent(build.replace(/\s/g, '')) + '-' + srcHash;
 
+fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({ t: buildT, build }) + '\n');
 // ---------- whole program ----------
 wr('app.min.js', obf(appSrc));
 const cssMin = new CleanCSS({ level: 1 }).minify(cssSrc).styles;

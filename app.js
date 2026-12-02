@@ -13120,7 +13120,9 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 6';
+const APP_BUILD = '2026-12-02 · 7';
+// filled in by tools/build.mjs: when this copy was built (ms) and a hash of its sources; version.json on the live site holds the newest
+const APP_BUILD_T = Number('__CG_BUILD_T__') || 0;
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
@@ -15666,6 +15668,73 @@ function mPrintNow() {
     setTimeout(() => { document.title = prev; }, 500);
 }
 function mPrintClose() { const ov = document.getElementById('m-print'); if (ov) ov.classList.remove('open'); }
+
+// ---------- «مش واصلك آخر تحديث» (2 Dec 2026) ----------
+// Every copy compares itself with version.json on the live site (at start, when it comes back to the front, and
+// every 15 minutes). When it is older, or it can't check, a bar says so, says why, and offers to update.
+const CG_LIVE_ROOT = 'https://consultancygroup-eg.github.io/';
+let cgStaleLast = 0;
+function cgStaleWhy(liveT) {
+    const file = location.protocol === 'file:';
+    const fromFolder = /[?&]local=/.test(location.search);
+    const openMin = (performance.now ? performance.now() : 0) / 60000;
+    if (liveT && liveT > APP_BUILD_T && openMin > 3 && Date.now() - liveT < openMin * 60000) return 'اتنزل تحديث جديد بعد ما فتحت البرنامج.';
+    if (file && fromFolder) return 'النت كان بطيء أو مقطوع وقت فتح البرنامج، فاتفتحت النسخة القديمة المحفوظة في فولدر البرنامج على الكمبيوتر.';
+    if (file) return 'النت كان بطيء وقت فتح البرنامج، فاتفتحت آخر نسخة كانت محفوظة على الكمبيوتر.';
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) return 'الجهاز فتح النسخة المحفوظة عليه علشان النت كان بطيء.';
+    return 'المتصفح فتح نسخة قديمة محفوظة عنده.';
+}
+function cgStaleFmt(t) { try { return new Date(t).toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+function cgStaleBar(kind, title, why, liveT) {
+    const key = kind + ':' + (liveT || '');
+    try { if (sessionStorage.getItem('cg_stale_hide') === key) return; } catch (e) {}
+    let bar = document.getElementById('cg-stale-bar');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'cg-stale-bar'; bar.className = 'no-print'; bar.setAttribute('role', 'alert'); document.body.appendChild(bar); }
+    bar.className = 'no-print ' + kind;
+    const vers = `النسخة اللي عندك: ${cgStaleFmt(APP_BUILD_T)}${liveT ? ' · آخر نسخة: ' + cgStaleFmt(liveT) : ''}`;
+    bar.innerHTML = `<div class="cg-sb-t"><b>${title}</b><span><b>السبب:</b> ${why}</span><small>${vers}</small></div>
+        <div class="cg-sb-a">${kind === 'old' ? '<button type="button" class="cg-sb-go" onclick="cgStaleUpdate()">حدّث دلوقتي</button>' : '<button type="button" class="cg-sb-go" onclick="cgStaleCheck(true)">جرّب تاني</button>'}
+        <button type="button" class="cg-sb-x" title="إخفاء" onclick="try{sessionStorage.setItem('cg_stale_hide','${key}')}catch(e){}; this.closest('#cg-stale-bar').remove();">✖</button></div>`;
+}
+function cgStaleUpdate() {
+    const bar = document.getElementById('cg-stale-bar'); if (bar) bar.querySelector('.cg-sb-t span').innerHTML = '⏳ بيحدّث…';
+    try { sessionStorage.setItem('cg_stale_tried', String(APP_BUILD_T)); } catch (e) {}
+    if (location.protocol === 'file:') { location.href = location.href.split('#')[0].split('?')[0]; return; } // the desktop loader fetches the live copy
+    Promise.all([location.pathname, 'app.min.js', 'style.min.css'].map(u => fetch(u, { cache: 'reload' }).catch(() => {})))
+        .then(() => location.reload());
+}
+function cgStaleCheck(force) {
+    if (!APP_BUILD_T || document.body.classList.contains('staff-mode')) return;
+    const now = Date.now();
+    if (!force && now - cgStaleLast < 5 * 60000) return;
+    cgStaleLast = now;
+    fetch(CG_LIVE_ROOT + 'version.json?t=' + now, { cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(v => {
+            const liveT = Number(v && v.t) || 0;
+            if (liveT > APP_BUILD_T) {
+                let tried = ''; try { tried = sessionStorage.getItem('cg_stale_tried'); } catch (e) {}
+                const why = tried === String(APP_BUILD_T)
+                    ? 'جرّبت تحدّث ومانفعش، غالباً النت بطيء. اقفل البرنامج خالص وافتحه تاني وإنت على نت كويس.'
+                    : cgStaleWhy(liveT);
+                cgStaleBar('old', 'مش واصلك آخر تحديث', why, liveT);
+            } else {
+                const bar = document.getElementById('cg-stale-bar'); if (bar) bar.remove();
+                try { sessionStorage.removeItem('cg_stale_tried'); } catch (e) {}
+            }
+        })
+        .catch(err => {
+            const why = !navigator.onLine ? 'مفيش نت على الجهاز ده، فمش قادر يتأكد إن عندك آخر تحديث.'
+                : 'الموقع مابيردّش (النت بطيء أو مقفول)، فمش قادر يتأكد إن عندك آخر تحديث.' + (/[?&]local=/.test(location.search) ? ' والنسخة المفتوحة هي القديمة المحفوظة في فولدر البرنامج.' : '');
+            cgStaleBar('unknown', 'مش متأكد إن عندك آخر تحديث', why, 0);
+        });
+}
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => cgStaleCheck(true), 6000);
+    setInterval(() => { if (!document.hidden) cgStaleCheck(true); }, 15 * 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) cgStaleCheck(); });
+    window.addEventListener('online', () => setTimeout(() => cgStaleCheck(true), 3000));
+});
 
 // ---------- «فيه نسخة أحدث»: the service worker opens the saved copy at once and tells us when a newer one arrived ----------
 if ('serviceWorker' in navigator) {

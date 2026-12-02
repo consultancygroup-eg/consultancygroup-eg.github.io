@@ -3835,3 +3835,13 @@ tbody.hist-grp + tbody.hist-grp tr:first-child td { border-top: 8px solid var(--
 .ge-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.7rem; }
 .ge-note { margin-top: 0.7rem; padding: 8px 10px; border-radius: 8px; background: var(--danger-light); color: var(--danger); font-weight: 700; font-size: 0.88rem; }
 .ge-note .cg-link { background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* «مش واصلك آخر تحديث» (2 Dec 2026) */
+#cg-stale-bar { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 100001; display: flex; gap: 12px; align-items: center; width: min(640px, calc(100% - 24px)); padding: 12px 14px; border-radius: 12px; background: var(--bg-card); color: var(--text-primary); border: 2px solid var(--primary-fill); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3); direction: rtl; font-family: inherit; }
+#cg-stale-bar.unknown { border-color: var(--border-color); }
+#cg-stale-bar .cg-sb-t { flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 0.86rem; line-height: 1.5; }
+#cg-stale-bar .cg-sb-t > b { font-size: 1rem; color: var(--primary); }
+#cg-stale-bar small { color: var(--text-muted); font-size: 0.76rem; }
+#cg-stale-bar .cg-sb-a { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+#cg-stale-bar .cg-sb-go { border: 0; border-radius: 8px; padding: 8px 12px; background: var(--primary-fill); color: #1b1a17; font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap; }
+#cg-stale-bar .cg-sb-x { border: 1px solid var(--border-color); border-radius: 8px; padding: 4px; background: none; color: var(--text-muted); cursor: pointer; font: inherit; }
