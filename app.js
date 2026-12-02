@@ -16761,7 +16761,7 @@ function saEvalHtml() {
             cal += w || (d <= today && g[d]) ? `<button type="button" class="${clCls(x)}${d === today ? ' now' : ''}" onclick="SA.evDay='${d}'; saRender(); window.scrollTo(0,0);" aria-label="تقييم ${clDayLbl(d)}">${+d.slice(8)}</button>` : `<span class="off">${+d.slice(8)}</span>`; });
         h += `<div class="sa-card"><div class="sa-who"><div class="sa-mnav">${prev ? `<button type="button" onclick="SA.evYm='${prev}'; saRender();" aria-label="الشهر السابق">›</button>` : ''}<div><b>${CL_MN[mo - 1]} ${ym.slice(0, 4)}</b><small>${(cl.notes || {})[ym] || 0} ملاحظة ${ym === curYm ? 'هذا الشهر' : 'في الشهر'}</small></div>${next ? `<button type="button" onclick="SA.evYm='${next}'; saRender();" aria-label="الشهر التالي">‹</button>` : ''}</div><span class="cl-score ${clCls(a)}">${clLbl(a)}</span></div><div class="cl-big">${a ? clPct(a) + '%' : '—'}</div>
             <div class="cl-cal sa-cal">${cal}</div><div class="cl-legend">${[4, 3, 2, 1].map(x => `<span class="cl-s${x}">${CL_GN[x]}</span>`).join('')}<span class="cl-s0">لم يتم</span></div>
-            <p class="sa-note">اضغط على أي يوم لعرض تقييمه.</p></div>`;
+            <p class="sa-note">اختر تاريخاً لعرض التقييم.</p></div>`;
     } else {
         const rows = [];
         for (let m = +today.slice(5, 7) - 1; m >= 1; m--) {
