@@ -13123,7 +13123,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 11';
+const APP_BUILD = '2026-12-02 · 12';
 // filled in by tools/build.mjs: when this copy was built (ms) and a hash of its sources; version.json on the live site holds the newest
 const APP_BUILD_T = Number('__CG_BUILD_T__') || 0;
 document.addEventListener('DOMContentLoaded', () => {
@@ -16893,7 +16893,7 @@ async function cgWpSubscribe(ask) {
             if (have.length !== want.length || have.some((b, i) => b !== want[i])) { await x.unsubscribe().catch(() => {}); x = null; }
         }
         return x || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
-    })(), Notification.permission === 'granted' ? 30000 : 90000);
+    })(), Notification.permission === 'granted' ? 30000 : 25000);
     const dev = (navigator.userAgent.match(/\(([^;)]+)/) || [, ''])[1];
     const r = await cgWpLimit('save', cgWpPost('/subscribe', { sub: sub.toJSON(), device: dev }), 30000);
     cgWpBusy = '';
@@ -16914,6 +16914,15 @@ function cgWpDiag(step, err) {
     try {
         fetch(CG_PUSH_URL + '/diag', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step, err, v: APP_BUILD, ua: navigator.userAgent, app: cgWpStandalone(), perm: ('Notification' in window) ? Notification.permission : '-', page: location.pathname }) }).catch(() => {});
     } catch (e) {}
+}
+// Android browser that isn't Chrome (Samsung Internet, Xiaomi, Opera…): Chrome is on almost every Android phone and
+// handles notifications reliably, so offer to open the same page there (intent link)
+function cgWpOtherBrowser() { const ua = navigator.userAgent; return /Android/.test(ua) && (/SamsungBrowser|MiuiBrowser|HeyTapBrowser|OPR\/|UCBrowser|HuaweiBrowser|YaBrowser|EdgA|Firefox/.test(ua) || !/Chrome\//.test(ua)); }
+function cgWpChromeLink() { return 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end'; }
+function cgWpChromeBtn(btnCls) {
+    if (!cgWpOtherBrowser()) return '';
+    return `<a class="${btnCls} cl-wp-chrome" href="${cgWpChromeLink()}">افتح في Chrome (أضمن للإشعارات)</a>
+        <span class="cl-hint" style="margin:0">في Chrome: سجّل الدخول، ثم اضغط «تفعيل الإشعارات» من هناك. ويمكنك تثبيته على الشاشة الرئيسية من ⋮ ← «إضافة إلى الشاشة الرئيسية».</span>`;
 }
 // how to allow notifications by hand, for the phone in front of us
 function cgWpAllowHow() {
@@ -16941,8 +16950,12 @@ async function cgWpTurnOn(after) {
         cgWpDiag('done', '');
     } else {
         const err = (r && r.error) || 'error';
-        cgWpLast = (CG_WP_ERR[err] || `لم يتم التفعيل. توقف عند خطوة «${CG_WP_STEPS[step] || step || '?'}» (${String(err).slice(0, 80)}).`)
-            + (/NotAllowed|blocked|not-allowed/.test(err) || step === 'perm' ? ' ' + cgWpAllowHow() : step === 'sub' ? ' جرّب مرة أخرى على بيانات الهاتف (4G) بدل الواي فاي، لأن بعض شبكات الواي فاي تمنع الإشعارات.' : '');
+        // the phone never answered the permission request (Samsung Internet as an installed app): say so, not «the network»
+        const noPerm = 'Notification' in window && Notification.permission !== 'granted';
+        cgWpLast = noPerm && !CG_WP_ERR[err]
+            ? 'لم يتم التفعيل: الهاتف لم يعرض طلب «السماح بالإشعارات». ' + (cgWpOtherBrowser() ? 'الحل الأسهل: اضغط «افتح في Chrome» بالأسفل، وفعّل الإشعارات من هناك. أو: ' : '') + cgWpAllowHow()
+            : (CG_WP_ERR[err] || `لم يتم التفعيل. توقف عند خطوة «${CG_WP_STEPS[step] || step || '?'}» (${String(err).slice(0, 80)}).`)
+              + (/NotAllowed|blocked|not-allowed/.test(err) ? ' ' + cgWpAllowHow() : step === 'sub' ? ' تأكد من الإنترنت وحاول مرة أخرى.' : '');
         cgWpFailed = true;
         showToast(cgWpLast, 'danger');
         cgWpDiag(step, String(err).slice(0, 200));
@@ -16981,8 +16994,8 @@ function cgWpBlock(rr, btnCls) {
         <button type="button" class="cl-wp-off" onclick="cgWpTurnOff(${rr})">إيقاف الإشعارات على هذا الجهاز</button></div>`;
     if (st === 'off' && cgWpBusy) return `<div class="cl-wp-on">${saIco('bell')} جارٍ التفعيل: ${CG_WP_STEPS[cgWpBusy] || ''}…</div>`;
     if (st === 'off') return `<button type="button" class="${btnCls} gold cl-wp-go" onclick="cgWpTurnOn(${rr})">${saIco('bell')} تفعيل الإشعارات على هذا الجهاز</button>
-        ${cgWpLast ? `<span class="cl-wp-err">${clE(cgWpLast)}</span>` : `<span class="cl-hint" style="margin:0">اضغط الزر، ثم اختر «سماح». لا يحتاج أي تطبيق آخر.</span>`}`;
-    if (st === 'blocked') return `<span class="cl-wp-err">الإشعارات ممنوعة لهذا الموقع على هذا الجهاز. ${cgWpAllowHow()}</span>
+        ${cgWpLast ? `<span class="cl-wp-err">${clE(cgWpLast)}</span>${cgWpChromeBtn(btnCls)}` : `<span class="cl-hint" style="margin:0">اضغط الزر، ثم اختر «سماح». لا يحتاج أي تطبيق آخر.</span>`}`;
+    if (st === 'blocked') return `<span class="cl-wp-err">الإشعارات ممنوعة لهذا الموقع على هذا الجهاز. ${cgWpAllowHow()}</span>${cgWpChromeBtn(btnCls)}
         <button type="button" class="${btnCls}" onclick="cgWpTurnOn(${rr})">${saIco('bell')} حاول مرة أخرى</button>`;
     if (st === 'ios') return `<span class="cl-hint" style="margin:0">على الآيفون تعمل الإشعارات من أيقونة البرنامج فقط: افتح الرابط في Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتح البرنامج من الأيقونة وارجع هنا.</span>`;
     if (st === 'file') return `<span class="cl-hint" style="margin:0">هذه نسخة سطح المكتب، ولا تستقبل الإشعارات. فعّلها من الهاتف (من الموقع). ما ترسله من هنا يصل للموظفين كالمعتاد.</span>`;

@@ -3698,6 +3698,7 @@ body[data-active-module="clean"] .header-group-custody { display: none !importan
 .cl-wp-off { font: inherit; font-size: 0.82rem; background: none; border: none; color: var(--text-secondary); text-decoration: underline; cursor: pointer; padding: 6px; }
 .cl-wp-old { margin-top: 8px; font-size: 0.9rem; }
 .cl-wp-old > summary { color: var(--text-secondary); font-weight: 600; }
+.cl-wp-chrome { text-decoration: none; margin-top: 6px; }
 .cl-wp-err { display: block; font-size: 0.85rem; font-weight: 700; color: var(--danger, #b3261e); margin-top: 4px; }
 
 /* ==========================================================================
