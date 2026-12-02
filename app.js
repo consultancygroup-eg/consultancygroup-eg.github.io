@@ -13122,7 +13122,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 9';
+const APP_BUILD = '2026-12-02 · 10';
 // filled in by tools/build.mjs: when this copy was built (ms) and a hash of its sources; version.json on the live site holds the newest
 const APP_BUILD_T = Number('__CG_BUILD_T__') || 0;
 document.addEventListener('DOMContentLoaded', () => {
@@ -13286,9 +13286,17 @@ const staffEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&'
 const staffById = id => buffetStaff.find(s => s.id === id);
 function staffFloorsOf(s) {
     if (!s) return [];
+    const covered = staffCoveredFloors(s);
+    // 2 Dec 2026: a substitute whose own floor still has someone else working there (e.g. Hassan, 8th, covering the
+    // 7th while Ahmed stays on the 8th) issues only for the floor he covers, so the 8th isn't issued twice
+    if (staffOwnFloorTaken(s)) return covered;
     const out = s.leave ? [] : [s.floor];
-    buffetStaff.forEach(x => { if (x.leave && x.sub === s.id && x.floor && !out.includes(x.floor)) out.push(x.floor); });
+    covered.forEach(f => { if (!out.includes(f)) out.push(f); });
     return out;
+}
+function staffCoveredFloors(s) { return buffetStaff.filter(x => x.leave && x.sub === s.id && x.floor && x.floor !== s.floor).map(x => x.floor).filter((f, i, a) => a.indexOf(f) === i); }
+function staffOwnFloorTaken(s) {
+    return !!(s && !s.leave && staffCoveredFloors(s).length && buffetStaff.some(x => x.id !== s.id && x.floor === s.floor && !x.leave));
 }
 function staffNewCode() {
     const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -13539,7 +13547,9 @@ function renderStaffView() {
             const covering = buffetStaff.filter(x => x.leave && x.sub === p.id).map(x => x.floor);
             let st = staffPwSet.has(p.id) ? `<small>تمت الموافقة على هاتفه ✓</small>` : `<small>لم يدخل التطبيق بعد</small>`;
             if (p.leave) st = `<small class="staff-lv">إجازة${p.until ? ' حتى ' + staffEsc(p.until) : ''}</small>`;
-            else if (covering.length) st += `<small class="staff-cv">يغطي ${covering.join(' و')} أيضاً</small>`;
+            else if (covering.length) st += staffOwnFloorTaken(p)
+                ? `<small class="staff-cv">بديل في ${covering.join(' و')}، ويصرف له فقط (${staffEsc(p.floor)} فيه ${staffEsc(buffetStaff.filter(x => x.id !== p.id && x.floor === p.floor && !x.leave).map(x => x.name).join(' و'))})</small>`
+                : `<small class="staff-cv">يغطي ${covering.join(' و')} أيضاً</small>`;
             const sub = p.leave ? `<div class="staff-subrow admin-only">
                     <label>مكانه:</label>
                     <select class="form-control" onchange="staffSet('${p.id}','sub',this.value)"><option value="">لا يوجد بديل</option>${buffetStaff.filter(x => x.id !== p.id && !x.leave).map(x => `<option value="${x.id}"${x.id === p.sub ? ' selected' : ''}>${staffEsc(x.name)} (${x.floor.replace('الدور ', '')})</option>`).join('')}</select>
@@ -14087,7 +14097,8 @@ function saRender(keepFocus) {
     const tabs = `<nav class="sa-tabs">${[['new', 'طلب جديد'], ['hist', 'المنصرف'], ['mine', 'طلباتي']].map(([k, t]) => `<button type="button" class="${SA.tab === k ? 'on' : ''}" onclick="SA.tab='${k}'; saRender();">${t}</button>`).join('')}</nav>`;
     let body = '';
     const fs = saFloors(), cf = saCurFloor();
-    const floorPick = fs.length > 1 ? `<label class="sa-lbl" for="sa-floor">${SA.tab === 'new' ? 'الصرف لأي دور؟' : 'الدور'}</label><select id="sa-floor" onchange="SA.floor=this.value; saRender();">${fs.map(f => `<option value="${staffEsc(f)}"${f === cf ? ' selected' : ''}>${staffEsc(f)}${f === v.ownFloor ? ' (دورك)' : ' (بديل مؤقت)'}</option>`).join('')}</select>` : '';
+    const onlySub = fs.length === 1 && fs[0] !== v.ownFloor;
+    const floorPick = onlySub ? `<div class="sa-subnote">أنت الآن بديل في <b>${staffEsc(fs[0])}</b>. كل الصرف يُسجّل على هذا الدور.</div>` : fs.length > 1 ? `<label class="sa-lbl" for="sa-floor">${SA.tab === 'new' ? 'الصرف لأي دور؟' : 'الدور'}</label><select id="sa-floor" onchange="SA.floor=this.value; saRender();">${fs.map(f => `<option value="${staffEsc(f)}"${f === cf ? ' selected' : ''}>${staffEsc(f)}${f === v.ownFloor ? ' (دورك)' : ' (بديل مؤقت)'}</option>`).join('')}</select>` : '';
     if (SA.tab === 'new') {
         if (!fs.length) {
             body = `<div class="sa-empty">${v.onLeave ? 'أنت في إجازة الآن' + (v.until ? ' حتى ' + staffEsc(v.until) : '') + '.' : 'لم يُحدَّد لك دور. تواصل مع مدير المرافق.'}</div>`;

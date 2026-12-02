@@ -3855,3 +3855,5 @@ tbody.hist-grp.can-edit:hover td { background: var(--primary-light); }
 #cg-stale-bar .cg-sb-a { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 #cg-stale-bar .cg-sb-go { border: 0; border-radius: 8px; padding: 8px 12px; background: var(--primary-fill); color: #1b1a17; font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap; }
 #cg-stale-bar .cg-sb-x { border: 1px solid var(--border-color); border-radius: 8px; padding: 4px; background: none; color: var(--text-muted); cursor: pointer; font: inherit; }
+
+.sa-subnote { padding: 10px 12px; border-radius: 10px; background: var(--primary-light); color: var(--text-primary); font-size: 0.9rem; border: 1px solid color-mix(in srgb, var(--primary-fill) 45%, transparent); }
