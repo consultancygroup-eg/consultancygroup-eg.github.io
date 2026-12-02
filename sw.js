@@ -60,10 +60,25 @@ self.addEventListener('fetch', (e) => {
         return fromNet.catch(() => Promise.resolve(req.mode === 'navigate' ? cache.match('./', { ignoreSearch: true }) : undefined).then(hit => hit || Response.error()));
     }));
 });
+// Phone notifications (2 Dec 2026): the Worker cg-push.cg-facility.workers.dev sends {title, body, url, tag},
+// encrypted; the browser decrypts it and wakes this file even when the program is closed.
+self.addEventListener('push', (e) => {
+    let d = {};
+    try { d = e.data ? e.data.json() : {}; } catch (er) { d = { body: e.data ? e.data.text() : '' }; }
+    const base = self.registration.scope;
+    e.waitUntil(self.registration.showNotification(d.title || 'إدارة المرافق', {
+        body: d.body || '', dir: 'rtl', lang: 'ar',
+        icon: base + 'assets/pwa_icon_192.png', badge: base + 'assets/pwa_icon_192.png',
+        tag: d.tag || undefined, renotify: !!d.tag, data: { url: d.url || '' }, vibrate: [120, 60, 120]
+    }));
+});
 self.addEventListener('notificationclick', (e) => {
     e.notification.close();
+    const want = (e.notification.data && e.notification.data.url) || '';
+    const staff = /\/staff\//.test(want);
     e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-        const w = list.find(c => c.url.startsWith(self.registration.scope));
-        return w ? w.focus() : self.clients.openWindow('./');
+        // open the right app: the staff page for staff notifications, the program for the manager's
+        const w = list.find(c => c.url.startsWith(self.registration.scope) && (/\/staff\//.test(c.url) === staff));
+        return w ? w.focus() : self.clients.openWindow(want || './');
     }));
 });
