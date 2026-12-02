@@ -8,7 +8,7 @@
 //     buffet_workspaces/{WS}      → readable only by the manager's account      → mgr
 //   Firestore checks the token's signature and the rules decide, so a forged token gets nothing.
 // Storage (KV namespace SUBS): key "mgr" or "staff:<id>" → JSON list of push subscriptions.
-// Routes: GET /vapid · POST /subscribe {sub} · POST /unsubscribe {endpoint} · POST /send {to, title, body, url}
+// Routes: GET /vapid · POST /diag (no sign-in: why «تفعيل» failed on a phone) · POST /subscribe {sub} · POST /unsubscribe {endpoint} · POST /send {to, title, body, url}
 //   staff may send to "mgr" only; the manager to anyone; "self" = the caller's own phones (test button).
 // Secret VAPID_PRIVATE_JWK (set by deploy.mjs, never in the repo); VAPID_PUBLIC is a plain variable.
 
@@ -97,6 +97,11 @@ export default {
         const path = new URL(req.url).pathname;
         if (req.method === 'GET' && path === '/vapid') return json({ key: env.VAPID_PUBLIC });
         if (req.method !== 'POST') return json({ error: 'not-found' }, 404);
+        if (path === '/diag') { // why «تفعيل» failed on a phone (no sign-in needed; small, kept 7 days)
+            const t = (await req.text()).slice(0, 600);
+            await env.SUBS.put('diag:' + new Date().toISOString(), t, { expirationTtl: 7 * 86400 });
+            return json({ ok: true });
+        }
         let data; try { data = await req.json(); } catch (e) { return json({ error: 'bad-json' }, 400); }
         const who = await whoIs(req);
         if (!who) return json({ error: 'not-allowed' }, 403);

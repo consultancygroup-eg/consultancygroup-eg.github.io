@@ -16856,24 +16856,43 @@ function cgWpSend(to, title, body, url) {
     return cgWpPost('/send', { to, title: String(title || ''), body: String(body || ''), url: url || '' }).catch(() => null);
 }
 const cgWpB64 = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+// every step has a time limit, so the button never just waits forever; the step that stopped is shown in the card
+// and sent to the Worker (/diag, kept 7 days in KV as diag:<time>) so the reason can be read from a session
+const CG_WP_STEPS = { perm: 'إذن الإشعارات', sw: 'تجهيز التطبيق', key: 'الاتصال بخادم الإشعارات', sub: 'تسجيل الهاتف لدى خدمة الإشعارات (Google أو Apple)', save: 'حفظ الهاتف في الخادم' };
+let cgWpBusy = '', cgWpLast = '';
+function cgWpLimit(step, p, ms) {
+    cgWpBusy = step; if (typeof cgWpAfter === 'function') cgWpAfter();
+    return Promise.race([p, new Promise((_, no) => setTimeout(() => { const e = new Error('timeout'); e.name = 'Timeout'; no(e); }, ms))]);
+}
+let cgWpAfter = null;
 async function cgWpSubscribe(ask) {
-    if (ask) { const p = await Notification.requestPermission(); if (p !== 'granted') return { error: p === 'denied' ? 'blocked' : 'not-allowed' }; }
+    if (ask) { const p = await cgWpLimit('perm', Promise.resolve(Notification.requestPermission()), 90000); if (p !== 'granted') return { error: p === 'denied' ? 'blocked' : 'not-allowed' }; }
     else if (Notification.permission !== 'granted') return { error: 'not-allowed' };
-    let reg = await navigator.serviceWorker.getRegistration('/');
-    if (!reg) reg = await navigator.serviceWorker.register('/sw.js');
-    reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('sw')), 15000))]);
-    const key = (await (await fetch(CG_PUSH_URL + '/vapid')).json()).key;
+    let reg = await cgWpLimit('sw', (async () => {
+        let r = await navigator.serviceWorker.getRegistration('/');
+        if (!r) r = await navigator.serviceWorker.register('/sw.js');
+        return navigator.serviceWorker.ready;
+    })(), 20000);
+    const key = await cgWpLimit('key', fetch(CG_PUSH_URL + '/vapid', { cache: 'no-store' }).then(r => r.json()).then(d => d.key), 20000);
     const want = cgWpB64(key);
-    let sub = await reg.pushManager.getSubscription();
-    if (sub && sub.options && sub.options.applicationServerKey) {
-        const have = new Uint8Array(sub.options.applicationServerKey);
-        if (have.length !== want.length || have.some((b, i) => b !== want[i])) { await sub.unsubscribe().catch(() => {}); sub = null; }
-    }
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+    let sub = await cgWpLimit('sub', (async () => {
+        let x = await reg.pushManager.getSubscription();
+        if (x && x.options && x.options.applicationServerKey) {
+            const have = new Uint8Array(x.options.applicationServerKey);
+            if (have.length !== want.length || have.some((b, i) => b !== want[i])) { await x.unsubscribe().catch(() => {}); x = null; }
+        }
+        return x || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+    })(), 30000);
     const dev = (navigator.userAgent.match(/\(([^;)]+)/) || [, ''])[1];
-    const r = await cgWpPost('/subscribe', { sub: sub.toJSON(), device: dev });
+    const r = await cgWpLimit('save', cgWpPost('/subscribe', { sub: sub.toJSON(), device: dev }), 30000);
+    cgWpBusy = '';
     if (r && r.ok) { try { localStorage.setItem(CG_WP_KEY, r.as || '1'); } catch (e) {} }
     return r;
+}
+function cgWpDiag(step, err) {
+    try {
+        fetch(CG_PUSH_URL + '/diag', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step, err, ua: navigator.userAgent, app: cgWpStandalone(), perm: ('Notification' in window) ? Notification.permission : '-', page: location.pathname }) }).catch(() => {});
+    } catch (e) {}
 }
 const CG_WP_ERR = {
     'blocked': 'الإشعارات ممنوعة لهذا الموقع. اسمح بها من إعدادات المتصفح ثم حاول مرة أخرى.',
@@ -16881,13 +16900,21 @@ const CG_WP_ERR = {
     'no-sign-in': 'سجّل الدخول أولاً ثم حاول مرة أخرى.'
 };
 async function cgWpTurnOn(after) {
+    cgWpAfter = after; cgWpLast = '';
     showToast('جارٍ تفعيل الإشعارات…', 'info');
     let r;
-    try { r = await cgWpSubscribe(true); } catch (e) { r = { error: (e && e.name) || 'error' }; }
+    try { r = await cgWpSubscribe(true); } catch (e) { r = { error: ((e && e.name) || 'error') + (e && e.message && e.message !== 'timeout' ? ': ' + e.message : ''), step: cgWpBusy }; }
+    const step = cgWpBusy; cgWpBusy = ''; cgWpAfter = null;
     if (r && r.ok) {
         showToast('تم تفعيل الإشعارات على هذا الجهاز ✓', 'success');
         cgWpSend('self', 'الإشعارات تعمل ✓', 'ستصلك الإشعارات على هذا الجهاز حتى والبرنامج مغلق.', location.href.split('#')[0]);
-    } else showToast(CG_WP_ERR[r && r.error] || `لم يتم التفعيل (${(r && r.error) || 'خطأ'}). تأكد من الإنترنت وحاول مرة أخرى.`, 'danger');
+        cgWpDiag('done', '');
+    } else {
+        const err = (r && r.error) || 'error';
+        cgWpLast = CG_WP_ERR[err] || `لم يتم التفعيل. توقف عند خطوة «${CG_WP_STEPS[step] || step || '?'}» (${String(err).slice(0, 80)}).`;
+        showToast(cgWpLast, 'danger');
+        cgWpDiag(step, String(err).slice(0, 200));
+    }
     if (typeof after === 'function') after();
 }
 async function cgWpTurnOff(after) {
@@ -16912,7 +16939,7 @@ let cgWpRefreshed = false;
 function cgWpRefresh() {
     if (cgWpRefreshed || cgWpState() !== 'on') return;
     cgWpRefreshed = true;
-    cgWpSubscribe(false).then(r => { if (!(r && r.ok)) cgWpRefreshed = false; }, () => { cgWpRefreshed = false; });
+    cgWpSubscribe(false).then(r => { if (!(r && r.ok)) cgWpRefreshed = false; }, () => { cgWpRefreshed = false; }).finally(() => { cgWpBusy = ''; });
 }
 // the block shown in both cards; rr = the render function to call after a change
 function cgWpBlock(rr, btnCls) {
@@ -16920,8 +16947,9 @@ function cgWpBlock(rr, btnCls) {
     if (st === 'on') return `<div class="cl-wp-on">${saIco('bell')} مفعّلة على هذا الجهاز ✓</div>
         <div class="cl-col"><button type="button" class="${btnCls}" onclick="cgWpTest()">إرسال إشعار تجربة</button>
         <button type="button" class="cl-wp-off" onclick="cgWpTurnOff(${rr})">إيقاف الإشعارات على هذا الجهاز</button></div>`;
+    if (st === 'off' && cgWpBusy) return `<div class="cl-wp-on">${saIco('bell')} جارٍ التفعيل: ${CG_WP_STEPS[cgWpBusy] || ''}…</div>`;
     if (st === 'off') return `<button type="button" class="${btnCls} gold cl-wp-go" onclick="cgWpTurnOn(${rr})">${saIco('bell')} تفعيل الإشعارات على هذا الجهاز</button>
-        <span class="cl-hint" style="margin:0">اضغط الزر، ثم اختر «سماح». لا يحتاج أي تطبيق آخر.</span>`;
+        ${cgWpLast ? `<span class="cl-wp-err">${clE(cgWpLast)}</span>` : `<span class="cl-hint" style="margin:0">اضغط الزر، ثم اختر «سماح». لا يحتاج أي تطبيق آخر.</span>`}`;
     if (st === 'blocked') return `<span class="cl-hint" style="margin:0">الإشعارات ممنوعة لهذا الموقع على هذا الجهاز. افتح إعدادات المتصفح ← إعدادات المواقع ← الإشعارات، واسمح بها لهذا الموقع، ثم ارجع هنا.</span>`;
     if (st === 'ios') return `<span class="cl-hint" style="margin:0">على الآيفون تعمل الإشعارات من أيقونة البرنامج فقط: افتح الرابط في Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتح البرنامج من الأيقونة وارجع هنا.</span>`;
     if (st === 'file') return `<span class="cl-hint" style="margin:0">هذه نسخة سطح المكتب، ولا تستقبل الإشعارات. فعّلها من الهاتف (من الموقع). ما ترسله من هنا يصل للموظفين كالمعتاد.</span>`;
