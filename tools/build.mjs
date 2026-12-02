@@ -78,9 +78,13 @@ function filterCss(css) {
 wr('staff/staff.css', filterCss(cssMin));
 wr('staff/manifest.webmanifest', JSON.stringify({
     name: 'تطبيق البوفيه', short_name: 'البوفيه', id: './', start_url: './', scope: './', display: 'standalone', dir: 'rtl', lang: 'ar',
-    background_color: '#1f1d19', theme_color: '#1f1d19',
+    background_color: '#ffffff', theme_color: '#1f1d19', // white like the main app: the phone's start screen shows the white icon on white, then the full logo (below)
     icons: [{ src: '../assets/pwa_icon_192.png', sizes: '192x192', type: 'image/png' }, { src: '../assets/pwa_icon_512.png', sizes: '512x512', type: 'image/png' }, { src: '../assets/pwa_icon_maskable_512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]
 }, null, 1));
+// the full logo (star + company name) on white while the installed app opens, same as the main program
+const splashM = rd('index.html').match(/<div id="cg-launch-splash"[\s\S]*?<\/div>\s*<script>[\s\S]*?<\/script>/);
+if (!splashM) throw new Error('cg-launch-splash not found in index.html');
+const splash = splashM[0];
 wr('staff/index.html', `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -105,6 +109,7 @@ wr('staff/index.html', `<!doctype html>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body class="staff-mode">
+${splash}
 <div id="toast-container"></div>
 <script src="staff.js?v=${v}"></script>
 </body>
