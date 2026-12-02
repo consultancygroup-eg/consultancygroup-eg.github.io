@@ -3726,6 +3726,8 @@ body.cg-m:not(.dark) #app-home-portal { background: var(--bg-app) !important; }
 body.cg-m:not(.dark) #app-home-portal > div { color: var(--text-primary) !important; }
 body.cg-m:not(.dark) #app-home-portal .portal-pill { color: var(--primary) !important; background: #fff !important; border-color: var(--brand-gold) !important; }
 body.cg-m:not(.dark) #app-build-stamp { color: var(--text-muted) !important; }
+#app-update-btn { display: block; margin: 6px auto 0; font: inherit; font-size: 0.8rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: rgba(255,255,255,0.7); cursor: pointer; }
+body.cg-m:not(.dark) #app-update-btn { color: var(--text-secondary); border-color: var(--border-color); }
 body.cg-m:not(.dark) #app-home-portal .portal-footer-btn { background: #fff !important; color: var(--text-primary) !important; border-color: var(--border-color) !important; }
 body.cg-m:not(.dark) .m-pc { background: #fff; border-color: var(--border-color); color: var(--text-primary); box-shadow: 0 1px 2px rgba(37, 37, 37, 0.05); }
 body.cg-m:not(.dark) .m-pc:active { border-color: var(--brand-gold); }

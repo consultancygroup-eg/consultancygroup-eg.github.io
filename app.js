@@ -13123,7 +13123,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 10';
+const APP_BUILD = '2026-12-02 · 11';
 // filled in by tools/build.mjs: when this copy was built (ms) and a hash of its sources; version.json on the live site holds the newest
 const APP_BUILD_T = Number('__CG_BUILD_T__') || 0;
 document.addEventListener('DOMContentLoaded', () => {
@@ -13362,6 +13362,12 @@ let staffPubFresh = false, staffPubErrShown = false;
 function staffPublishViews(force) {
     const ref = staffRef('staff_view');
     if (!ref || currentUserRole !== 'admin') return;
+    // 2 Dec 2026: every staff member always has an ntfy topic, so a phone that can't take the new notifications
+    // is offered the ntfy way right away (no need for the manager to turn it on first)
+    let tp = false;
+    if (!cleanCfg.ntfyMgr) { cleanCfg.ntfyMgr = cgTopicNew(); clStore('buffet_v9_clean_cfg', cleanCfg); tp = true; }
+    buffetStaff.forEach(s => { if (!s.ntfy) { s.ntfy = cgTopicNew(); tp = true; } });
+    if (tp) { try { localStorage.setItem('buffet_v9_staff', JSON.stringify(buffetStaff)); } catch (e) {} syncToCloud(); }
     let pub = {};
     try { pub = JSON.parse(localStorage.getItem('buffet_v9_staff_pub') || '{}') || {}; } catch (e) {}
     if (force || !staffPubFresh) { staffPubFresh = true; Object.keys(pub).forEach(k => { if (buffetStaff.some(s => s.code === k) || k === '_directory') delete pub[k]; }); }
@@ -14093,7 +14099,7 @@ function saRender(keepFocus) {
     }
     const secNav = `<nav class="sa-nav">${[['exp', 'receipt', 'المصروفات'], ['eval', 'star', 'تقييمي']].map(([k, ic, t]) => `<button type="button" class="${SA.sec === k ? 'on' : ''}" onclick="SA.sec='${k}'; saRender();">${saIco(ic)}<span>${t}</span>${k === 'eval' && saClOpenCount() ? '<i class="sa-dot"></i>' : ''}</button>`).join('')}</nav>`;
     if (SA.sec === 'eval') {
-        root.innerHTML = head + `<main class="sa-body sa-has-nav">${saEvalHtml()}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
+        root.innerHTML = head + `<main class="sa-body sa-has-nav">${saEvalHtml()}${cgUpdBtn('sa-link')}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
         return;
     }
     const tabs = `<nav class="sa-tabs">${[['new', 'طلب جديد'], ['hist', 'المنصرف'], ['mine', 'طلباتي']].map(([k, t]) => `<button type="button" class="${SA.tab === k ? 'on' : ''}" onclick="SA.tab='${k}'; saRender();">${t}</button>`).join('')}</nav>`;
@@ -14138,7 +14144,7 @@ function saRender(keepFocus) {
         body = all.length ? all.map(r => `<div class="sa-day"><span>${new Date(r.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })} · ${staffEsc(r.floor)}</span>${pill(r)}</div>${r.said && !r.voice ? `<div class="sa-li sa-li-voice">🎤 «${staffEsc(r.said)}»</div>` : ''}${r.voice ? `<div class="sa-li sa-li-voice">🎤 رسالة صوتية${r.voice.sec ? ' · ' + svClock(Number(r.voice.sec) || 0) : ''}</div>` : ''}${saList((r.status === 'approved' && r.approvedItems ? r.approvedItems : r.items || []).map(i => [i.name, i.qty, i.unit]))}`).join('')
             : '<div class="sa-empty">لم ترسل طلبات بعد.</div>';
     }
-    root.innerHTML = head + tabs + `<main class="sa-body sa-has-nav">${body}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
+    root.innerHTML = head + tabs + `<main class="sa-body sa-has-nav">${body}${cgUpdBtn('sa-link')}<button type="button" class="sa-link" onclick="saLogout()">خروج (تغيير الاسم)</button></main>` + secNav;
 }
 function saPickerHtml(items) {
     return items.map(i => { const n = SA.qty[i.id] || 0;
@@ -16859,15 +16865,20 @@ const cgWpB64 = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + 
 // every step has a time limit, so the button never just waits forever; the step that stopped is shown in the card
 // and sent to the Worker (/diag, kept 7 days in KV as diag:<time>) so the reason can be read from a session
 const CG_WP_STEPS = { perm: 'إذن الإشعارات', sw: 'تجهيز التطبيق', key: 'الاتصال بخادم الإشعارات', sub: 'تسجيل الهاتف لدى خدمة الإشعارات (Google أو Apple)', save: 'حفظ الهاتف في الخادم' };
-let cgWpBusy = '', cgWpLast = '';
+let cgWpBusy = '', cgWpLast = '', cgWpFailed = false;
 function cgWpLimit(step, p, ms) {
     cgWpBusy = step; if (typeof cgWpAfter === 'function') cgWpAfter();
     return Promise.race([p, new Promise((_, no) => setTimeout(() => { const e = new Error('timeout'); e.name = 'Timeout'; no(e); }, ms))]);
 }
 let cgWpAfter = null;
 async function cgWpSubscribe(ask) {
-    if (ask) { const p = await cgWpLimit('perm', Promise.resolve(Notification.requestPermission()), 90000); if (p !== 'granted') return { error: p === 'denied' ? 'blocked' : 'not-allowed' }; }
-    else if (Notification.permission !== 'granted') return { error: 'not-allowed' };
+    if (ask && Notification.permission === 'default') {
+        // some phones (Samsung Internet as an installed app) never show the prompt and never answer: wait 15 s, then
+        // go on; pushManager.subscribe below asks for the permission itself, which brings the prompt on those phones
+        const p = await cgWpLimit('perm', new Promise(res => { try { const q = Notification.requestPermission(res); if (q && q.then) q.then(res, () => res('default')); } catch (e) { res('default'); } }), 15000).catch(() => 'default');
+        if (p === 'denied') return { error: 'blocked' };
+    } else if (Notification.permission === 'denied') return { error: 'blocked' };
+    else if (!ask && Notification.permission !== 'granted') return { error: 'not-allowed' };
     let reg = await cgWpLimit('sw', (async () => {
         let r = await navigator.serviceWorker.getRegistration('/');
         if (!r) r = await navigator.serviceWorker.register('/sw.js');
@@ -16882,26 +16893,45 @@ async function cgWpSubscribe(ask) {
             if (have.length !== want.length || have.some((b, i) => b !== want[i])) { await x.unsubscribe().catch(() => {}); x = null; }
         }
         return x || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
-    })(), 30000);
+    })(), Notification.permission === 'granted' ? 30000 : 90000);
     const dev = (navigator.userAgent.match(/\(([^;)]+)/) || [, ''])[1];
     const r = await cgWpLimit('save', cgWpPost('/subscribe', { sub: sub.toJSON(), device: dev }), 30000);
     cgWpBusy = '';
     if (r && r.ok) { try { localStorage.setItem(CG_WP_KEY, r.as || '1'); } catch (e) {} }
     return r;
 }
+// «تحديث لآخر نسخة» (2 Dec 2026): empties the saved copy and opens the newest one from the internet.
+// The service worker itself is kept (removing it would also remove the phone's notifications).
+function cgUpdBtn(cls) { return `<button type="button" class="${cls}" onclick="cgForceUpdate()">تحديث لآخر نسخة (النسخة الحالية: ${APP_BUILD})</button>`; }
+async function cgForceUpdate() {
+    try { showToast('جارٍ التحديث لآخر نسخة…', 'info'); } catch (e) {}
+    if (location.protocol === 'file:') { location.href = location.href.split('#')[0].split('?')[0]; return; } // the desktop loader fetches the live copy
+    try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration('/'); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+    try { if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k))); } catch (e) {}
+    location.reload();
+}
 function cgWpDiag(step, err) {
     try {
-        fetch(CG_PUSH_URL + '/diag', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step, err, ua: navigator.userAgent, app: cgWpStandalone(), perm: ('Notification' in window) ? Notification.permission : '-', page: location.pathname }) }).catch(() => {});
+        fetch(CG_PUSH_URL + '/diag', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step, err, v: APP_BUILD, ua: navigator.userAgent, app: cgWpStandalone(), perm: ('Notification' in window) ? Notification.permission : '-', page: location.pathname }) }).catch(() => {});
     } catch (e) {}
 }
+// how to allow notifications by hand, for the phone in front of us
+function cgWpAllowHow() {
+    const ua = navigator.userAgent;
+    if (/SamsungBrowser/.test(ua)) return 'على متصفح سامسونج: افتح متصفح Samsung Internet ← القائمة ☰ ← الإعدادات ← «المواقع والتنزيلات» ← «الإشعارات»، وفعّل «السماح بطلبات الإشعارات»، واسمح لهذا الموقع إن ظهر في القائمة. ثم: إعدادات الهاتف ← التطبيقات ← Samsung Internet ← الإشعارات ← تشغيل. ثم ارجع هنا واضغط «تفعيل» مرة أخرى.';
+    if (/Android/.test(ua)) return 'افتح إعدادات الهاتف ← التطبيقات ← Chrome ← الإشعارات ← تشغيل. ثم في Chrome: ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات، واسمح لهذا الموقع. ثم ارجع هنا واضغط «تفعيل» مرة أخرى.';
+    if (cgWpIos()) return 'افتح إعدادات الآيفون ← الإشعارات ← اختر أيقونة البرنامج ← السماح بالإشعارات.';
+    return 'اسمح بالإشعارات لهذا الموقع من إعدادات المتصفح، ثم اضغط «تفعيل» مرة أخرى.';
+}
 const CG_WP_ERR = {
-    'blocked': 'الإشعارات ممنوعة لهذا الموقع. اسمح بها من إعدادات المتصفح ثم حاول مرة أخرى.',
+    'blocked': 'الإشعارات ممنوعة لهذا الموقع.',
     'not-allowed': 'لم يُسمح بالإشعارات. حاول مرة أخرى واختر «سماح».',
     'no-sign-in': 'سجّل الدخول أولاً ثم حاول مرة أخرى.'
 };
 async function cgWpTurnOn(after) {
-    cgWpAfter = after; cgWpLast = '';
+    cgWpAfter = after; cgWpLast = ''; cgWpFailed = false;
     showToast('جارٍ تفعيل الإشعارات…', 'info');
+    cgWpDiag('start', '');
     let r;
     try { r = await cgWpSubscribe(true); } catch (e) { r = { error: ((e && e.name) || 'error') + (e && e.message && e.message !== 'timeout' ? ': ' + e.message : ''), step: cgWpBusy }; }
     const step = cgWpBusy; cgWpBusy = ''; cgWpAfter = null;
@@ -16911,7 +16941,9 @@ async function cgWpTurnOn(after) {
         cgWpDiag('done', '');
     } else {
         const err = (r && r.error) || 'error';
-        cgWpLast = CG_WP_ERR[err] || `لم يتم التفعيل. توقف عند خطوة «${CG_WP_STEPS[step] || step || '?'}» (${String(err).slice(0, 80)}).`;
+        cgWpLast = (CG_WP_ERR[err] || `لم يتم التفعيل. توقف عند خطوة «${CG_WP_STEPS[step] || step || '?'}» (${String(err).slice(0, 80)}).`)
+            + (/NotAllowed|blocked|not-allowed/.test(err) || step === 'perm' ? ' ' + cgWpAllowHow() : step === 'sub' ? ' جرّب مرة أخرى على بيانات الهاتف (4G) بدل الواي فاي، لأن بعض شبكات الواي فاي تمنع الإشعارات.' : '');
+        cgWpFailed = true;
         showToast(cgWpLast, 'danger');
         cgWpDiag(step, String(err).slice(0, 200));
     }
@@ -16950,7 +16982,8 @@ function cgWpBlock(rr, btnCls) {
     if (st === 'off' && cgWpBusy) return `<div class="cl-wp-on">${saIco('bell')} جارٍ التفعيل: ${CG_WP_STEPS[cgWpBusy] || ''}…</div>`;
     if (st === 'off') return `<button type="button" class="${btnCls} gold cl-wp-go" onclick="cgWpTurnOn(${rr})">${saIco('bell')} تفعيل الإشعارات على هذا الجهاز</button>
         ${cgWpLast ? `<span class="cl-wp-err">${clE(cgWpLast)}</span>` : `<span class="cl-hint" style="margin:0">اضغط الزر، ثم اختر «سماح». لا يحتاج أي تطبيق آخر.</span>`}`;
-    if (st === 'blocked') return `<span class="cl-hint" style="margin:0">الإشعارات ممنوعة لهذا الموقع على هذا الجهاز. افتح إعدادات المتصفح ← إعدادات المواقع ← الإشعارات، واسمح بها لهذا الموقع، ثم ارجع هنا.</span>`;
+    if (st === 'blocked') return `<span class="cl-wp-err">الإشعارات ممنوعة لهذا الموقع على هذا الجهاز. ${cgWpAllowHow()}</span>
+        <button type="button" class="${btnCls}" onclick="cgWpTurnOn(${rr})">${saIco('bell')} حاول مرة أخرى</button>`;
     if (st === 'ios') return `<span class="cl-hint" style="margin:0">على الآيفون تعمل الإشعارات من أيقونة البرنامج فقط: افتح الرابط في Safari ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتح البرنامج من الأيقونة وارجع هنا.</span>`;
     if (st === 'file') return `<span class="cl-hint" style="margin:0">هذه نسخة سطح المكتب، ولا تستقبل الإشعارات. فعّلها من الهاتف (من الموقع). ما ترسله من هنا يصل للموظفين كالمعتاد.</span>`;
     return `<span class="cl-hint" style="margin:0">هذا المتصفح لا يدعم الإشعارات. استخدم Chrome أو Safari حديثاً.</span>`;
@@ -16972,7 +17005,7 @@ function clPushCard() {
     return `<div class="cl-rot"><b>إشعارات فورية</b><span class="cl-hint" style="margin:0">تصلك على الهاتف حتى والبرنامج مغلق: طلب صرف جديد، «تم الإصلاح»، انتهاء مهمة أو مشوار.</span>
         ${cgWpBlock('clRender', 'cl-btn big')}
         <span class="cl-hint" style="margin:0">الموظفون: يفتح كل موظف تطبيقه ← «تقييمي» ← «إشعارات فورية» ← «تفعيل الإشعارات». فتصله الملاحظات والمهام وقرار طلب الصرف.</span>
-        <details class="cl-wp-old"><summary>الطريقة القديمة (تطبيق ntfy)</summary><span class="cl-hint" style="margin:0">لم تعد مطلوبة. تُستخدم فقط لمن لم يفعّل الإشعارات بالطريقة الجديدة.</span>${ntfy}</details></div>`;
+        <details class="cl-wp-old"${cgWpFailed ? ' open' : ''}><summary>${cgWpFailed ? 'طريقة بديلة لهذا الهاتف (تطبيق ntfy)' : 'الطريقة القديمة (تطبيق ntfy)'}</summary><span class="cl-hint" style="margin:0">لم تعد مطلوبة. تُستخدم فقط لمن لم يفعّل الإشعارات بالطريقة الجديدة.</span>${ntfy}</details></div>`;
 }
 function clPushEnable() {
     if (!clCanEdit()) return;
@@ -16991,7 +17024,7 @@ function clPushSendSteps(id) {
 function saPushCard() {
     const me = ((SA.view || {}).push || {}).me;
     const on = cgWpState() === 'on';
-    const old = me ? `<details class="cl-wp-old"><summary>الطريقة القديمة (تطبيق ntfy)</summary>${CG_NTFY_STEPS}<div class="cl-col">${cgSubLinks(me)}
+    const old = me ? `<details class="cl-wp-old"${cgWpFailed ? ' open' : ''}><summary>${cgWpFailed ? 'طريقة بديلة لهذا الهاتف (تطبيق ntfy)' : 'الطريقة القديمة (تطبيق ntfy)'}</summary>${CG_NTFY_STEPS}<div class="cl-col">${cgSubLinks(me)}
         <button type="button" class="sa-btn wide" onclick="cgPush('${me}','تجربة إشعارات البوفيه','إذا ظهر لك هذا فالإشعارات تعمل ✓', STAFF_APP_URL)">إرسال إشعار تجربة</button></div></details>` : '';
     return `<details class="sa-card sa-push"${on ? '' : ' open'}><summary>${saIco('bell')} إشعارات فورية${on ? ' ✓' : ''}</summary>
         <p class="sa-sm">لتصلك ملاحظات مدير المرافق والمهام وقرار طلب الصرف حتى والتطبيق مغلق.</p>
