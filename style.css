@@ -3820,11 +3820,21 @@ body.cg-m:not(.dark) .cl-f6 button.on small { color: #55524b; }
 @media print { .modal-overlay, .modal-overlay.show { display: none !important; } }
 
 /* history: one frame per day + floor (2 Dec 2026) */
-tbody.hist-grp { outline: 1px solid var(--border-color); outline-offset: -1px; }
-tbody.hist-grp.today { outline: 2px solid var(--primary-fill); outline-offset: -2px; }
+/* chosen 2 Dec 2026 (sample 2): thin light-grey rounded frame for each day, thin soft gold for today, a small gap between */
+table.hist-framed { border-collapse: separate; border-spacing: 0; }
+tbody.hist-grp { --hf: 1px solid var(--border-color); }
+tbody.hist-grp.today { --hf: 1.5px solid color-mix(in srgb, var(--primary-fill) 70%, transparent); }
+tbody.hist-grp tr:first-child td { border-top: var(--hf); }
+tbody.hist-grp tr:last-child td { border-bottom: var(--hf); }
+tbody.hist-grp td:first-child { border-inline-start: var(--hf); }
+tbody.hist-grp td:last-child { border-inline-end: var(--hf); }
+tbody.hist-grp tr:first-child td:first-child { border-start-start-radius: 12px; }
+tbody.hist-grp tr:first-child td:last-child { border-start-end-radius: 12px; }
+tbody.hist-grp tr:last-child td:first-child { border-end-start-radius: 12px; }
+tbody.hist-grp tr:last-child td:last-child { border-end-end-radius: 12px; }
+tbody.hist-gap td { height: 10px; padding: 0 !important; border: 0 !important; background: none !important; }
 tbody.hist-grp.can-edit { cursor: pointer; }
 tbody.hist-grp.can-edit:hover td { background: var(--primary-light); }
-tbody.hist-grp + tbody.hist-grp tr:first-child td { border-top: 8px solid var(--bg-card); }
 .ge-box { max-width: 680px; }
 .ge-scope { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0.8rem 0; font-size: 0.88rem; color: var(--text-secondary); }
 .ge-scope label { display: inline-flex; gap: 5px; align-items: center; font-weight: 700; color: var(--text-primary); cursor: pointer; }

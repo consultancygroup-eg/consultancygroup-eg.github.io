@@ -3433,7 +3433,7 @@ function renderHistoryTable() {
 
     tbody.innerHTML = '';
     const t = I18N[currentLang];
-    { const tbl = tbody.closest('table'); if (tbl) tbl.querySelectorAll('tbody.hist-grp').forEach(x => x.remove()); }
+    { const tbl = tbody.closest('table'); if (tbl) tbl.querySelectorAll('tbody.hist-grp, tbody.hist-gap').forEach(x => x.remove()); }
 
     if (logs.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">${currentLang === 'ar' ? 'لا توجد حركات مسجلة لهذه الدورة أو المرشحات المحددة' : 'No transactions recorded for this cycle'}</td></tr>`;
@@ -3446,7 +3446,8 @@ function renderHistoryTable() {
     const table = tbody.closest('table');
     const groups = []; const gi = new Map();
     logs.forEach(l => { const k = (l.date || '') + '|' + (l.floor || ''); if (!gi.has(k)) { gi.set(k, { key: k, rows: [] }); groups.push(gi.get(k)); } gi.get(k).rows.push(l); });
-    table.querySelectorAll('tbody.hist-grp').forEach(x => x.remove());
+    table.querySelectorAll('tbody.hist-grp, tbody.hist-gap').forEach(x => x.remove());
+    table.classList.add('hist-framed');
     const canEdit = currentUserRole !== 'viewer';
     const today = localTodayStr();
     let n = 0;
@@ -3474,6 +3475,7 @@ function renderHistoryTable() {
         `;
             tb.appendChild(tr);
         });
+        if (table.querySelector('tbody.hist-grp')) { const gap = document.createElement('tbody'); gap.className = 'hist-gap'; gap.innerHTML = '<tr><td colspan="8"></td></tr>'; table.appendChild(gap); }
         table.appendChild(tb);
     });
 }
@@ -13120,7 +13122,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 7';
+const APP_BUILD = '2026-12-02 · 8';
 // filled in by tools/build.mjs: when this copy was built (ms) and a hash of its sources; version.json on the live site holds the newest
 const APP_BUILD_T = Number('__CG_BUILD_T__') || 0;
 document.addEventListener('DOMContentLoaded', () => {
