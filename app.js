@@ -7594,17 +7594,20 @@ async function handleUnlockSubmit(e) {
     if (!pw) { cgLockMsg('اكتب الباسورد.'); if (pwEl) pwEl.focus(); return false; }
     const a = cgAuth();
     if (!a) { cgLockMsg('محتاج نت أول مرة علشان تدخل.'); return false; }
-    cgLockMsg('');
+    cgLockMsg('⏳ بيدخل…');
     const btn = document.getElementById('lock-submit-btn'); if (btn) btn.disabled = true;
     try {
-        const cred = await a.signInWithEmailAndPassword(email, pw);
+        // 2 Dec 2026: never wait forever without a word (the button looked like it did nothing)
+        const cred = await Promise.race([a.signInWithEmailAndPassword(email, pw), new Promise((_, rej) => setTimeout(() => rej({ code: 'cg/timeout' }), 25000))]);
         if (!cgIsMgrUser(cred && cred.user)) throw { code: 'auth/invalid-credential' };
     } catch (er) {
         const c = (er && er.code) || '';
         cgLockMsg(c === 'auth/network-request-failed' ? 'مفيش نت. اتأكد من النت وجرّب تاني.'
             : c === 'auth/too-many-requests' ? 'محاولات كتير غلط. استنى شوية وجرّب تاني.'
             : c === 'auth/invalid-email' ? 'الإيميل مكتوب غلط.'
-            : 'الإيميل أو الباسورد غلط.');
+            : c === 'cg/timeout' ? 'السيرفر مابيردّش. اتأكد من النت وجرّب تاني.'
+            : c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-login-credentials' ? 'الإيميل أو الباسورد غلط.'
+            : 'مش قادر يدخل. ابعت الكود ده: ' + (c || (er && er.message) || 'unknown'));
         if (btn) btn.disabled = false;
         if (pwEl) pwEl.focus();
         return false;
@@ -7613,8 +7616,14 @@ async function handleUnlockSubmit(e) {
     if (pwEl) pwEl.value = '';
     try { localStorage.setItem('buffet_v9_mgr_email', email); } catch (_) {}
     cgMgrSignedIn = true;
-    cgUnlockSession('admin');
-    cgMgrBioOffer('admin');
+    try {
+        cgUnlockSession('admin');
+    } catch (er) {
+        console.error('unlock:', er);
+        cgLockMsg('الإيميل والباسورد صح، بس حصل خطأ وهو بيفتح البرنامج. ابعت الرسالة دي: ' + ((er && er.message) || er));
+        return false;
+    }
+    try { cgMgrBioOffer('admin'); } catch (er) { console.warn('bio offer:', er); }
     showToast('🔓 أهلاً بيك', 'success');
     return false;
 }
@@ -7650,7 +7659,8 @@ function initCloudSync() {
     if (cgMgrSignedIn === null) { // ask Firebase once who is signed in on this device, then come back
         if (overlay) overlay.style.display = 'flex';
         updateCloudStatusBadge('offline', 'Offline');
-        cgAuthUser().then(u => { cgMgrSignedIn = cgIsMgrUser(u); initCloudSync(); });
+        // a manual sign-in that finished first wins (a late answer here used to lock the program again)
+        cgAuthUser().then(u => { if (cgMgrSignedIn === null) cgMgrSignedIn = cgIsMgrUser(u); else if (cgMgrSignedIn) return; initCloudSync(); });
         return;
     }
     if (!cgMgrSignedIn) { // not signed in with the manager account: the email + password are needed
@@ -13040,7 +13050,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 4';
+const APP_BUILD = '2026-12-02 · 5';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;
