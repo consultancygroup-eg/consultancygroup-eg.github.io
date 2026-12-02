@@ -4473,8 +4473,7 @@ function cmpRenderSummary(rows) {
             <div class="cmp-kpi"><span>${isAr ? 'تكلفة التعاقد الحالي في الشهر' : 'Current contract a month'}</span><strong>${cmpFmt(Math.round(cmpTotals(rows).now))} ${isAr ? 'ج.م' : 'EGP'}</strong></div>
             <div class="cmp-kpi"><span>${isAr ? 'الزيادة المطلوبة في الشهر' : 'Extra needed a month'}</span><strong style="color: var(--danger);">${cmpFmt(Math.round(cmpTotals(rows).extra))} ${isAr ? 'ج.م' : 'EGP'}</strong></div>
         </div>
-        ${cmpShareWarning()}
-        <div class="cmp-text">${cmpSummary(rows).map(l => `<p>${escHtml(l)}</p>`).join('')}</div>`;
+        ${cmpShareWarning()}`; // 2 Dec 2026: the written explanation under the numbers was dropped (screen, PDF and Excel), as the manager asked
 }
 // typing must not rebuild the inputs (focus would be lost): only the worked-out cells are refreshed
 function cmpRefreshComputed() {
@@ -4736,7 +4735,6 @@ function printCompareReport() {
             <td style="width:9%; text-align:center !important; font-weight:800;">${x.price > 0 ? (x.cost > 0 ? `<span style="color:#b3261e;">${cmpFmt(x.cost)}</span>` : '0') : '—'}</td>
         </tr>`;
     });
-    const summary = cmpSummary(rows).map(l => `<p style="margin:0 0 3px 0;">${escHtml(l)}</p>`).join('');
     printArea.innerHTML = `
         <div class="voucher-print-container" dir="${isAr ? 'rtl' : 'ltr'}">
             <table class="print-table cmp-print">
@@ -4765,7 +4763,7 @@ function printCompareReport() {
                     <th style="text-align:center !important; font-weight:900;">${cmpFmt(Math.round(cmpTotals(rows).extra))} ${isAr ? 'ج.م' : 'EGP'}</th>
                 </tr></tfoot>
             </table>
-            <div style="margin-top:10px; padding:8px 10px; border:1px solid #e0d6bd; border-radius:6px; font-size:0.84rem; color:#55524b; line-height:1.6;">${summary}</div>
+
             ${cmpFloorsPrintHtml()}
             <div class="voucher-signatures">
                 <div class="sig-line">${isAr ? 'مدير المرافق' : 'Facility Manager'}</div>
@@ -4794,8 +4792,6 @@ function exportCompareExcel() {
     const L = sh.row() - 1;
     const wc2 = rows.findIndex(x => x.key === 'wc2') + F;
     cgxTotalRow(sh, 10, [{ f: `SUM(K${F}:K${L})-K${wc2}`, v: cmpTotals(rows).extra, s: 'finMoney' }, { v: 'مناديل الحمامات محسوبة على 3 مرات', s: 'finLabel' }], true);
-    sh.add([]);
-    cmpSummary(rows).forEach(l => { const r = sh.add([{ v: l, s: 'note' }]); sh.merge(`A${r}:L${r}`); });
     CGX.download([sh, cmpFloorsSheet()], `مقارنة_المتعاقد_عليه_${cgxToday()}`);
 }
 
@@ -7585,6 +7581,67 @@ function cgUnlockSession(role) {
     cgLockMsg('');
     initCloudSync();
 }
+// ---- signing in when the server can't be reached (2 Dec 2026) ----
+// After each good sign-in, a salted PBKDF2 hash of the password is kept on THIS device only (never sent anywhere,
+// never in the repo). If later the server doesn't answer, the same email + password open the program with the data
+// on this device; nothing syncs until the server answers, and it is tried again every 30 seconds in the background.
+let cgOfflineMode = false, cgOfflineRetry = null;
+async function cgPwHash(pw, saltB64) {
+    const enc = new TextEncoder();
+    const salt = Uint8Array.from(atob(saltB64), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+async function cgMgrLocalSave(email, pw) {
+    try {
+        if (!window.crypto || !crypto.subtle) return;
+        const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+        localStorage.setItem('buffet_v9_mgr_local', JSON.stringify({ e: String(email).toLowerCase(), s: salt, h: await cgPwHash(pw, salt) }));
+    } catch (e) {}
+}
+// true = matches, false = this device knows the account and the password is wrong, null = can't tell
+async function cgMgrLocalCheck(email, pw) {
+    try {
+        const r = JSON.parse(localStorage.getItem('buffet_v9_mgr_local') || 'null');
+        if (!r || !r.s || !r.h || !window.crypto || !crypto.subtle) return null;
+        if (r.e !== String(email).toLowerCase()) return null;
+        return (await cgPwHash(pw, r.s)) === r.h;
+    } catch (e) { return null; }
+}
+function cgOfflineUnlock(email, pw) {
+    cgOfflineMode = true;
+    if (cgMgrSignedIn === null) cgMgrSignedIn = false;
+    try {
+        sessionStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH);
+        sessionStorage.setItem('buffet_v9_bio_ok', '1');
+    } catch (e) {}
+    applyUserRole('admin');
+    cgLockMsg('');
+    const overlay = document.getElementById('app-lock-overlay');
+    if (overlay) overlay.style.setProperty('display', 'none', 'important');
+    updateCloudStatusBadge('offline', 'Offline');
+    try { renderAll(); } catch (e) { console.warn(e); }
+    showToast('فتح على البيانات اللي على الجهاز ده. السيرفر مابيردّش دلوقتي، وأول ما يرد المزامنة هتشتغل لوحدها.', 'warning');
+    clearInterval(cgOfflineRetry);
+    const a = cgAuth();
+    const tryNow = () => {
+        if (!a || !navigator.onLine) return;
+        Promise.race([a.signInWithEmailAndPassword(email, pw), new Promise((_, rej) => setTimeout(() => rej({ code: 'cg/timeout' }), 25000))])
+            .then(cred => {
+                if (!cgIsMgrUser(cred && cred.user) || !cgOfflineMode) return;
+                clearInterval(cgOfflineRetry); cgOfflineRetry = null;
+                cgOfflineMode = false; pw = '';
+                cgMgrSignedIn = true;
+                try { localStorage.setItem('buffet_v9_auth_token', EXPECTED_PASSWORD_HASH); } catch (e) {}
+                initCloudSync();
+                showToast('السيرفر رد ✓ المزامنة شغالة دلوقتي', 'success');
+            })
+            .catch(er => { const c = (er && er.code) || ''; if (c && c !== 'cg/timeout' && c !== 'auth/network-request-failed' && c !== 'auth/internal-error' && c !== 'auth/too-many-requests') { clearInterval(cgOfflineRetry); cgOfflineRetry = null; pw = ''; console.warn('offline retry stopped:', c); } });
+    };
+    cgOfflineRetry = setInterval(tryNow, 30000);
+    setTimeout(tryNow, 3000);
+}
 async function handleUnlockSubmit(e) {
     if (e && e.preventDefault) { try { e.preventDefault(); e.stopPropagation(); } catch (_) {} }
     const emEl = document.getElementById('lock-email-input');
@@ -7598,10 +7655,17 @@ async function handleUnlockSubmit(e) {
     const btn = document.getElementById('lock-submit-btn'); if (btn) btn.disabled = true;
     try {
         // 2 Dec 2026: never wait forever without a word (the button looked like it did nothing)
-        const cred = await Promise.race([a.signInWithEmailAndPassword(email, pw), new Promise((_, rej) => setTimeout(() => rej({ code: 'cg/timeout' }), 25000))]);
+        const cred = await Promise.race([a.signInWithEmailAndPassword(email, pw), new Promise((_, rej) => setTimeout(() => rej({ code: 'cg/timeout' }), localStorage.getItem('buffet_v9_mgr_local') ? 12000 : 25000))]);
         if (!cgIsMgrUser(cred && cred.user)) throw { code: 'auth/invalid-credential' };
     } catch (er) {
         const c = (er && er.code) || '';
+        // the server didn't answer (slow / blocked internet): a computer that signed in here before opens with
+        // the data on it, and keeps trying the server in the background (2 Dec 2026)
+        if (c === 'cg/timeout' || c === 'auth/network-request-failed' || c === 'auth/internal-error') {
+            const off = await cgMgrLocalCheck(email, pw);
+            if (off === true) { if (btn) btn.disabled = false; if (pwEl) pwEl.value = ''; cgOfflineUnlock(email, pw); return false; }
+            if (off === false) { cgLockMsg('الباسورد غلط.'); if (btn) btn.disabled = false; if (pwEl) pwEl.focus(); return false; }
+        }
         cgLockMsg(c === 'auth/network-request-failed' ? 'مفيش نت. اتأكد من النت وجرّب تاني.'
             : c === 'auth/too-many-requests' ? 'محاولات كتير غلط. استنى شوية وجرّب تاني.'
             : c === 'auth/invalid-email' ? 'الإيميل مكتوب غلط.'
@@ -7615,6 +7679,7 @@ async function handleUnlockSubmit(e) {
     if (btn) btn.disabled = false;
     if (pwEl) pwEl.value = '';
     try { localStorage.setItem('buffet_v9_mgr_email', email); } catch (_) {}
+    cgMgrLocalSave(email, pw);
     cgMgrSignedIn = true;
     try {
         cgUnlockSession('admin');
@@ -7661,6 +7726,11 @@ function initCloudSync() {
         updateCloudStatusBadge('offline', 'Offline');
         // a manual sign-in that finished first wins (a late answer here used to lock the program again)
         cgAuthUser().then(u => { if (cgMgrSignedIn === null) cgMgrSignedIn = cgIsMgrUser(u); else if (cgMgrSignedIn) return; initCloudSync(); });
+        return;
+    }
+    if (!cgMgrSignedIn && cgOfflineMode) { // opened without the server (see cgOfflineUnlock): stay open, no cloud yet
+        if (overlay) overlay.style.setProperty('display', 'none', 'important');
+        updateCloudStatusBadge('offline', 'Offline');
         return;
     }
     if (!cgMgrSignedIn) { // not signed in with the manager account: the email + password are needed
@@ -13050,7 +13120,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 5';
+const APP_BUILD = '2026-12-02 · 6';
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
     if (el) el.textContent = 'v ' + APP_BUILD;

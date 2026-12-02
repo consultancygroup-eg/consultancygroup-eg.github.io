@@ -38,6 +38,7 @@ GitHub Pages serves `main` (repo root) at https://consultancygroup-eg.github.io/
 Every change must be committed and pushed to `main`, or the phone keeps showing the old version. The user expects this without being asked. After pushing, wait for the "pages build and deployment" run to finish. The old ship.place and netlify copies are stale and unused.
 
 ## Gotchas
+- `update_bundle.py` escapes `</script` in app.min.js and runs `node --check` on every inline script of the bundle; a «</script>» left readable by the obfuscator once broke the desktop copy (sign-in button dead). Never remove that check.
 - Re-rendering while the user types drops focus. Cloud snapshot renders go through `renderAllWhenNotTyping`.
 - `--bg-surface` is not defined in style.css; use `--bg-card` for solid panels.
 - The repo is public, and secrets are present in the docs and app.js. Don't add more.
