@@ -3158,6 +3158,8 @@ table.print-table.cmp-print td:first-child { width: 24px !important; min-width: 
 .staff-emp { background: var(--bg-subtle); border-radius: var(--radius-md); padding: 0.5rem 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.9rem; }
 .staff-nm { font-weight: 800; }
 .staff-nm small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.76rem; }
+.staff-rename { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 200px; }
+.staff-rename .form-control { font-weight: 700; }
 .staff-code { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: var(--text-secondary); direction: ltr; unicode-bidi: isolate; }
 .staff-lv { color: var(--danger) !important; font-weight: 700 !important; }
 .staff-cv { color: var(--primary) !important; font-weight: 700 !important; }

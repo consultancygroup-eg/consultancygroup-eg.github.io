@@ -1425,6 +1425,7 @@ const EN_EXACT_MAP = {
     // Recipients
     'محمد عبد النبي': 'Mohamed Abdel-Naby',
     'حسن محمد حسن': 'Hassan Mohamed Hassan',
+    'حسن سيد حسن': 'Hassan Sayed Hassan',
     'أحمد عبد المجيد': 'Ahmed Abdel-Meguid',
     'احمد ابراهيم': 'Ahmed Ibrahim',
     'شريهان شعبان': 'Sherihan Shaaban',
@@ -13282,6 +13283,7 @@ let staffSeenReq = null;        // ids already announced (null = first load)
 let staffReqUnsub = null;
 let staffEditingReq = null;     // request id being edited
 let staffAddingFloor = null;    // floor with the "add person" field open
+let staffRenaming = null;       // staff id whose name field is open for editing
 const STAFF_FLOORS = ['الدور الرابع', 'الدور الخامس', 'الدور السادس', 'الدور السابع', 'الدور الثامن', 'الدور التاسع'];
 const staffEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const staffById = id => buffetStaff.find(s => s.id === id);
@@ -13562,9 +13564,13 @@ function renderStaffView() {
                     <select class="form-control" onchange="staffSet('${p.id}','sub',this.value)"><option value="">لا يوجد بديل</option>${buffetStaff.filter(x => x.id !== p.id && !x.leave).map(x => `<option value="${x.id}"${x.id === p.sub ? ' selected' : ''}>${staffEsc(x.name)} (${x.floor.replace('الدور ', '')})</option>`).join('')}</select>
                     <label>حتى:</label><input type="date" class="form-control" value="${staffEsc(p.until || '')}" onchange="staffSet('${p.id}','until',this.value)">
                 </div>` : '';
+            const nm = staffRenaming === p.id
+                ? `<div class="staff-nm staff-rename"><input type="text" id="staff-rename-input" class="form-control" value="${staffEsc(p.name)}" autocomplete="off" onkeydown="if(event.key==='Enter')staffRenameSave('${p.id}'); if(event.key==='Escape'){staffRenaming=null; renderStaffView();}"><div class="staff-ctl"><button type="button" class="btn btn-primary btn-sm" onclick="staffRenameSave('${p.id}')">حفظ الاسم</button><button type="button" class="btn btn-secondary btn-sm" onclick="staffRenaming=null; renderStaffView();">إلغاء</button></div><small>الاسم الجديد يُطبَّق أيضاً على صرفياته السابقة.</small></div>`
+                : `<div class="staff-nm">${staffEsc(p.name)}${st}</div>`;
             return `<div class="staff-emp${p.leave ? ' on-leave' : ''}">
-                <div class="staff-nm">${staffEsc(p.name)}${st}</div>
+                ${nm}
                 <div class="staff-ctl admin-only">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="staffRenameStart('${p.id}')" title="تعديل اسم الموظف">تعديل الاسم</button>
                     <select class="form-control" onchange="staffSet('${p.id}','floor',this.value)" aria-label="دور ${staffEsc(p.name)}">${floorOpts(f)}</select>
                     <button type="button" class="btn btn-primary btn-sm" onclick="staffShowQr('${p.id}')" title="كود يصوّره الموظف بكاميرا موبايله">QR</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="staffSendLink('${p.id}')" title="يفتح واتساب ويرسل له رابط التطبيق باسمه">واتساب</button>
@@ -13611,6 +13617,39 @@ function staffAdd() {
     buffetStaff.push({ id: 's' + Date.now().toString(36), name, floor: staffAddingFloor, code: staffNewCode(), leave: false, sub: '', until: '' });
     staffAddingFloor = null;
     staffSave();
+}
+// Rename a staff member (3 Dec 2026): the new name also goes on their past issues and in the recipients list
+function staffRenameStart(id) {
+    staffRenaming = id;
+    renderStaffView();
+    const i = document.getElementById('staff-rename-input');
+    if (i) { i.focus(); i.select(); }
+}
+function staffRenameSave(id) {
+    const s = staffById(id); if (!s) return;
+    const inp = document.getElementById('staff-rename-input');
+    const name = inp ? inp.value.replace(/\s+/g, ' ').trim() : '';
+    const old = s.name;
+    if (!name) { if (inp) inp.focus(); return; }
+    if (name === old) { staffRenaming = null; renderStaffView(); return; }
+    if (buffetStaff.some(x => x.id !== id && x.name === name)) { showToast('هذا الاسم موجود من قبل', 'warning'); return; }
+    if (!staffConfirm(`تغيير «${old}» إلى «${name}» في «المستخدمين» وفي كل صرفياته السابقة؟`)) return;
+    s.name = name;
+    const stamp = new Date().toISOString();
+    let n = 0;
+    transactions.forEach(t => { if (t && String(t.recipient || '').trim() === old) { t.recipient = name; t.updatedAt = stamp; n++; } });
+    if (Array.isArray(recipientsList)) {
+        const i = recipientsList.indexOf(old);
+        if (i >= 0) { if (recipientsList.includes(name)) recipientsList.splice(i, 1); else recipientsList[i] = name; }
+        else if (!recipientsList.includes(name)) recipientsList.push(name);
+    }
+    staffRenaming = null;
+    persistState();
+    if (typeof updateRecipientsDatalist === 'function') updateRecipientsDatalist();
+    staffSave();
+    staffPublishViews(true);
+    if (typeof renderHistoryTable === 'function') renderHistoryTable();
+    showToast(`تم تعديل الاسم${n ? ` في ${n} صرفية` : ''}`, 'success');
 }
 function staffSet(id, field, val) {
     const s = staffById(id); if (!s) return;
@@ -15938,7 +15977,8 @@ function clBase(s) {
     if (fi >= 0) cleanCfg.tasks.forEach(t => {
         if (!clTasks(s).includes(t.id)) return;
         if ((t.s === 'men' || t.s === 'women') && t.id !== clWcTask(s)) return;
-        const mates = buffetStaff.filter(x => x !== s && x.floor === s.floor && clTasks(x).includes(t.id)).length;
+        // a mate who is away covering another floor (staffOwnFloorTaken) leaves the whole floor to this person
+        const mates = buffetStaff.filter(x => x !== s && x.floor === s.floor && clTasks(x).includes(t.id) && !staffOwnFloorTaken(x)).length;
         out.push({ k: fi + '_' + t.id, f: s.floor, t, part: (t.s === 'half' || t.s === 'extra') ? (mates ? 'نص الدور' : 'الدور كله') : '' });
     });
     const wt = clTask(clWcTask(s));
@@ -15947,7 +15987,9 @@ function clBase(s) {
 }
 function clDuties(s) {
     if (!s || s.leave) return [];
-    const out = clBase(s);
+    // 3 Dec 2026: a substitute whose own floor still has a colleague working there (e.g. Hassan, 8th, covering the
+    // 7th while Ahmed stays on the 8th) is graded only on the floor he covers; the colleague gets the whole own floor
+    const out = staffOwnFloorTaken(s) ? [] : clBase(s);
     buffetStaff.filter(x => x.leave && x.sub === s.id).forEach(x => clBase(x).forEach(d => out.push(Object.assign({}, d, { k: d.k + '_' + x.id, cover: x }))));
     return out;
 }
