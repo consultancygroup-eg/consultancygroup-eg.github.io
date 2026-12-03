@@ -16565,7 +16565,7 @@ function clCfgPane() {
             <small class="cl-sm">مساعدة: ${clE(wcT ? wcT.n : 'الحمام')} فقط في:</small><div>${STAFF_FLOORS.filter(f => f !== s.floor).map(f => `<button type="button" class="cl-tg gold${clWc(s).includes(f) ? ' on' : ''}" onclick="clToggleWc('${s.id}','${f}')">${clFs(f)}</button>`).join('')}</div></div>`;
     }).join('');
     const tasks = cleanCfg.tasks.map(t => `<div class="cl-mrow"><span>${clE(t.n)}${t.x ? `<br><small class="cl-sm">${clE(t.x)}</small>` : ''}</span><span><span class="cl-tag">${t.d ? 'ميعادها ' + t.d.map(i => CL_DN[i]).join(' و') : 'كل يوم شغل'}</span>${t.s === 'extra' ? `<button type="button" class="cl-x" title="حذف المهمة" onclick="clDelTask('${t.id}')">×</button>` : ''}</span></div>`).join('');
-    return `<div class="cl-cfg"><div>${clRotCard()}${clPushCard()}<h3 class="cl-h3">توزيع المهام</h3><p class="cl-hint">اضغط على المهمة لإسنادها للموظف أو إزالتها منه (الداكن = مُسندة له). تساعد الموظفة في الأدوار الأخرى في حمام السيدات فقط. وإذا كان أحد في إجازة اختر البديل، وستظهر مهامه في بطاقة البديل.</p>${staffCards}</div>
+    return `<div class="cl-cfg"><div>${clRotCard()}${clPushCard()}<h3 class="cl-h3">توزيع المهام</h3><p class="cl-hint">اللون الداكن = مُسندة إليه. الضغط على «إجازة» ينقل الدور للبديل.</p>${staffCards}</div>
         <div><h3 class="cl-h3">المهام</h3><div class="cl-card">${tasks}
             <div class="cl-add"><b>إضافة مهمة</b><div class="cl-two"><input id="cl-newtask" class="form-control" placeholder="مثلاً: مدخل العمارة" value="${clE(CL.newName)}" oninput="CL.newName=this.value" onkeydown="if(event.key==='Enter')clAddTask()"><button type="button" class="cl-btn gold" onclick="clAddTask()">إضافة</button></div>
             <small class="cl-sm">ميعادها (من غير اختيار = كل يوم):</small><div>${(cleanCfg.workDays || []).map(i => `<button type="button" class="cl-tg${CL.newDays.includes(i) ? ' on' : ''}" onclick="clNewDay(${i})">${CL_DN[i]}</button>`).join('')}</div>
@@ -16632,7 +16632,7 @@ function clRotApply() {
 function clRotCard() {
     const last = (cleanCfg.rot || []).slice(-1)[0];
     const thisMonth = last && last.date.slice(0, 7) === localTodayStr().slice(0, 7);
-    let h = `<div class="cl-rot"><b>الروتيشن الشهري</b><span class="cl-hint" style="margin:0">يتبادل الرجال الأدوار عشوائياً، ويأخذ كل منهم دوراً لم يأخذه في هذه الجولة حتى يمر على كل الأدوار المسموحة له. السيدات ثابتات. الأماكن الجديدة تُسجّل في «المستخدمين» وفي صرف البوفيه أيضاً.</span>
+    let h = `<div class="cl-rot"><b>الروتيشن الشهري</b><span class="cl-hint" style="margin:0">يتبادل الرجال الأدوار عشوائياً، والسيدات ثابتات. الأماكن الجديدة تُسجّل في «المستخدمين» وفي صرف البوفيه أيضاً.</span>
         <span class="cl-hint" style="margin:0">${last ? `آخر روتيشن: ${clDayLbl(last.date)}${thisMonth ? '' : ' · <b class="cl-red">لم يتم هذا الشهر</b>'}` : 'لم يتم أي تدوير من قبل.'}</span>`;
     if (CL.rot) {
         const ids = Object.keys(CL.rot.map);
@@ -17057,10 +17057,12 @@ function clPushCard() {
         <button type="button" class="cl-btn big" onclick="cgPush(cleanCfg.ntfyMgr,'تجربة إشعارات إدارة المرافق','إذا ظهر لك هذا فالإشعارات تعمل ✓'); showToast('تم إرسال إشعار التجربة','success');">إرسال إشعار تجربة</button></div></details>
         <span class="cl-hint" style="margin:0">رسالة خطوات ntfy لموظف:</span>
         <div>${buffetStaff.map(s => `<button type="button" class="cl-tg" onclick="clPushSendSteps('${s.id}')">${clE(s.name)}</button>`).join('')}</div>`;
-    return `<div class="cl-rot"><b>إشعارات فورية</b><span class="cl-hint" style="margin:0">تصلك على الهاتف حتى والبرنامج مغلق: طلب صرف جديد، «تم الإصلاح»، انتهاء مهمة أو مشوار.</span>
-        ${cgWpBlock('clRender', 'cl-btn big')}
+    // 3 Dec 2026: the card shows only the staff line; the manager's device button stays on phones (hidden on the desktop copy),
+    // and the ntfy way shows only when the new way failed on this phone
+    const wp = cgWpState() === 'file' ? '' : cgWpBlock('clRender', 'cl-btn big');
+    return `<div class="cl-rot"><b>إشعارات فورية</b>
         <span class="cl-hint" style="margin:0">الموظفون: يفتح كل موظف تطبيقه ← «تقييمي» ← «إشعارات فورية» ← «تفعيل الإشعارات». فتصله الملاحظات والمهام وقرار طلب الصرف.</span>
-        <details class="cl-wp-old"${cgWpFailed ? ' open' : ''}><summary>${cgWpFailed ? 'طريقة بديلة لهذا الهاتف (تطبيق ntfy)' : 'الطريقة القديمة (تطبيق ntfy)'}</summary><span class="cl-hint" style="margin:0">لم تعد مطلوبة. تُستخدم فقط لمن لم يفعّل الإشعارات بالطريقة الجديدة.</span>${ntfy}</details></div>`;
+        ${wp}${cgWpFailed ? `<details class="cl-wp-old" open><summary>طريقة بديلة لهذا الهاتف (تطبيق ntfy)</summary>${ntfy}</details>` : ''}</div>`;
 }
 function clPushEnable() {
     if (!clCanEdit()) return;
