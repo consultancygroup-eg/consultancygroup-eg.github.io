@@ -12693,6 +12693,7 @@ function exportHistoryToCSV(only) {
 function exportFloorsMatrixToCSV(only) {
     const trans = getCycleTransactions();
     const F = CGX.FIRST;
+    const TC = cgxFloorTotalCol(only ? cgxCycleDays() : null); // the total column of each floor sheet
     const sh = CGX.report({
         name: 'استهلاك الأدوار', title: 'تحليل استهلاك الطوابق (4 - 9)',
         subtitle: `الدورة: ${activeCycleKey}   |   تاريخ التقرير: ${cgxToday()}`,
@@ -12702,7 +12703,7 @@ function exportFloorsMatrixToCSV(only) {
     inventory.forEach((item, i) => {
         const r = F + i;
         const q = CGX_FLOORS.map(fl => trans.filter(t => t.itemId === item.id && t.floor === fl).reduce((s, t) => s + Number(t.qty), 0));
-        sh.add([{ v: i + 1, s: 'center' }, { v: trText(item.name), s: 'textBold' }, { v: trText(item.unit), s: 'center' }, ...q.map((v, k) => only ? { f: `'${CGX_FLOORS[k]}'!D${r}`, v, s: 'int' } : { v, s: 'int' }), { f: `SUM(D${r}:I${r})`, v: q.reduce((a, b) => a + b, 0), s: 'totInt' }]);
+        sh.add([{ v: i + 1, s: 'center' }, { v: trText(item.name), s: 'textBold' }, { v: trText(item.unit), s: 'center' }, ...q.map((v, k) => only ? { f: `'${CGX_FLOORS[k]}'!${TC}${r}`, v, s: 'int' } : { v, s: 'int' }), { f: `SUM(D${r}:I${r})`, v: q.reduce((a, b) => a + b, 0), s: 'totInt' }]);
     });
     const L = F + inventory.length - 1;
     cgxTotalRow(sh, 3, ['D', 'E', 'F', 'G', 'H', 'I', 'J'].map(c => ({ f: `SUM(${c}${F}:${c}${L})`, s: 'totInt' })));
@@ -12735,22 +12736,68 @@ function exportPurchaseOrderToCSV(only) {
     CGX.download(sh, `أمر_شراء_المورد_${cgxToday()}`);
 }
 
-// One floor's issues for the cycle: the user types what the floor took, and it flows by formula into
-// "استهلاك الأدوار" (that floor's column), then "المخزن الرئيسي" (issued, balance) and the supplier order (issued, qty)
-function cgxFloorIssueSheet(fl) {
+// The days of the active cycle shown on the floor sheets (6 Dec 2026): every day from the cycle start to its end,
+// without Friday and Saturday (no issues on those days), unless something was issued on one of them (then it shows,
+// so no quantity is lost). null when the cycle is "ALL" (the floor sheet then keeps one total column).
+function cgxCycleDays() {
+    const from = ymdNorm(cycleFromOfKey(activeCycleKey)), to = ymdNorm(cycleToOfKey(activeCycleKey));
+    if (activeCycleKey === 'ALL' || !from || !to || from > to) return null;
+    const used = new Set(getCycleTransactions().map(t => ymdNorm(t.date)));
+    const out = [];
+    for (let ds = from, n = 0; ds <= to && n < 400; ds = ymdAddDays(ds, 1), n++) {
+        const wd = new Date(ds + 'T12:00:00').getDay();
+        if ((wd !== 5 && wd !== 6) || used.has(ds)) out.push(ds);
+    }
+    return out.length ? out : null;
+}
+// The column of a floor sheet that holds the item's total for the cycle (read by "استهلاك الأدوار")
+function cgxFloorTotalCol(days) { return days ? CGX.colName(3 + days.length) : 'D'; }
+const CGX_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const cgxDM = ds => `${ds.slice(8, 10)}/${ds.slice(5, 7)}`;
+
+// One floor's issues for the cycle, one column per day: the user types what the floor took under the day,
+// the row total flows by formula into "استهلاك الأدوار" (that floor's column), then "المخزن الرئيسي" (issued, balance)
+// and the supplier order (issued, qty)
+function cgxFloorIssueSheet(fl, days) {
     const trans = getCycleTransactions();
     const F = CGX.FIRST;
+    if (!days) {
+        const sh = CGX.report({
+            name: fl, title: `صرف ${fl}`,
+            subtitle: `الدورة: ${activeCycleKey}   |   اكتب الكمية التي استلمها الدور، وستظهر في المخزن واستهلاك الأدوار وأمر الشراء`,
+            columns: [{ h: 'م', w: 6 }, { h: 'اسم الصنف', w: 26 }, { h: 'الوحدة', w: 10 }, { h: 'الكمية المنصرفة خلال الدورة', w: 22 }, { h: 'ملاحظات', w: 26 }]
+        });
+        inventory.forEach((item, i) => {
+            const q = trans.filter(t => t.itemId === item.id && t.floor === fl).reduce((s, t) => s + Number(t.qty), 0);
+            sh.add([{ v: i + 1, s: 'center' }, { v: trText(item.name), s: 'textBold' }, { v: trText(item.unit), s: 'center' }, { v: q, s: 'inputInt' }, { v: '', s: 'text' }]);
+        });
+        const L = F + inventory.length - 1;
+        cgxTotalRow(sh, 3, [{ f: `SUM(D${F}:D${L})`, s: 'totInt' }, { v: '', s: 'totLabel' }]);
+        return sh;
+    }
+    const from = ymdNorm(cycleFromOfKey(activeCycleKey)), to = ymdNorm(cycleToOfKey(activeCycleKey));
     const sh = CGX.report({
-        name: fl, title: `صرف ${fl}`,
-        subtitle: `الدورة: ${activeCycleKey}   |   اكتب الكمية التي استلمها الدور، وستظهر في المخزن واستهلاك الأدوار وأمر الشراء`,
-        columns: [{ h: 'م', w: 6 }, { h: 'اسم الصنف', w: 26 }, { h: 'الوحدة', w: 10 }, { h: 'الكمية المنصرفة خلال الدورة', w: 22 }, { h: 'ملاحظات', w: 26 }]
+        name: fl, title: `صرف ${fl} باليوم`,
+        subtitle: `الدورة: من ${cgxDM(from)} إلى ${cgxDM(to)} (بدون الجمعة والسبت)   |   اكتب الكمية تحت اليوم الذي صُرفت فيه، وسيظهر الإجمالي في المخزن واستهلاك الأدوار وأمر الشراء`,
+        columns: [{ h: 'م', w: 5 }, { h: 'اسم الصنف', w: 22 }, { h: 'الوحدة', w: 9 },
+            ...days.map(ds => ({ h: `${CGX_WEEKDAYS[new Date(ds + 'T12:00:00').getDay()]}\n${cgxDM(ds)}`, w: 8.5 })),
+            { h: 'الإجمالي', w: 10 }, { h: 'ملاحظات', w: 18 }],
+        landscape: true
     });
+    sh.heights[CGX.HEAD_ROW] = 36;
+    const c1 = CGX.colName(3), cN = CGX.colName(2 + days.length);
     inventory.forEach((item, i) => {
-        const q = trans.filter(t => t.itemId === item.id && t.floor === fl).reduce((s, t) => s + Number(t.qty), 0);
-        sh.add([{ v: i + 1, s: 'center' }, { v: trText(item.name), s: 'textBold' }, { v: trText(item.unit), s: 'center' }, { v: q, s: 'inputInt' }, { v: '', s: 'text' }]);
+        const r = F + i;
+        const mine = trans.filter(t => t.itemId === item.id && t.floor === fl);
+        const q = days.map(ds => mine.filter(t => ymdNorm(t.date) === ds).reduce((s, t) => s + Number(t.qty), 0));
+        sh.add([{ v: i + 1, s: 'center' }, { v: trText(item.name), s: 'textBold' }, { v: trText(item.unit), s: 'center' },
+            ...q.map(v => ({ v: v || '', s: 'inputInt' })),
+            { f: `SUM(${c1}${r}:${cN}${r})`, v: q.reduce((a, b) => a + b, 0), s: 'totInt' }, { v: '', s: 'text' }]);
     });
     const L = F + inventory.length - 1;
-    cgxTotalRow(sh, 3, [{ f: `SUM(D${F}:D${L})`, s: 'totInt' }, { v: '', s: 'totLabel' }]);
+    const tots = [];
+    for (let c = 3; c <= 3 + days.length; c++) { const n = CGX.colName(c); tots.push({ f: `SUM(${n}${F}:${n}${L})`, s: 'totInt' }); }
+    cgxTotalRow(sh, 3, [...tots, { v: '', s: 'totLabel' }]);
     return sh;
 }
 
@@ -12758,10 +12805,11 @@ function cgxFloorIssueSheet(fl) {
 // main store · floor consumption · one sheet per floor (4 → 9) · supplier purchase order. All linked:
 // a number typed on a floor sheet updates consumption, the store balance and the purchase order.
 function exportBuffetAllExcel() {
+    const days = cgxCycleDays();
     CGX.download([
         exportInventoryToCSV(true),
         exportFloorsMatrixToCSV(true),
-        ...CGX_FLOORS.map(cgxFloorIssueSheet),
+        ...CGX_FLOORS.map(fl => cgxFloorIssueSheet(fl, days)),
         exportPurchaseOrderToCSV(true)
     ], `مصروفات_البوفيه_كاملة_${cgxToday()}`);
 }
@@ -13124,7 +13172,7 @@ function printDeptsReportNow(opts) {
 
 // Build stamp shown small under the home screen buttons: tells if a device already has the latest update.
 // Raise it with every change that should be checked on the phone.
-const APP_BUILD = '2026-12-02 · 12';
+const APP_BUILD = '2026-12-06 · 1';
 // filled in by tools/build.mjs: when this copy was built (ms) and a hash of its sources; version.json on the live site holds the newest
 const APP_BUILD_T = Number('__CG_BUILD_T__') || 0;
 document.addEventListener('DOMContentLoaded', () => {
