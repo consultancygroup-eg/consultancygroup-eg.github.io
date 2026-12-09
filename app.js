@@ -15855,6 +15855,7 @@ function cgStaleCheck(force) {
             const liveT = Number(v && v.t) || 0;
             if (liveT > APP_BUILD_T) {
                 let tried = ''; try { tried = sessionStorage.getItem('cg_stale_tried'); } catch (e) {}
+                if (cgPhoneAutoUpdate()) return;
                 const why = tried === String(APP_BUILD_T)
                     ? 'حاولت التحديث ولم ينجح، غالباً بسبب بطء الإنترنت. أغلق البرنامج تماماً وافتحه مرة أخرى على إنترنت جيد.'
                     : cgStaleWhy(liveT);
@@ -15870,10 +15871,41 @@ function cgStaleCheck(force) {
             cgStaleBar('unknown', 'لست متأكداً أن لديك آخر تحديث', why, 0);
         });
 }
+// Phone only (9 Dec 2026): a newer version installs itself, with no tap and no closing the program.
+// It waits while the manager is typing, has a window open or a save is still going to the cloud, then reloads.
+// The computer keeps the bar with «حدّث الآن».
+let cgAutoUpdTimer = null;
+function cgPhoneBusy() {
+    try {
+        const ae = document.activeElement;
+        if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+        if (document.querySelector('.modal-overlay.active, .modal-overlay.show')) return true;
+        if (typeof M !== 'undefined' && M.sheet) return true;
+        if (typeof cgSyncRunning !== 'undefined' && cgSyncRunning) return true;
+        const sel = document.getElementById('terminal-selected-items-count');
+        if (sel && Number(sel.textContent) > 0) return true;
+    } catch (e) {}
+    return false;
+}
+function cgPhoneAutoUpdate() {
+    if (!document.body.classList.contains('cg-m') || location.protocol === 'file:') return false;
+    // already tried once for this copy and it came back old (slow internet): show the bar, don't loop
+    try { if (sessionStorage.getItem('cg_stale_tried') === String(APP_BUILD_T)) return false; } catch (e) {}
+    const go = () => {
+        if (cgPhoneBusy()) return false;
+        clearInterval(cgAutoUpdTimer); cgAutoUpdTimer = null;
+        try { if (typeof showToast === 'function') showToast('جارٍ تحميل آخر تحديث للبرنامج…', 'info'); } catch (e) {}
+        cgStaleUpdate();
+        return true;
+    };
+    if (!go() && !cgAutoUpdTimer) cgAutoUpdTimer = setInterval(go, 10000);
+    return true;
+}
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => cgStaleCheck(true), 6000);
-    setInterval(() => { if (!document.hidden) cgStaleCheck(true); }, 15 * 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) cgStaleCheck(); });
+    // the phone checks every 3 minutes and each time the program comes back to the front; the computer every 15
+    setInterval(() => { if (!document.hidden) cgStaleCheck(true); }, (document.body.classList.contains('cg-m') ? 3 : 15) * 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) cgStaleCheck(document.body.classList.contains('cg-m')); });
     window.addEventListener('online', () => setTimeout(() => cgStaleCheck(true), 3000));
 });
 
@@ -15881,6 +15913,7 @@ document.addEventListener('DOMContentLoaded', () => {
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', ev => {
         if (!ev.data || ev.data.type !== 'cg-updated' || document.getElementById('cg-update-bar')) return;
+        if (cgPhoneAutoUpdate()) return; // the phone updates itself
         const bar = document.createElement('button');
         bar.id = 'cg-update-bar'; bar.type = 'button'; bar.className = 'no-print';
         bar.innerHTML = '<b>توجد نسخة أحدث من البرنامج</b><span>اضغط هنا للتحديث</span>';
