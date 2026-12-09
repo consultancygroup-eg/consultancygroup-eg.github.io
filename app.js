@@ -13208,9 +13208,16 @@ function printDeptsReportNow(opts) {
 const APP_BUILD = '2026-12-06 · 1';
 // filled in by tools/build.mjs: when this copy was built (ms) and a hash of its sources; version.json on the live site holds the newest
 const APP_BUILD_T = Number('__CG_BUILD_T__') || 0;
+// 9 Dec 2026: the stamp shows when this copy was built (date and time), so it changes with every update by itself.
+// APP_BUILD was typed by hand and stayed «2026-12-06» for days, which looked like the phone had not updated.
+function cgBuildLabel() {
+    if (!APP_BUILD_T) return APP_BUILD;
+    const d = new Date(APP_BUILD_T), p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} · ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById('app-build-stamp');
-    if (el) el.textContent = 'v ' + APP_BUILD;
+    if (el) el.textContent = 'v ' + cgBuildLabel();
 });
 
 // ==========================================================================
@@ -17058,7 +17065,7 @@ async function cgWpSubscribe(ask) {
 }
 // «تحديث لآخر نسخة» (2 Dec 2026): empties the saved copy and opens the newest one from the internet.
 // The service worker itself is kept (removing it would also remove the phone's notifications).
-function cgUpdBtn(cls) { return `<button type="button" class="${cls}" onclick="cgForceUpdate()">تحديث لآخر نسخة (النسخة الحالية: ${APP_BUILD})</button>`; }
+function cgUpdBtn(cls) { return `<button type="button" class="${cls}" onclick="cgForceUpdate()">تحديث لآخر نسخة (النسخة الحالية: ${cgBuildLabel()})</button>`; }
 async function cgForceUpdate() {
     try { showToast('جارٍ التحديث لآخر نسخة…', 'info'); } catch (e) {}
     if (location.protocol === 'file:') { location.href = location.href.split('#')[0].split('?')[0]; return; } // the desktop loader fetches the live copy
