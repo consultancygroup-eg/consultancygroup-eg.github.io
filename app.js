@@ -3407,6 +3407,39 @@ function renderFloorsMatrix() {
             </tr>
         `;
     }
+    renderFloorsGroups();
+}
+
+// Phone (9 Dec 2026): under the floors matrix, each floor's issues of one day sit in one frame
+// (gold for today). «تعديل» opens the same group window as the history log on the computer.
+let fgFloor = 'الكل', fgLimit = 30;
+function renderFloorsGroups() {
+    const box = document.getElementById('floors-groups');
+    if (!box || !document.body.classList.contains('cg-m')) return;
+    const floors = ['الدور الرابع', 'الدور الخامس', 'الدور السادس', 'الدور السابع', 'الدور الثامن', 'الدور التاسع'];
+    let logs = getCycleTransactions().slice();
+    if (fgFloor !== 'الكل') logs = logs.filter(l => l.floor === fgFloor);
+    logs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || floors.indexOf(a.floor) - floors.indexOf(b.floor) || (b.id - a.id));
+    const groups = []; const gi = new Map();
+    logs.forEach(l => { const k = (l.date || '') + '|' + (l.floor || ''); if (!gi.has(k)) { gi.set(k, { rows: [] }); groups.push(gi.get(k)); } gi.get(k).rows.push(l); });
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const canEdit = currentUserRole !== 'viewer';
+    const today = localTodayStr();
+    const chip = (f, label) => `<button type="button" class="m-chip${fgFloor === f ? ' on' : ''}" onclick="fgFloor='${f}'; fgLimit=30; renderFloorsGroups()">${label}</button>`;
+    box.innerHTML = `<div class="fg-title">الصرف حسب الدور</div>
+        <div class="m-floors7">${chip('الكل', 'الكل')}${floors.map((f, i) => chip(f, i + 4)).join('')}</div>
+        ${groups.slice(0, fgLimit).map(g => {
+            const r0 = g.rows[0];
+            const ids = g.rows.map(r => r.id).join(',');
+            const who = [...new Set(g.rows.map(r => r.recipient).filter(Boolean))].join('، ');
+            return `<div class="fg-grp${r0.date === today ? ' today' : ''}">
+                <div class="fg-head"><div><b>${esc(r0.floor)}</b><small>${esc(r0.date || '')}${who ? ' · ' + esc(who) : ''}</small></div>
+                    ${canEdit ? `<button type="button" class="fg-edit" onclick="openGroupEditModal([${ids}])">${mIco('pencil', 15)} تعديل</button>` : ''}</div>
+                ${g.rows.map(l => { const it = inventory.find(i => i.id === l.itemId); return `<div class="fg-row"><span>${esc(it ? it.name : 'صنف غير معروف')}</span><b>${esc(l.qty)} <small>${esc(it ? it.unit : '')}</small></b></div>`; }).join('')}
+            </div>`;
+        }).join('') || '<div class="m-empty">لا يوجد صرف في هذه الدورة</div>'}
+        ${groups.length > fgLimit ? `<button type="button" class="m-line-btn" onclick="fgLimit+=30; renderFloorsGroups()">اعرض أقدم (${groups.length - fgLimit})</button>` : ''}`;
+    if (typeof mIcons === 'function') mIcons(box);
 }
 
 // --- HISTORY AUDIT LOG ---
