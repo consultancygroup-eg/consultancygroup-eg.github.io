@@ -3353,6 +3353,8 @@ body.cg-m .fg-wrap { flex-direction: column; gap: 10px; margin-top: 12px; }
 .fg-edit { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; min-height: 36px; padding: 0 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .fg-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); font-size: 14px; color: var(--text-primary); }
 .fg-row:last-child { border-bottom: 0; }
+.fg-row-btn { width: 100%; border: 0; border-bottom: 1px solid var(--border-subtle); background: none; font-family: inherit; text-align: start; cursor: pointer; }
+.fg-row-btn:active { background: var(--primary-light); }
 .fg-row b { color: var(--primary); font-weight: 800; white-space: nowrap; }
 .fg-row b small { color: var(--text-muted); font-weight: 500; font-size: 11px; }
 /* the group edit window fits a phone: item, quantity and ✖ all visible without side scrolling */

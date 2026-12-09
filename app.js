@@ -3419,27 +3419,39 @@ function renderFloorsGroups() {
     const floors = ['الدور الرابع', 'الدور الخامس', 'الدور السادس', 'الدور السابع', 'الدور الثامن', 'الدور التاسع'];
     let logs = getCycleTransactions().slice();
     if (fgFloor !== 'الكل') logs = logs.filter(l => l.floor === fgFloor);
-    logs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || floors.indexOf(a.floor) - floors.indexOf(b.floor) || (b.id - a.id));
+    const chip = (f, label) => `<button type="button" class="m-chip${fgFloor === f ? ' on' : ''}" onclick="fgFloor='${f}'; fgLimit=30; renderFloorsGroups()">${label}</button>`;
+    const c = fgCardsHtml(logs, fgLimit, false);
+    box.innerHTML = `<div class="fg-title">الصرف حسب الدور</div>
+        <div class="m-floors7">${chip('الكل', 'الكل')}${floors.map((f, i) => chip(f, i + 4)).join('')}</div>
+        ${c.html || '<div class="m-empty">لا يوجد صرف في هذه الدورة</div>'}
+        ${c.more ? `<button type="button" class="m-line-btn" onclick="fgLimit+=30; renderFloorsGroups()">اعرض أقدم (${c.more})</button>` : ''}`;
+    if (typeof mIcons === 'function') mIcons(box);
+}
+// One frame per day + floor (newest first). Shared by the phone floors screen and the phone history log.
+// rowsTap: each item opens its own sheet (PDF voucher, single edit, delete), as the old history list did.
+function fgCardsHtml(logs, limit, rowsTap) {
+    const floors = ['الدور الرابع', 'الدور الخامس', 'الدور السادس', 'الدور السابع', 'الدور الثامن', 'الدور التاسع'];
+    logs = logs.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || floors.indexOf(a.floor) - floors.indexOf(b.floor) || (b.id - a.id));
     const groups = []; const gi = new Map();
     logs.forEach(l => { const k = (l.date || '') + '|' + (l.floor || ''); if (!gi.has(k)) { gi.set(k, { rows: [] }); groups.push(gi.get(k)); } gi.get(k).rows.push(l); });
     const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const canEdit = currentUserRole !== 'viewer';
     const today = localTodayStr();
-    const chip = (f, label) => `<button type="button" class="m-chip${fgFloor === f ? ' on' : ''}" onclick="fgFloor='${f}'; fgLimit=30; renderFloorsGroups()">${label}</button>`;
-    box.innerHTML = `<div class="fg-title">الصرف حسب الدور</div>
-        <div class="m-floors7">${chip('الكل', 'الكل')}${floors.map((f, i) => chip(f, i + 4)).join('')}</div>
-        ${groups.slice(0, fgLimit).map(g => {
-            const r0 = g.rows[0];
-            const ids = g.rows.map(r => r.id).join(',');
-            const who = [...new Set(g.rows.map(r => r.recipient).filter(Boolean))].join('، ');
-            return `<div class="fg-grp${r0.date === today ? ' today' : ''}">
-                <div class="fg-head"><div><b>${esc(r0.floor)}</b><small>${esc(r0.date || '')}${who ? ' · ' + esc(who) : ''}</small></div>
-                    ${canEdit ? `<button type="button" class="fg-edit" onclick="openGroupEditModal([${ids}])">${mIco('pencil', 15)} تعديل</button>` : ''}</div>
-                ${g.rows.map(l => { const it = inventory.find(i => i.id === l.itemId); return `<div class="fg-row"><span>${esc(it ? it.name : 'صنف غير معروف')}</span><b>${esc(l.qty)} <small>${esc(it ? it.unit : '')}</small></b></div>`; }).join('')}
-            </div>`;
-        }).join('') || '<div class="m-empty">لا يوجد صرف في هذه الدورة</div>'}
-        ${groups.length > fgLimit ? `<button type="button" class="m-line-btn" onclick="fgLimit+=30; renderFloorsGroups()">اعرض أقدم (${groups.length - fgLimit})</button>` : ''}`;
-    if (typeof mIcons === 'function') mIcons(box);
+    const html = groups.slice(0, limit).map(g => {
+        const r0 = g.rows[0];
+        const ids = g.rows.map(r => r.id).join(',');
+        const who = [...new Set(g.rows.map(r => r.recipient).filter(Boolean))].join('، ');
+        return `<div class="fg-grp${r0.date === today ? ' today' : ''}">
+            <div class="fg-head"><div><b>${esc(r0.floor)}</b><small>${esc(r0.date || '')}${who ? ' · ' + esc(who) : ''}</small></div>
+                ${canEdit ? `<button type="button" class="fg-edit" onclick="openGroupEditModal([${ids}])">${mIco('pencil', 15)} تعديل</button>` : ''}</div>
+            ${g.rows.map(l => {
+                const it = inventory.find(i => i.id === l.itemId);
+                const inner = `<span>${esc(it ? it.name : 'صنف غير معروف')}</span><b>${esc(l.qty)} <small>${esc(it ? it.unit : '')}</small></b>`;
+                return rowsTap ? `<button type="button" class="fg-row fg-row-btn" onclick="mHistSheet(${l.id})">${inner}</button>` : `<div class="fg-row">${inner}</div>`;
+            }).join('')}
+        </div>`;
+    }).join('');
+    return { html, more: Math.max(0, groups.length - limit) };
 }
 
 // --- HISTORY AUDIT LOG ---
@@ -15469,21 +15481,16 @@ function mRenderHistory() {
     if (M.hFloor !== 'الكل') logs = logs.filter(l => l.floor === M.hFloor);
     const q = String(M.hQ || '').trim();
     if (q) logs = logs.filter(l => { const it = inventory.find(i => i.id === l.itemId); return (it && it.name.includes(q)) || String(l.recipient || '').includes(q); });
-    logs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.id - a.id));
     const total = logs.reduce((a, l) => a + (Number(l.qty) || 0), 0);
-    let last = '';
+    // 9 Dec 2026: one frame per day + floor with «تعديل» for the whole group; a tap on an item still opens its own sheet
+    const c = fgCardsHtml(logs, M.hLimit, true);
     pane.innerHTML = `<div class="m-stack">
         ${mCycleSelect()}
         <div class="m-floors7"><button type="button" class="m-chip${M.hFloor === 'الكل' ? ' on' : ''}" onclick="M.hFloor='الكل'; mRenderHistory()">الكل</button>${FURN_FLOORS.map((f, i) => `<button type="button" class="m-chip${M.hFloor === f ? ' on' : ''}" onclick="M.hFloor='${f}'; mRenderHistory()">${i + 4}</button>`).join('')}</div>
         <input type="search" class="m-field" placeholder="دوّر بالصنف أو اسم المستلم" aria-label="بحث في السجل" value="${escHtml(q)}" onchange="M.hQ=this.value; mRenderHistory()">
         <div class="m-total" style="margin:0;"><span>${logs.length} حركة صرف</span><b>${mNum(total)} قطعة</b></div>
-        <div class="m-card" style="padding:0 14px;">${logs.slice(0, M.hLimit).map(l => {
-            const it = inventory.find(i => i.id === l.itemId);
-            const head = l.date !== last ? `<div class="m-subh" style="padding:10px 0 2px;border:0;">${escHtml(l.date || '')}</div>` : '';
-            last = l.date;
-            return head + `<button type="button" class="m-row m-row-btn" onclick="mHistSheet(${l.id})"><div class="m-grow"><b>${escHtml(it ? it.name : 'صنف غير معروف')}</b><small>${escHtml(l.floor || '')} · ${escHtml(l.recipient || '')}</small></div><div class="m-qty"><b style="font-size:19px;">${mNum(l.qty)}</b><small>${escHtml(it ? it.unit : '')}</small></div></button>`;
-        }).join('') || '<div class="m-empty">لا توجد حركات في هذه الدورة</div>'}</div>
-        ${logs.length > M.hLimit ? `<button type="button" class="m-line-btn" onclick="M.hLimit+=80; mRenderHistory()">اعرض أقدم (${logs.length - M.hLimit})</button>` : ''}
+        ${c.html || '<div class="m-card"><div class="m-empty">لا توجد حركات في هذه الدورة</div></div>'}
+        ${c.more ? `<button type="button" class="m-line-btn" onclick="M.hLimit+=30; mRenderHistory()">اعرض أقدم (${c.more})</button>` : ''}
     </div>`;
     const sel = pane.querySelector('.m-cycle select'); if (sel) sel.value = activeCycleKey;
     mIcons(pane);
