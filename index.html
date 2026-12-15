@@ -192,6 +192,8 @@
 
             <!-- Upcoming supplier payment reminders (filled by app.js) -->
             <div id="portal-payment-reminders"></div>
+            <!-- Rent from the third floor tenant: due / late / yearly increase (app.js renderLeaseModule) -->
+            <div id="portal-lease-reminders"></div>
 
             <!-- 4 Main Section Cards -->
             <div class="portal-cards-grid">
@@ -1720,6 +1722,11 @@
                                 <span>المصروفات الأساسية للشركة كل شهر</span>
                                 <span class="badge badge-success">7</span>
                             </button>
+                            <button onclick="switchCustodySubtab('lease')" id="cust-subtab-btn-lease" class="custody-subtab-btn">
+                                <i data-lucide="building-2" style="width:16px;height:16px;"></i>
+                                <span>إيجار الدور الثالث</span>
+                                <span class="badge badge-warning" id="badge-lease" style="display:none;"></span>
+                            </button>
                         </div>
 
                         <!-- SUB-PANE A: MAIN CUSTODY LEDGER -->
@@ -1925,6 +1932,11 @@
                                     <tfoot id="monthly-core-tfoot"></tfoot>
                                 </table>
                             </div>
+                        </div>
+
+                        <!-- SUB-PANE: LEASES (the tenant of the third floor pays us every month; app.js renderLeaseModule) -->
+                        <div id="cust-subpane-lease" style="display: none;">
+                            <div id="lease-body"></div>
                         </div>
 
                     </div>
