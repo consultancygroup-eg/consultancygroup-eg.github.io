@@ -35,6 +35,15 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(CACHE).then(async cache => {
         const key = own ? (req.mode === 'navigate' ? new Request(url.origin + url.pathname) : req) : req;
         const cached = await cache.match(key, { ignoreSearch: own });
+        // 20 Dec 2026: an update asked by the program («حدّث الآن», or the phone updating itself) waits for the whole
+        // new file and saves it before answering, with no 3 s limit, so the reload right after opens the new version.
+        if (own && req.cache === 'reload') {
+            try {
+                const res = await fetch(req, { cache: 'no-store' });
+                if (res && res.ok) { await cache.put(key, res.clone()); return res; }
+            } catch (er) {}
+            return cached || Response.error();
+        }
         let changed = false, servedCached = true;
         const fromNet = fetch(req, { cache: 'no-store' }).then(res => {
             if (res && (res.ok || res.type === 'opaque')) {
