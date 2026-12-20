@@ -194,6 +194,8 @@
             <div id="portal-payment-reminders"></div>
             <!-- Rent from the third floor tenant: due / late / yearly increase (app.js renderLeaseModule) -->
             <div id="portal-lease-reminders"></div>
+            <!-- Government funds payments: due within a week / late (app.js renderGovModule) -->
+            <div id="portal-gov-reminders"></div>
 
             <!-- 4 Main Section Cards -->
             <div class="portal-cards-grid">
@@ -1727,6 +1729,11 @@
                                 <span>إيجار الدور الثالث</span>
                                 <span class="badge badge-warning" id="badge-lease" style="display:none;"></span>
                             </button>
+                            <button onclick="switchCustodySubtab('gov')" id="cust-subtab-btn-gov" class="custody-subtab-btn">
+                                <i data-lucide="landmark" style="width:16px;height:16px;"></i>
+                                <span>المدفوعات الحكومية</span>
+                                <span class="badge badge-warning" id="badge-gov" style="display:none;"></span>
+                            </button>
                         </div>
 
                         <!-- SUB-PANE A: MAIN CUSTODY LEDGER -->
@@ -1937,6 +1944,11 @@
                         <!-- SUB-PANE: LEASES (the tenant of the third floor pays us every month; app.js renderLeaseModule) -->
                         <div id="cust-subpane-lease" style="display: none;">
                             <div id="lease-body"></div>
+                        </div>
+
+                        <!-- SUB-PANE: GOVERNMENT PAYMENTS (three government funds; app.js renderGovModule) -->
+                        <div id="cust-subpane-gov" style="display: none;">
+                            <div id="gov-body"></div>
                         </div>
 
                     </div>
