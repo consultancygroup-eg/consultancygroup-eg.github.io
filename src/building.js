@@ -26,34 +26,9 @@ function cgBGroup(rows) { // one line for each item
     });
     return [...m.values()];
 }
-function cgBWho(rows) { return [...new Set(rows.map(t => t.recipient).filter(Boolean))].join('، '); }
-function cgBTime(rows) { // the id of a record is the moment it was saved
-    const d = new Date(Math.max(0, ...rows.map(t => Number(t.id) || 0)));
-    const p = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}` === localTodayStr()
-        ? d.toLocaleTimeString(cgBAr() ? 'ar-EG-u-nu-latn' : 'en-GB', { hour: 'numeric', minute: '2-digit' }) : '';
-}
-function cgBState(floor) {
-    const rows = cgBRows(floor, localTodayStr()), req = cgBPending().find(r => r.floor === floor);
-    if (rows.length) return { floor, done: true, req, state: cgBT('سجلت ', 'Recorded, ') + cgBCount(cgBGroup(rows).length), sub: [cgBWho(rows), cgBTime(rows)].filter(Boolean).join(cgBT('، ', ', ')) };
-    if (req) return { floor, req, state: cgBT('طلب منتظر موافقتك', 'Request waiting for you'), sub: req.staffName + cgBT('، ', ', ') + cgBCount((req.items || []).length) };
-    const last = transactions.reduce((a, t) => (t && t.floor === floor && t.date && t.date > a ? t.date : a), '');
-    return { floor, state: cgBT('لم يسجل بعد', 'Not recorded yet'), sub: last ? cgBT('آخر صرف ', 'Last issue ') + cgBDate(last) : cgBT('مفيش صرف قبل كده', 'No issues so far') };
-}
-function cgBLeftText() {
-    const n = FURN_FLOORS.filter(f => !cgBRows(f, localTodayStr()).length).length;
-    if (!cgBAr()) return n ? `${n} floor${n > 1 ? 's' : ''} left today` : 'All floors recorded today';
-    return !n ? 'كل الأدوار اتسجلت النهارده' : n === 1 ? 'باقي دور واحد النهارده' : n === 2 ? 'باقي دورين النهارده' : `باقي ${n} أدوار النهارده`;
-}
 function cgBNext(cur, date) { // the next floor down with nothing recorded that day; a floor with a waiting request comes last
     const l = cgBTop(), i = l.indexOf(cur), order = l.slice(i + 1).concat(l.slice(0, i)).filter(f => !cgBRows(f, date).length);
     return order.find(f => !cgBPending().some(r => r.floor === f)) || order[0] || '';
-}
-function cgBHouse(act, sel) {
-    return `<div class="cgb-house">${cgBTop().map(f => {
-        const s = cgBState(f);
-        return `<button type="button" class="cgb-floor${s.done ? ' lit' : ''}${sel === f ? ' sel' : ''}" data-f="${f}" onclick="${act}(this.dataset.f)"><b>${cgBNum(f)}</b><span><strong>${escHtml(s.state)}</strong><small>${escHtml(s.sub)}</small></span><i class="cgb-win${s.req && !s.done ? ' one' : ''}" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i></button>`;
-    }).join('')}</div>`;
 }
 
 // ---------- is it saved? ----------
@@ -85,14 +60,9 @@ function cgBQuiet(fn) { cgB.quiet = true; try { return fn(); } finally { cgB.qui
     a.apply(this, arguments);
     const stack = document.querySelector('#pane-m-home .m-stack');
     if (!stack) return;
-    stack.insertAdjacentHTML('afterbegin', `<div class="cgb-top"><h2>${cgBLeftText()}</h2><p>${cgBDate(localTodayStr())}</p><span class="cgb-sync" role="status"></span></div>${cgBHouse('cgBPhoneFloor')}`);
+    stack.insertAdjacentHTML('afterbegin', '<span class="cgb-sync" role="status"></span>');
     cgBSyncPaint();
 }; }
-function cgBPhoneFloor(f) {
-    if (!cgBRows(f, localTodayStr()).length && cgBPending().some(r => r.floor === f)) { switchTab('m-req'); return; }
-    M.qFloor = f; M.qWho = ''; M.qDate = localTodayStr(); cgB.auto = M.qDate; cgB.last = '';
-    switchTab('m-quick');
-}
 
 // ---------- phone: record a floor, then the next one ----------
 mRenderQuick = function () {
@@ -205,8 +175,8 @@ mRenderReq = function () {
 }; }
 
 // ---------- phone: words under the bottom icons ----------
-Object.assign(M_TITLES, { 'm-home': 'المبنى', 'm-quick': 'تسجيل الصرف' });
-{ const short = { 'لوحة التحكم': 'المبنى', 'طلبات الصرف': 'الطلبات', 'تحليل الطوابق للأصول': 'الطوابق', 'المكاتب والأقسام': 'الأقسام', 'مقر الإدارة العليا': 'المقر', 'طباعة الجرد': 'طباعة', 'الأقسام الرئيسية': 'الرئيسية', 'شحن الكهرباء': 'الكهرباء', 'طلبات الشراء': 'الشراء' };
+Object.assign(M_TITLES, { 'm-quick': 'تسجيل الصرف' });
+{ const short = { 'لوحة التحكم': 'الرئيسية', 'طلبات الصرف': 'الطلبات', 'تحليل الطوابق للأصول': 'الطوابق', 'المكاتب والأقسام': 'الأقسام', 'مقر الإدارة العليا': 'المقر', 'طباعة الجرد': 'طباعة', 'الأقسام الرئيسية': 'الرئيسية', 'شحن الكهرباء': 'الكهرباء', 'طلبات الشراء': 'الشراء' };
   const a = mRenderNav; mRenderNav = function () {
     a.apply(this, arguments);
     document.querySelectorAll('#m-nav .m-nav-btn:not(.m-nav-lbl)').forEach(b => {
