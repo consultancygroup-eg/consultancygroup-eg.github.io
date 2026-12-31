@@ -9,7 +9,7 @@ const CACHE_HOSTS = [self.location.host, 'www.gstatic.com', 'fonts.googleapis.co
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
     e.waitUntil(caches.keys()
-        .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+        .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'cg-unsent').map(k => caches.delete(k))))
         .then(() => self.clients.claim()));
 });
 
@@ -67,6 +67,22 @@ self.addEventListener('fetch', (e) => {
             return cached;
         }
         return fromNet.catch(() => Promise.resolve(req.mode === 'navigate' ? cache.match('./', { ignoreSearch: true }) : undefined).then(hit => hit || Response.error()));
+    }));
+});
+// A buffet employee's request still on the phone (marked by staff/staff.js in the cache 'cg-unsent'): when the internet
+// is back and the staff app is closed, a notification asks them to open it, which sends the request.
+self.addEventListener('sync', (e) => {
+    if (e.tag !== 'cg-unsent') return;
+    e.waitUntil(new Promise(r => setTimeout(r, 15000)).then(async () => {
+        const left = await (await caches.open('cg-unsent')).match('/cg-unsent');
+        if (!left) return;
+        const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        if (open.some(c => /\/staff\//.test(c.url) && c.visibilityState === 'visible')) throw new Error('still sending'); // the browser tries again later
+        const base = self.registration.scope;
+        await self.registration.showNotification('طلب الصرف لسه ماوصلش', {
+            body: 'اضغط هنا وافتح التطبيق علشان الطلب يتبعت لمدير المرافق.', dir: 'rtl', lang: 'ar', tag: 'cg-unsent', requireInteraction: true,
+            icon: base + 'assets/pwa_icon_192.png', badge: base + 'assets/pwa_icon_192.png', data: { url: base + 'staff/?app=staff' }
+        });
     }));
 });
 // Phone notifications (2 Dec 2026): the Worker cg-push.cg-facility.workers.dev sends {title, body, url, tag},
