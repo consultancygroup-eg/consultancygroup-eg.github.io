@@ -35,10 +35,10 @@ function cgBTime(rows) { // the id of a record is the moment it was saved
 }
 function cgBState(floor) {
     const rows = cgBRows(floor, localTodayStr()), req = cgBPending().find(r => r.floor === floor);
-    if (rows.length) return { floor, done: true, req, state: cgBT('اتسجل ', 'Recorded, ') + cgBCount(cgBGroup(rows).length), sub: [cgBWho(rows), cgBTime(rows)].filter(Boolean).join(cgBT('، ', ', ')) };
+    if (rows.length) return { floor, done: true, req, state: cgBT('سجلت ', 'Recorded, ') + cgBCount(cgBGroup(rows).length), sub: [cgBWho(rows), cgBTime(rows)].filter(Boolean).join(cgBT('، ', ', ')) };
     if (req) return { floor, req, state: cgBT('طلب منتظر موافقتك', 'Request waiting for you'), sub: req.staffName + cgBT('، ', ', ') + cgBCount((req.items || []).length) };
     const last = transactions.reduce((a, t) => (t && t.floor === floor && t.date && t.date > a ? t.date : a), '');
-    return { floor, state: cgBT('لسه ماتسجلش', 'Not recorded yet'), sub: last ? cgBT('آخر صرف ', 'Last issue ') + cgBDate(last) : cgBT('مفيش صرف قبل كده', 'No issues so far') };
+    return { floor, state: cgBT('لم يسجل بعد', 'Not recorded yet'), sub: last ? cgBT('آخر صرف ', 'Last issue ') + cgBDate(last) : cgBT('مفيش صرف قبل كده', 'No issues so far') };
 }
 function cgBLeftText() {
     const n = FURN_FLOORS.filter(f => !cgBRows(f, localTodayStr()).length).length;
@@ -110,7 +110,7 @@ mRenderQuick = function () {
         <div class="cgb-head"><b>${cgBNum(M.qFloor)}</b><h2>تسجيل صرف ${escHtml(M.qFloor)}</h2></div>
         ${cgB.last ? `<p class="cgb-saved" role="status">${escHtml(cgB.last)} اتحفظ</p>` : ''}
         <div class="cgb-pad">
-            <div class="cgb-pick" role="group" aria-label="الدور">${cgBTop().map(f => `<button type="button" class="${cgBRows(f, M.qDate).length ? 'lit' : ''}${f === M.qFloor ? ' sel' : ''}" aria-label="${f}" data-f="${f}" onclick="M.qFloor=this.dataset.f; M.qWho=''; cgB.last=''; mRenderQuick()">${cgBNum(f)}</button>`).join('')}</div>
+            <div class="cgb-pick" role="group" aria-label="الدور">${cgBTop().map(f => `<button type="button" class="${cgBRows(f, M.qDate).length ? 'lit' : ''}${f === M.qFloor ? ' sel' : ''}" data-f="${f}" onclick="M.qFloor=this.dataset.f; M.qWho=''; cgB.last=''; mRenderQuick()"><b>${cgBNum(f)}</b><small>${cgBFloorState(f, M.qDate)}</small></button>`).join('')}</div>
             ${done.length ? `<p class="cgb-already">متسجل للدور ده في نفس اليوم: ${done.map(g => `${escHtml(g.name)} ${g.qty}`).join('، ')}. اللي هتحفظه هيتضاف عليهم.</p>` : ''}
             <div class="m-lbl">المستلم</div>
             <div class="m-chips">${staff.map(s => `<button type="button" class="m-chip${M.qWho === s.name ? ' on' : ''}" data-n="${escHtml(s.name)}" onclick="M.qWho=this.dataset.n; mRenderQuick()">${escHtml(s.name)}${s.sub ? ' <small>(بديل)</small>' : ''}</button>`).join('')}${other ? `<button type="button" class="m-chip on">${escHtml(M.qWho)}</button>` : ''}<button type="button" class="m-chip add" onclick="mOtherNameSheet()">اسم آخر</button></div>
@@ -240,27 +240,24 @@ function cgBDeskRecord(f) { cgB.last = ''; switchTab('terminal'); selectTerminal
 { const a = renderDashboardTable; renderDashboardTable = function () { const r = a.apply(this, arguments); cgBDesk(); return r; }; }
 { const a = staffUpdateBadges; staffUpdateBadges = function () { const r = a.apply(this, arguments); if (activeTab === 'dash') cgBDesk(); if (activeTab === 'terminal') cgBTerm(); return r; }; }
 
-// ---------- computer: record a floor, then the next one ----------
+// ---------- computer: the recording screen as it was, with each floor's state written on it ----------
+function cgBFloorState(f, date) {
+    const rows = cgBRows(f, date);
+    return rows.length ? cgBT('سجلت ', 'Recorded, ') + cgBCount(cgBGroup(rows).length) : cgBPending().some(r => r.floor === f) ? cgBT('طلب منتظر موافقتك', 'Request waiting for you') : cgBT('لم يسجل بعد', 'Not recorded yet');
+}
 function cgBTermDate() { const d = document.getElementById('issue-date'); return (d && d.value) || localTodayStr(); }
 function cgBTerm() {
     const pane = document.getElementById('pane-terminal');
     if (!pane || mIsOn()) return;
     const date = cgBTermDate();
     pane.querySelectorAll('.floor-select-card').forEach(c => {
-        const rows = cgBRows(c.dataset.floor, date), req = cgBPending().some(r => r.floor === c.dataset.floor);
+        const rows = cgBRows(c.dataset.floor, date);
         let s = c.querySelector('.cgb-st');
         if (!s) { s = document.createElement('small'); s.className = 'cgb-st'; c.appendChild(s); }
-        s.textContent = rows.length ? cgBT('اتسجل ', 'Recorded, ') + cgBCount(cgBGroup(rows).length) : req ? cgBT('طلب منتظر موافقتك', 'Request waiting for you') : cgBT('لسه ماتسجلش', 'Not recorded yet');
+        s.textContent = cgBFloorState(c.dataset.floor, date);
         c.classList.toggle('lit', !!rows.length);
     });
-    let h = document.getElementById('cgb-term-head');
-    if (!h) { pane.querySelector('.issue-meta-bar').insertAdjacentHTML('beforebegin', '<div id="cgb-term-head"></div>'); h = document.getElementById('cgb-term-head'); }
-    const done = cgBGroup(cgBRows(terminalFloor, date));
-    h.innerHTML = `<div class="cgb-head"><b>${cgBNum(terminalFloor)}</b><h2>${cgBT('تسجيل صرف ', 'Record issue: ')}${escHtml(trText(terminalFloor))}</h2></div>${cgB.last ? `<p class="cgb-saved" role="status">${escHtml(trText(cgB.last))} ${cgBT('اتحفظ', 'saved')}</p>` : ''}${done.length ? `<p class="cgb-already">${cgBT('متسجل للدور ده في نفس اليوم: ', 'Already recorded that day: ')}${done.map(g => `${escHtml(trText(g.name))} ${g.qty}`).join(cgBT('، ', ', '))}. ${cgBT('اللي هتحفظه هيتضاف عليهم.', 'What you save is added to it.')}</p>` : ''}`;
-    const btn = pane.querySelector('[data-i18n="btnConfirmIssue"]'), next = cgBNext(terminalFloor, date);
-    if (btn) btn.textContent = next ? cgBT('احفظ وانتقل ل' + next.replace(/^ا/, ''), 'Save, then ' + trText(next)) : cgBT('احفظ', 'Save');
 }
-{ const a = selectTerminalFloor; selectTerminalFloor = function (f) { if (f !== terminalFloor) cgB.last = ''; const r = a.apply(this, arguments); cgBTerm(); return r; }; }
 { const a = renderSmartTerminal; renderSmartTerminal = function () {
     // numbers typed and not saved yet stay when another device's change redraws the table
     const keep = {};
@@ -270,19 +267,13 @@ function cgBTerm() {
     if (Object.keys(keep).length) calculateTerminalSummary();
     cgBTerm();
 }; }
-{ const a = submitSmartIssue; submitSmartIssue = function (andPrint) {
-    const n = transactions.length, floor = terminalFloor, last = !cgBNext(floor, cgBTermDate());
-    if (last) a.call(this, andPrint); else cgBQuiet(() => a.call(this, andPrint));
+// saved numbers are cleared after the save's own redraw, so the same issue cannot be saved twice
+{ const a = submitSmartIssue; submitSmartIssue = function () {
+    const n = transactions.length;
+    a.apply(this, arguments);
     if (transactions.length <= n) return;
     document.querySelectorAll('.terminal-qty-field').forEach(i => { i.value = ''; });
-    calculateTerminalSummary();
-    const next = cgBNext(floor, transactions[0].date);
-    if (!next) { cgB.sel = floor; if (!andPrint) switchTab('dash'); return; }
-    if (!andPrint) { switchTab('terminal'); if (Array.isArray(cgTabTrail)) cgTabTrail = cgTabTrail.filter((t, i, l) => !(i === l.length - 1 && t === 'history')); }
-    selectTerminalFloor(next);
-    cgB.last = floor; cgBTerm();
-    const body = document.querySelector('.content-body');
-    if (body) body.scrollTop = 0;
+    calculateTerminalSummary(); cgBTerm();
 }; }
 document.addEventListener('change', e => { if (e.target && e.target.id === 'issue-date') cgBTerm(); });
 document.addEventListener('DOMContentLoaded', cgBSyncPaint);
