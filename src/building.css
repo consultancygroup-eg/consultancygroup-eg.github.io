@@ -58,23 +58,11 @@
 .cgb-line b{font-size:1.2rem;font-weight:900;white-space:nowrap}
 .cgb-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .cgb-acts .m-gold-btn{grid-column:1/-1;margin:0;min-height:54px}
-.cgb-past h3,.cgb-low h3{margin:0 0 6px;font-size:1.05rem;font-weight:800;color:var(--text-primary)}
+.cgb-past h3{margin:0 0 6px;font-size:1.05rem;font-weight:800;color:var(--text-primary)}
 .cgb-past>div{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--border-color);color:var(--text-primary)}
 body.cg-m #m-nav .m-nav-btn.m-nav-lbl.on::after{display:none}
 body.cg-m #m-nav .m-nav-lbl small{font-size:.76rem;line-height:1.2}
-#cgb-desk{display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px;margin-bottom:1.5rem}
-#cgb-desk .cgb-main{flex:999 1 480px;min-width:0}
-#cgb-desk aside{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
-#cgb-desk .cgb-win u{width:15px;height:38px}
-#cgb-desk .cgb-floor{padding:6px 20px}
-#cgb-desk .cgb-floor:hover{background:var(--primary-light)}
-.cgb-detail{padding:18px 20px;background:var(--bg-card);border:1px solid var(--border-color);border-top:3px solid var(--brand-gold);border-radius:14px}
-.cgb-detail h3{margin:0;font-size:1.2rem;font-weight:900;color:var(--text-primary)}
-.cgb-detail>p{margin:2px 0 8px;font-size:.88rem;color:var(--text-secondary)}
-.cgb-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#pane-dash .kpi-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 #pane-history [onclick="clearAllTransactions()"]{background:transparent;color:var(--danger);border:1px solid var(--border-color);box-shadow:none}
-@media (max-width:1250px){#pane-dash .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
 .floor-select-card .cgb-st{font-size:.8rem;font-weight:600;color:var(--text-secondary);text-align:center;line-height:1.4}
 .floor-select-card.lit .cgb-st{font-weight:800;color:var(--success)}
-@media print{#cgb-desk,.cgb-sync{display:none!important}}
+@media print{.cgb-sync{display:none!important}}

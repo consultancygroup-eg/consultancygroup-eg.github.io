@@ -216,29 +216,7 @@ Object.assign(M_TITLES, { 'm-home': 'المبنى', 'm-quick': 'تسجيل ال�
     });
 }; }
 
-// ---------- computer: first screen ----------
-function cgBDesk() {
-    const pane = document.getElementById('pane-dash');
-    if (!pane || mIsOn()) return;
-    let box = document.getElementById('cgb-desk');
-    if (!box) { pane.insertAdjacentHTML('afterbegin', '<div id="cgb-desk" class="no-print"></div>'); box = document.getElementById('cgb-desk'); }
-    const today = localTodayStr();
-    if (!cgB.sel || !cgBRows(cgB.sel, today).length) cgB.sel = cgBTop().find(f => cgBRows(f, today).length) || '';
-    const rows = cgB.sel ? cgBRows(cgB.sel, today) : [], stock = getStockBalances('CURRENT'), low = mLowItems(stock).slice(0, 5);
-    box.innerHTML = `<div class="cgb-main"><h2>${cgBLeftText()}</h2><p>${cgBDate(today)}</p>${cgBHouse('cgBDeskFloor', cgB.sel)}</div>
-        <aside>${rows.length ? `<section class="cgb-detail"><h3>${escHtml(trText(cgB.sel))} ${cgBT('النهارده', 'today')}</h3><p>${escHtml(cgBState(cgB.sel).sub)}</p>${cgBGroup(rows).map(g => `<div class="cgb-line"><span>${escHtml(trText(g.name))}</span><b>${g.qty}</b></div>`).join('')}
-            <div class="cgb-btns"><button type="button" class="btn btn-primary" onclick="switchTab('history')">${cgBT('عدّل أو اطبع من السجل', 'Edit or print in the log')}</button><button type="button" class="btn btn-secondary admin-only" onclick="cgBDeskRecord(cgB.sel)">${cgBT('سجّل صرف تاني', 'Record more')}</button></div></section>`
-            : `<section class="cgb-detail"><h3>${cgBT('لسه مفيش صرف النهارده', 'Nothing recorded today')}</h3><p>${cgBT('اضغط على أي دور علشان تبدأ تسجيل.', 'Pick a floor to start.')}</p></section>`}
-        ${low.length ? `<section class="cgb-low"><h3>${cgBT('قرّب يخلص', 'Running low')}</h3>${low.map(i => `<div class="cgb-line"><span>${escHtml(trText(i.name))}</span><b>${mNum(stockOf(stock, i).available)} ${escHtml(trText(i.unit))}</b></div>`).join('')}<button type="button" class="m-link" onclick="switchTab('po')">${cgBT('اعمل أمر شراء', 'Make a purchase order')}</button></section>` : ''}</aside>`;
-}
-function cgBDeskFloor(f) {
-    if (cgBRows(f, localTodayStr()).length) { cgB.sel = f; cgBDesk(); return; }
-    if (cgBPending().some(r => r.floor === f)) { switchTab('staff'); return; }
-    cgBDeskRecord(f);
-}
-function cgBDeskRecord(f) { cgB.last = ''; switchTab('terminal'); selectTerminalFloor(f); }
-{ const a = renderDashboardTable; renderDashboardTable = function () { const r = a.apply(this, arguments); cgBDesk(); return r; }; }
-{ const a = staffUpdateBadges; staffUpdateBadges = function () { const r = a.apply(this, arguments); if (activeTab === 'dash') cgBDesk(); if (activeTab === 'terminal') cgBTerm(); return r; }; }
+{ const a = staffUpdateBadges; staffUpdateBadges = function () { const r = a.apply(this, arguments); if (activeTab === 'terminal') cgBTerm(); return r; }; }
 
 // ---------- computer: the recording screen as it was, with each floor's state written on it ----------
 function cgBFloorState(f, date) {
